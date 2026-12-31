@@ -14,7 +14,7 @@ window.TARBIYA = {
     appId: "1:342087762660:web:91ee72bd3bbb5e8efd62f1"
   },
   // ISI 2: alamat Aplikasi Web Apps Script (berakhiran /exec)
-  GAS_URL: "",
+  GAS_URL: "https://script.google.com/macros/s/AKfycbwWm0Ca_STutFtAqXe7o-_jiXeDnkR9mZ5xUWl4_AawrqSgY_tDtt_DB83L4c1BO0ceMg/exec",
   // ISI 3: nama ruangan keluarga, samakan dengan ROOM_ID di Properti Skrip
   ROOM_ID: "keluarga",
 
