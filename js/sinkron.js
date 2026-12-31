@@ -1,0 +1,76 @@
+/**
+ * Sinkronisasi dua layar dan akses perangkat.
+ * Remote masuk dengan akun Google. Tablet masuk anonim lalu dipasangkan lewat QR.
+ * Tanpa konfigurasi Firebase, data disimpan di browser ini saja (Mode Demo).
+ */
+window.TarbiyaSinkron = (function () {
+  const T = window.TARBIYA, demo = T.demo;
+  let app, db, auth, selisih = 0;
+  const ruang = "rooms/" + T.ROOM_ID;
+  const bersih = (o) => JSON.parse(JSON.stringify(o));
+
+  /* ---------- Mode Demo ---------- */
+  const KUNCI = "tarbiya_v3_demo";
+  const saluran = demo && "BroadcastChannel" in window ? new BroadcastChannel(KUNCI) : null;
+  const pendengar = { state: [], dariAnak: [] };
+  const bacaDemo = () => JSON.parse(localStorage.getItem(KUNCI) || '{"state":{},"dariAnak":{}}');
+  function siarkan(d) { pendengar.state.forEach((f) => f(d.state || {})); pendengar.dariAnak.forEach((f) => f(d.dariAnak || {})); }
+  function simpanDemo(ubah) { const d = bacaDemo(); ubah(d); localStorage.setItem(KUNCI, JSON.stringify(d)); if (saluran) saluran.postMessage(d); siarkan(d); return Promise.resolve(); }
+  if (saluran) saluran.onmessage = (e) => siarkan(e.data); // data ikut dikirim, karena localStorage tab lain bisa terlambat
+
+  /* ---------- Akses ---------- */
+  function mulai(peran) {
+    if (demo) return;
+    // Nama aplikasi berbeda agar sesi orang tua dan tablet tidak bercampur di browser yang sama.
+    app = firebase.initializeApp(T.FIREBASE_CONFIG, peran);
+    auth = app.auth(); db = app.database();
+    db.ref(".info/serverTimeOffset").on("value", (s) => { selisih = s.val() || 0; });
+  }
+  const pantauMasuk = (f) => demo ? f({ uid: "demo" }) : auth.onAuthStateChanged(f);
+  const masukGoogle = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  const keluar = () => demo ? Promise.resolve() : auth.signOut();
+  const masukTablet = () => auth.currentUser ? Promise.resolve() : auth.signInAnonymously();
+  const ambil = async (jalur) => (await db.ref(jalur).get()).val();
+  const adalahOrangTua = async () => demo || (await ambil("admins/" + auth.currentUser.uid)) === true;
+  const tabletTerpasang = async () => demo || Boolean(await ambil(ruang + "/devices/" + auth.currentUser.uid));
+  const token = async () => demo ? "demo" : auth.currentUser.getIdToken();
+  const daftarTablet = (kode) => db.ref(ruang + "/devices/" + auth.currentUser.uid).set({ kode, nama: namaPerangkat(), waktu: sekarang() });
+  function namaPerangkat() { const u = navigator.userAgent; return /iPad/.test(u) ? "iPad" : /iPhone/.test(u) ? "iPhone" : /Android/.test(u) ? (/Mobile/.test(u) ? "HP Android" : "Tablet Android") : "Komputer"; }
+
+  async function buatKodePasang() {
+    const kode = T.idBaru("p").replace(/[^a-z0-9]/g, "");
+    await db.ref("pairing/" + kode).set({ roomId: T.ROOM_ID, exp: sekarang() + 5 * 60000 });
+    return kode;
+  }
+  const hapusKodePasang = (kode) => db.ref("pairing/" + kode).remove();
+  const pantauPerangkat = (f) => { if (!demo) db.ref(ruang + "/devices").on("value", (s) => f(s.val() || {})); };
+  const cabutPerangkat = (uid) => db.ref(ruang + "/devices/" + uid).remove();
+
+  /* ---------- Data ---------- */
+  function pantauState(f, putus) {
+    if (demo) { pendengar.state.push(f); setTimeout(() => f(bacaDemo().state || {}), 0); return; }
+    db.ref(ruang + "/state").on("value", (s) => f(s.val() || {}), (e) => putus && putus(e));
+  }
+  /** Nilai null menghapus isi lama. */
+  function ubahState(p) {
+    p = bersih(p);
+    if (demo) return simpanDemo((d) => { d.state = d.state || {}; Object.keys(p).forEach((k) => { if (p[k] === null) delete d.state[k]; else d.state[k] = p[k]; }); });
+    return db.ref(ruang + "/state").update(p);
+  }
+  function kirimDariAnak(isi) {
+    const id = T.idBaru("a");
+    const data = bersih({ ...isi, uid: demo ? "demo" : auth.currentUser.uid, waktu: sekarang() });
+    if (demo) return simpanDemo((d) => { d.dariAnak = d.dariAnak || {}; d.dariAnak[id] = data; });
+    return db.ref(ruang + "/dariAnak/" + id).set(data);
+  }
+  function pantauDariAnak(f) {
+    if (demo) { pendengar.dariAnak.push(f); setTimeout(() => f(bacaDemo().dariAnak || {}), 0); return; }
+    db.ref(ruang + "/dariAnak").on("value", (s) => f(s.val() || {}));
+  }
+  const hapusDariAnak = (id) => demo ? simpanDemo((d) => { delete (d.dariAnak || {})[id]; }) : db.ref(ruang + "/dariAnak/" + id).remove();
+  /** Jam server, supaya batas waktu tidak bergantung pada jam perangkat. */
+  function sekarang() { return Date.now() + selisih; }
+
+  return { mulai, pantauMasuk, masukGoogle, keluar, masukTablet, adalahOrangTua, tabletTerpasang, token, daftarTablet, buatKodePasang, hapusKodePasang,
+    pantauPerangkat, cabutPerangkat, pantauState, ubahState, kirimDariAnak, pantauDariAnak, hapusDariAnak, sekarang, uid: () => demo ? "demo" : auth.currentUser && auth.currentUser.uid };
+})();

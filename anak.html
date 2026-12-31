@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fffaf0" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="assets/ikon-192.png" />
+  <link rel="apple-touch-icon" href="assets/ikon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <title>TARBIYA — Layar Anak</title>
+</head>
+<body class="child-body" data-zona="TK">
+  <section id="layarPasang" class="tengah" hidden>
+    <div class="card">
+      <img src="assets/mascots/bibi_talk.webp" alt="" />
+      <h1 style="font-size:24px">Pasangkan tablet ini</h1>
+      <p id="pesanPasang">Buka Remote di HP Ayah atau Bunda, pilih “Perangkat”, lalu “Buat QR”. Arahkan kamera tablet ke QR itu.</p>
+      <button class="btn btn-outline" onclick="location.reload()">Coba lagi</button>
+    </div>
+  </section>
+
+  <div id="aplikasi" hidden>
+    <header class="child-topbar">
+      <div class="baris">
+        <strong id="namaAnak" style="font-size:20px">Menunggu giliran</strong><span id="zona" class="badge">-</span>
+        <span id="bintang" class="badge gold">⭐ 0</span><span id="tiket" class="badge">🎨 0 tiket</span><span id="labelDemo" class="badge demo" hidden>Demo</span>
+      </div>
+      <nav aria-label="Menu belajar">
+        <button class="tab" data-tab="belajar">📚 Belajar</button><button class="tab" data-tab="hijaiyah">🔤 Hijaiyah</button>
+        <button class="tab" data-tab="tanya" id="tabTanya">💬 Tanya Yasiro</button><button class="tab" id="mintaWarna">🎨 Mewarnai</button>
+      </nav>
+    </header>
+    <div style="padding:0 16px"><div id="ingatBibi" class="bibi-warning-banner show" style="margin-top:8px" role="status" hidden><span>🐝 Sebentar lagi waktu mewarnai habis ya!</span><strong id="sisaBibi"></strong></div></div>
+
+    <main class="child-main">
+      <section class="card mascot-stage" aria-label="Maskot">
+        <div id="gelembung" class="speech-bubble" aria-live="polite">Assalamu'alaikum!</div>
+        <div class="mascot-avatar-wrap"><img id="maskot" src="assets/mascots/yasiro_idle.webp" alt="" /></div>
+        <div class="baris" style="width:100%"><div><strong id="namaMaskot">Yasiro</strong><br /><small id="sifatMaskot"></small></div><button id="ulangi" class="btn btn-outline kecil">🔊 Ulangi</button></div>
+      </section>
+
+      <section class="card activity-panel">
+        <div id="vBelajar">
+          <div id="soalKosong" class="jawaban" style="text-align:center">Tunggu soal dari Ayah atau Bunda ya.<br />Sambil menunggu, kamu bisa membuka Hijaiyah.</div>
+          <div id="soalIsi" hidden style="display:flex;flex-direction:column;gap:12px">
+            <div class="question-box">
+              <span id="soalLabel" class="badge"></span>
+              <img id="soalGambar" class="ayah-img-preview" style="display:block;margin:10px auto" alt="Teks ayat" hidden />
+              <div id="soalArab" class="arabic-text question-arabic" lang="ar"></div>
+              <div id="soalTeks" class="question-text"></div>
+              <div id="kotakMurottal" class="ayah-player-box" hidden><audio id="murottal" controls preload="none"></audio></div>
+            </div>
+            <div id="opsi" class="options-grid"></div>
+            <div id="petunjuk" class="petunjuk" role="status" hidden></div>
+            <div id="setor" class="petunjuk" style="text-align:center" hidden>🎙️ Sekarang bacakan di depan Ayah atau Bunda ya!</div>
+            <div id="tulis" hidden>
+              <div class="canvas-wrap"><div id="contohTulis" class="canvas-guide arabic-text" lang="ar"></div><canvas id="kanvasTulis"></canvas></div>
+              <div class="baris" style="margin-top:10px"><div class="baris"><button id="hapusTulis" class="btn btn-outline">🧹 Hapus</button><button id="pilihFoto" class="btn btn-outline">📷 Foto buku</button><input id="fotoBuku" type="file" accept="image/*" capture="environment" hidden /></div><button id="kirimTulis" class="btn btn-green">Kirim ke Ayah/Bunda</button></div><p id="kabarTulis" role="status" style="font-weight:800;margin:8px 0 0"></p>
+            </div>
+          </div>
+        </div>
+        <div id="vHijaiyah" hidden>
+          <div class="kotak-huruf"><span id="hurufBesar" class="arabic-text" lang="ar">ا</span><div><strong id="hurufNama" style="font-size:22px">Alif</strong><br /><small id="hurufMakhraj">Ketuk huruf untuk melihat namanya</small></div></div>
+          <div id="papanHuruf" class="hijaiyah-grid" style="margin:0"></div>
+        </div>
+        <div id="vTanya" hidden>
+          <h2 id="judulTanya" style="margin:0">Tanya Yasiro</h2>
+          <form id="formTanya"><input id="isiTanya" type="text" maxlength="300" autocomplete="off" placeholder="Contoh: Kenapa kita harus berdoa?" aria-label="Pertanyaanmu" /><button id="tombolTanya" class="btn btn-pink">Tanya!</button></form>
+          <div id="jawabanTanya" class="jawaban" aria-live="polite">Tulis pertanyaanmu di atas ya.</div>
+        </div>
+        <div id="vWarna" hidden>
+          <div class="baris"><div class="color-palette">
+            <button class="color-dot active" data-warna="#f4a7b9" aria-label="Merah muda"></button><button class="color-dot" data-warna="#7eb6d9" aria-label="Biru"></button><button class="color-dot" data-warna="#f5c35b" aria-label="Kuning"></button><button class="color-dot" data-warna="#75c698" aria-label="Hijau"></button><button class="color-dot" data-warna="#b39ddb" aria-label="Ungu"></button><button class="color-dot" data-warna="#ff9e6d" aria-label="Oranye"></button><button class="color-dot" data-warna="#5c4438" aria-label="Cokelat"></button><button class="color-dot" data-warna="#ffffff" aria-label="Penghapus"></button>
+          </div><div class="baris"><span class="badge gold">⏳ <span id="sisaWaktu">15:00</span></span><button id="ulangWarna" class="btn btn-outline kecil">Ulang gambar</button></div></div>
+          <div class="canvas-wrap"><canvas id="kanvasWarna"></canvas></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="layarMulai" class="fullscreen-overlay"><div><img src="assets/logo-tarbiya.webp" alt="TARBIYA" style="width:min(300px,60vw,50vh);height:auto" /><br /><button id="tombolMulai" class="btn btn-pink" style="font-size:24px;padding:16px 44px;margin-top:14px">Mulai</button></div></div>
+  <div id="raya" class="fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="rayaJudul" hidden><div class="overlay-card"><img id="rayaMaskot" src="assets/mascots/yasiro_happy.webp" alt="" /><div id="rayaBintang" style="font-size:44px"></div><h2 id="rayaJudul" style="margin:6px 0"></h2><p id="rayaCatatan" style="margin:0 0 10px"></p><p id="rayaSabar" class="badge gold" hidden>💛 +1 Bintang Sabar</p><div><button id="tutupRaya" class="btn btn-green">Lanjut</button></div></div></div>
+  <div id="istirahat" class="fullscreen-overlay" style="z-index:950" role="dialog" aria-modal="true" aria-labelledby="judulIstirahat" hidden><div class="overlay-card"><img src="assets/mascots/bibi_sleep.webp" alt="Bibi sedang tidur" /><h2 id="judulIstirahat">Waktunya istirahat 🌙</h2><p>Bibi juga sedang tidur. Nanti kita belajar lagi bersama Ayah dan Bunda ya!</p></div></div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sinkron.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/suara.js"></script>
+  <script src="js/penjaga.js"></script>
+  <script src="js/anak.js"></script>
+</body>
+</html>
