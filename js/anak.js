@@ -1,9 +1,10 @@
 (function () {
-  const T = window.TARBIYA, S = window.TarbiyaSinkron, API = window.TarbiyaAPI, P = window.TarbiyaPenjaga;
+  const T = window.TARBIYA, S = window.TarbiyaSinkron, API = window.TarbiyaAPI, P = window.TarbiyaPenjaga, SU = window.TarbiyaSuara, RK = window.TarbiyaRekam;
+  const U = (k, m) => T.UCAPAN[k][m] || T.UCAPAN[k].yasiro || T.UCAPAN[k].bibi;
   const $ = (id) => document.getElementById(id);
   const tampil = (id, ya) => { $(id).hidden = !ya; };
   const ingat = (k, v) => v === undefined ? localStorage.getItem("tarbiya_v3_" + k) : localStorage.setItem("tarbiya_v3_" + k, v);
-  let state = {}, tab = "belajar", modeIdTerakhir = null, soalTampil = null, percobaan = 0, selesai = false, sesiWarna = null, sudahDiingatkan = null, sudahMulai = false, maskotKini = "yasiro", ucapanKini = null, minta = 0;
+  let state = {}, tab = "belajar", modeIdTerakhir = null, soalTampil = null, percobaan = 0, selesai = false, sesiWarna = null, sudahDiingatkan = null, sudahMulai = false, maskotKini = "yasiro", ucapanKini = null, minta = 0, rekaman = null;
 
   /* ================= Pemasangan ================= */
   function layarPasang(pesan) { tampil("layarPasang", true); tampil("aplikasi", false); if (pesan) $("pesanPasang").textContent = pesan; }
@@ -41,11 +42,13 @@
     if (state.modeId !== modeIdTerakhir) { modeIdTerakhir = state.modeId; tab = ["belajar", "hijaiyah", "tanya"].includes(state.mode) ? state.mode : "belajar"; }
     document.body.dataset.zona = a ? a.jenjang : "TK";
     $("namaAnak").textContent = a ? a.nama : "Menunggu giliran";
-    $("zona").textContent = a ? a.jenjang : "-";
-    $("tabTanya").textContent = "💬 Tanya " + T.MASKOT[T.temanAnak(a)].nama;
+    $("zona").textContent = a ? a.jenjang + (a.kelas ? " " + a.kelas : "") : "-";
+    $("tabTanya").textContent = "Tanya " + T.MASKOT[T.temanAnak(a)].nama;
     $("judulTanya").textContent = "Tanya " + T.MASKOT[T.temanAnak(a)].nama;
     if (a && a.id !== anakLama) { ubahMaskot(T.temanAnak(a), "idle"); $("gelembung").textContent = "Assalamu'alaikum, " + a.nama + "! Yuk belajar bersama!"; segarkanBintang(); $("jawabanTanya").textContent = "Tulis pertanyaanmu di atas ya."; }
-    gambarSoal(state.soal || null);
+    const izin = Boolean(a && a.izinRekam); gambarSoal(state.soal || null);
+    if (izin !== terima.izin) { terima.izin = izin; if (!RK.merekam() && !rekaman) siapkanRekam(); }
+    if (state.suaraVersi !== terima.suara) { terima.suara = state.suaraVersi; if (sudahMulai) SU.muat(); }
     gambarMode();
     if (sudahMulai) putarPesan();
   }
@@ -56,7 +59,8 @@
     if (p && p.id && String(p.id) !== ingat("pesan")) {
       ingat("pesan", p.id);
       if (p.jawaban) $("jawabanTanya").textContent = p.teks;
-      bicara(p.maskot, p.teks, p.jawaban ? "happy" : "talk");
+      if (p.jawaban) tab = "tanya", gambarMode();
+      bicara(p.maskot, p.teks, p.jawaban ? "happy" : "talk", p.ucap, p.suaraId);
     }
     if (c && c.id && String(c.id) !== ingat("selebrasi")) { ingat("selebrasi", c.id); rayakan(c.bintang, c.bintangSabar, c.catatan); segarkanBintang(); }
   }
@@ -73,7 +77,7 @@
     document.querySelectorAll("[data-tab]").forEach((b) => { b.classList.toggle("aktif", b.dataset.tab === m); b.disabled = m === "mewarnai" || m === "istirahat"; });
     $("mintaWarna").disabled = m === "mewarnai" || m === "istirahat";
     if (m === "mewarnai" && sesiWarna !== state.mewarnai.sesiId) { sesiWarna = state.mewarnai.sesiId; gambarPola(); }
-    if (m === "istirahat") { window.TarbiyaSuara.diam(); $("murottal").pause(); }
+    if (m === "istirahat") { SU.diam(); $("murottal").pause(); RK.berhenti(); }
     if (m === "belajar") siapkanTulis();
     detak();
   }
@@ -87,17 +91,19 @@
     tampil("ingatBibi", dekat);
     if (dekat && sudahMulai && sudahDiingatkan !== w.sesiId && ingat("bibi") !== w.sesiId) {
       sudahDiingatkan = w.sesiId; ingat("bibi", w.sesiId);
-      bicara("bibi", "Bzzz! Waktu mewarnai tinggal sebentar lagi. Yuk selesaikan warna terakhirnya!", "talk");
+      bicara("bibi", U("waktuBibi", "bibi"), "talk");
     }
   }
 
   /* ================= Maskot ================= */
-  function ubahMaskot(id, pose) { maskotKini = T.MASKOT[id] ? id : "yasiro"; $("maskot").src = T.gambarMaskot(maskotKini, pose); $("namaMaskot").textContent = T.MASKOT[maskotKini].nama; $("sifatMaskot").textContent = T.MASKOT[maskotKini].sifat; }
-  function bicara(id, teks, pose) {
+  function ubahMaskot(id, pose) { maskotKini = T.MASKOT[id] ? id : "yasiro"; $("maskot").src = T.gambarMaskot(maskotKini, pose); $("namaMaskot").textContent = T.MASKOT[maskotKini].nama; }
+  /** ucap: kalimat yang dibacakan bila berbeda dari tulisan, misalnya tanpa nama anak. */
+  function bicara(id, teks, pose, ucap, suaraId) {
     if (!teks) return;
-    ucapanKini = [id, teks, pose]; $("gelembung").textContent = teks;
-    ubahMaskot(id, pose || "talk"); $("maskot").classList.add("bicara");
-    window.TarbiyaSuara.ucapkan(teks, maskotKini, () => { $("maskot").classList.remove("bicara"); ubahMaskot(maskotKini, "idle"); });
+    ucapanKini = [id, teks, pose, ucap, suaraId]; $("gelembung").textContent = teks;
+    if (RK.merekam()) return; // suara maskot tidak boleh ikut terekam
+    ubahMaskot(id, pose || "talk"); $("maskot").classList.add("bicara"); $("murottal").pause();
+    SU.ucapkan(ucap || teks, maskotKini, () => { $("maskot").classList.remove("bicara"); ubahMaskot(maskotKini, "idle"); }, suaraId);
   }
 
   /* ================= Soal ================= */
@@ -108,7 +114,7 @@
     $("murottal").pause(); $("murottal").removeAttribute("src");
     if (!q) return;
     const tipe = String(q.Tipe_Soal || "pilihan_ganda").toLowerCase(), opsi = [q.Opsi_A, q.Opsi_B, q.Opsi_C].map((o) => o === undefined || o === null ? "" : String(o)).filter((o) => o !== "");
-    $("soalLabel").textContent = String(q.Kategori || "Umum").replace(/_/g, " ") + " • Level " + (q.Level || 1);
+    $("soalLabel").textContent = String(q.Kategori || "Umum").replace(/_/g, " ") + ", level " + (q.Level || 1);
     $("soalTeks").textContent = q.Pertanyaan_Teks || "";
     // Teks Arab disembunyikan bila membocorkan jawaban.
     const bocor = tipe === "pilihan_ganda" && opsi.includes(String(q.Teks_Arab || "").trim());
@@ -116,11 +122,11 @@
     $("soalArab").textContent = arab ? q.Teks_Arab : ""; tampil("soalArab", Boolean(arab));
     const g = $("soalGambar"); tampil("soalGambar", Boolean(q.Gambar_Ayat)); if (q.Gambar_Ayat) { g.onerror = () => { g.hidden = true; }; g.src = q.Gambar_Ayat; }
     const mp3 = /^https:\/\/.+\.mp3$/i.test(String(q.URL_Audio_Cache || "").trim());
-    tampil("kotakMurottal", mp3); if (mp3) $("murottal").src = String(q.URL_Audio_Cache).trim();
+    tampil("tombolMurottal", mp3); if (mp3) $("murottal").src = String(q.URL_Audio_Cache).trim();
     tampil("opsi", tipe === "pilihan_ganda"); tampil("setor", tipe === "suara_setor"); tampil("tulis", tipe.startsWith("menulis"));
-    $("petunjuk").hidden = true;
+    $("petunjuk").hidden = true; siapkanRekam();
     if (tipe === "pilihan_ganda") {
-      $("opsi").replaceChildren(...opsi.map((o) => { const b = document.createElement("button"); b.type = "button"; b.className = "option-btn"; b.textContent = o; b.onclick = () => jawab(b, o); return b; }));
+      $("opsi").replaceChildren(...opsi.map((o) => { const b = document.createElement("button"); b.type = "button"; b.className = "option-btn" + (/^[\u0600-\u06FF\s]+$/.test(o) ? " arab" + (o.trim().length < 4 ? " huruf" : "") : ""); b.textContent = o; b.onclick = () => jawab(b, o); return b; }));
       if (ingat("selesai") === q.kirimId) { selesai = true; tandaiBenar(); }
     }
     if (tipe.startsWith("menulis")) { $("contohTulis").textContent = q.Teks_Arab || ""; siapkanTulis(true); }
@@ -135,12 +141,12 @@
     percobaan++;
     if (pilihan.trim() !== kunci()) {
       tombol.classList.add("wrong"); tombol.disabled = true;
-      if (q.Petunjuk) { $("petunjuk").textContent = "💡 " + q.Petunjuk; $("petunjuk").hidden = false; }
-      bicara(m, (m === "thoriq" ? "Tidak apa-apa, kamu sudah berani mencoba! Yuk coba lagi dengan semangat!" : m === "bibi" ? "Bzzz, hampir! Yuk coba pilihan lain!" : "Pelan-pelan saja ya, insyaAllah dimudahkan. Yuk coba lagi.") + (q.Petunjuk ? " " + q.Petunjuk : ""), "encourage");
+      if (q.Petunjuk) { $("petunjuk").textContent = q.Petunjuk; $("petunjuk").hidden = false; }
+      const c = U("salah", m); bicara(m, c + (q.Petunjuk ? " " + q.Petunjuk : ""), "encourage", q.Petunjuk && anak.jenjang === "TK" ? [c, q.Petunjuk] : c);
       return;
     }
     selesai = true; ingat("selesai", q.kirimId); tandaiBenar();
-    bicara(m, "MasyaAllah, jawabanmu benar!", "happy");
+    bicara(m, U("benar", m), "happy");
     const isi = { idKejadian: "pg-" + q.kirimId, idAnak: anak.id, idSoal: q.ID, percobaan };
     try {
       const r = await API.catat("log_jawaban", isi);
@@ -154,13 +160,18 @@
 
   /* ================= Bintang ================= */
   async function segarkanBintang() { try { const r = await API.panggil("summary"); if (r.ok) pasangBintang(r.summary); } catch (e) { /* tampilan lama dipertahankan */ } }
-  function pasangBintang(s) { const a = s && state.anakAktif && s.anak[state.anakAktif.id]; $("bintang").textContent = "⭐ " + (a ? a.totalBintang : 0); $("tiket").textContent = "🎨 " + (a ? a.tiket : 0) + " tiket"; }
+  let hargaTiket = 10, saldo = 0;
+  function pasangBintang(s) {
+    const a = s && state.anakAktif && s.anak[state.anakAktif.id]; hargaTiket = (s && s.hargaTiket) || 10; saldo = a ? a.saldo : 0;
+    $("bintang").textContent = "⭐ " + (a ? a.totalBintang : 0); $("tiket").textContent = "🎨 " + (a ? a.tiket : 0) + " tiket";
+    $("sarang").innerHTML = $("rayaSarang").innerHTML = T.sarang(saldo % hargaTiket, hargaTiket);
+  }
   function rayakan(n, sabar, catatan, diam) {
+    const m = T.temanAnak(state.anakAktif), judul = U("bintang" + Math.max(0, Math.min(3, n)), m);
     $("rayaBintang").textContent = "⭐".repeat(Math.max(0, Math.min(3, n)));
-    const judul = n === 0 ? "Terima kasih sudah bersabar!" : n >= 3 ? "MasyaAllah, hebat sekali!" : n === 2 ? "Bagus sekali, terus semangat!" : "Hebat, sudah berani mencoba!";
     $("rayaJudul").textContent = judul; $("rayaCatatan").textContent = catatan || ""; tampil("rayaSabar", Boolean(sabar));
-    $("rayaMaskot").src = T.gambarMaskot(T.temanAnak(state.anakAktif), "happy"); tampil("raya", true);
-    if (!diam) bicara(T.temanAnak(state.anakAktif), judul + " " + (catatan || ""), "happy");
+    $("rayaMaskot").src = T.gambarMaskot(m, "happy"); tampil("raya", true);
+    if (!diam) bicara(m, judul + " " + (catatan || ""), "happy", judul);
   }
 
   /* ================= Tanya Thoriq / Yasiro ================= */
@@ -177,14 +188,14 @@
     $("tombolTanya").disabled = true;
     try {
       if (r.lapor) await S.kirimDariAnak({ jenis: "tanya", idAnak: state.anakAktif.id, teks, kategori: r.kategori, percobaan: n, idSoal: r.kategori === "minta_jawaban" && soalTampil ? String(soalTampil.ID) : "" });
-      $("isiTanya").value = ""; $("jawabanTanya").textContent = r.ucapan; bicara(T.temanAnak(state.anakAktif), r.ucapan, r.pose);
+      $("isiTanya").value = ""; $("jawabanTanya").textContent = r.ucapan; bicara(T.temanAnak(state.anakAktif), r.ucapan, r.pose, r.bagian);
     } catch (e) { $("jawabanTanya").textContent = "Pertanyaanmu belum terkirim karena internet terputus. Coba tekan lagi ya."; }
     finally { $("tombolTanya").disabled = false; }
   }
   async function mintaMewarnai() {
     if (!state.anakAktif || Date.now() - minta < 30000) { $("gelembung").textContent = "Permintaanmu sudah dikirim. Tunggu Ayah atau Bunda ya."; return; }
     minta = Date.now();
-    try { await S.kirimDariAnak({ jenis: "minta_mewarnai", idAnak: state.anakAktif.id }); bicara(T.temanAnak(state.anakAktif), "Aku sudah minta izin ke Ayah dan Bunda. Tunggu sebentar ya!", "happy"); }
+    try { await S.kirimDariAnak({ jenis: "minta_mewarnai", idAnak: state.anakAktif.id }); const m = T.temanAnak(state.anakAktif); bicara(m, U("mintaWarna", m), "happy"); }
     catch (e) { minta = 0; $("gelembung").textContent = "Belum terkirim. Coba lagi ya."; }
   }
 
@@ -197,7 +208,7 @@
   });
 
   /* ================= Kanvas ================= */
-  let warna = "#f4a7b9";
+  let warna = "#f0819b";
   function pena(c, gaya) {
     const x = c.getContext("2d"); let aktif = null, lama = null;
     const titik = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
@@ -230,7 +241,7 @@
     try {
       const r = await API.panggil("kirim_tulisan", { idKejadian: id, idAnak: a.id, idSoal: q.ID, gambar }); if (!r.ok) throw new Error(r.error);
       await S.kirimDariAnak({ jenis: "tulisan", idAnak: a.id, idFoto: id, idSoal: String(q.ID), kategori: String(q.Kategori || "Umum"), teks: String(q.Pertanyaan_Teks || "").slice(0, 300) });
-      $("kabarTulis").textContent = "Tulisanmu sudah terkirim!"; bicara(T.temanAnak(a), "Tulisanmu sudah kukirim ke Ayah dan Bunda. Hebat!", "happy");
+      $("kabarTulis").textContent = "Tulisanmu sudah terkirim!"; bicara(T.temanAnak(a), U("tulisanTerkirim", T.temanAnak(a)), "happy");
     } catch (e) { $("kabarTulis").textContent = "Belum terkirim. Tulisanmu masih ada, coba tekan lagi ya."; }
     finally { t.disabled = $("pilihFoto").disabled = false; }
   }
@@ -238,11 +249,44 @@
   $("pilihFoto").onclick = () => $("fotoBuku").click();
   $("fotoBuku").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const b = await createImageBitmap(f, { imageOrientation: "from-image" }); kirimTulisan(keJpeg(b, b.width, b.height)); } catch (x) { $("kabarTulis").textContent = "Foto itu tidak bisa dibuka. Coba foto lagi ya."; } };
 
+  /* ================= Rekam hafalan ================= */
+  const layarRekam = (n) => ["rekamAwal", "rekamJalan", "rekamCek"].forEach((k) => tampil(k, k === n));
+  function siapkanRekam() {
+    RK.berhenti(); rekaman = null; $("kabarRekam").textContent = "";
+    const boleh = Boolean(state.anakAktif && state.anakAktif.izinRekam && RK.didukung());
+    tampil("kotakRekam", boleh); tampil("setorBiasa", !boleh);
+    if (soalTampil && ingat("rekam") === soalTampil.kirimId) { layarRekam(""); $("kabarRekam").textContent = "Bacaanmu sudah terkirim!"; } else layarRekam("rekamAwal");
+  }
+  async function mulaiRekam() {
+    const q = soalTampil; SU.diam(); $("murottal").pause(); $("kabarRekam").textContent = "";
+    try {
+      const janji = RK.mulai((d) => { $("detikRekam").textContent = Math.floor(d / 60) + ":" + String(d % 60).padStart(2, "0"); });
+      layarRekam("rekamJalan"); const h = await janji; if (q !== soalTampil) return;
+      if (h.durasi < 1) { layarRekam("rekamAwal"); $("kabarRekam").textContent = "Terlalu sebentar. Coba rekam lagi ya."; return; }
+      rekaman = { ...h, id: T.idBaru("r"), q }; if ($("dengarRekam").src) URL.revokeObjectURL($("dengarRekam").src); $("dengarRekam").src = URL.createObjectURL(h.blob); layarRekam("rekamCek");
+    } catch (e) { RK.berhenti(); layarRekam("rekamAwal"); $("kabarRekam").textContent = "Mikrofon belum diizinkan. Minta Ayah atau Bunda membantu, atau bacakan langsung."; }
+  }
+  async function kirimRekaman() {
+    const r = rekaman, a = state.anakAktif; if (!r || !a) return;
+    $("kirimRekam").disabled = $("ulangRekam").disabled = true; $("kabarRekam").textContent = "Sedang mengirim...";
+    try {
+      const q = r.q, h = await API.panggil("kirim_rekaman", { idKejadian: r.id, idKirim: q.kirimId, idAnak: a.id, idSoal: String(q.ID), kategori: String(q.Kategori || "Umum"), tugas: String(q.Pertanyaan_Teks || "").slice(0, 300), durasi: r.durasi, audio: await RK.keDataUrl(r.blob) });
+      if (!h.ok) throw new Error(h.error);
+      await S.kirimDariAnak({ jenis: "rekaman", idAnak: a.id, idRekaman: r.id, idKirim: q.kirimId, idSoal: String(q.ID), kategori: String(q.Kategori || "Umum"), durasi: Math.round(r.durasi), teks: String(q.Pertanyaan_Teks || "").slice(0, 300) });
+      ingat("rekam", q.kirimId); $("dengarRekam").pause(); siapkanRekam(); bicara(T.temanAnak(a), U("rekamanTerkirim", T.temanAnak(a)), "happy");
+    } catch (e) { $("kabarRekam").textContent = "Belum terkirim. Rekamanmu masih ada, coba tekan Kirim lagi ya."; }
+    finally { $("kirimRekam").disabled = $("ulangRekam").disabled = false; }
+  }
+  $("mulaiRekam").onclick = mulaiRekam; $("stopRekam").onclick = RK.berhenti; $("ulangRekam").onclick = () => { $("dengarRekam").pause(); siapkanRekam(); }; $("kirimRekam").onclick = kirimRekaman;
+  const mur = $("murottal"), labelMur = () => { $("tombolMurottal").querySelector("span").textContent = mur.paused ? "Dengar ayat" : "Berhenti"; };
+  $("tombolMurottal").onclick = () => { if (mur.paused) { SU.diam(); mur.currentTime = 0; mur.play().catch(() => { $("gelembung").textContent = "Suara ayat belum bisa diputar. Periksa internet ya."; }); } else mur.pause(); };
+  ["play", "pause", "ended"].forEach((n) => mur.addEventListener(n, labelMur));
+
   /* ================= Tombol ================= */
-  document.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => { tab = b.dataset.tab; gambarMode(); }; });
+  document.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => { if (modeNyata() === "mewarnai") return; tab = b.dataset.tab; gambarMode(); }; });
   $("mintaWarna").onclick = mintaMewarnai;
   $("formTanya").onsubmit = tanya;
-  $("ulangi").onclick = () => ucapanKini && bicara(...ucapanKini);
+  $("ulangi").onclick = () => { if (ucapanKini) bicara(...ucapanKini); };
   $("tutupRaya").onclick = () => tampil("raya", false);
   $("hapusTulis").onclick = () => siapkanTulis(true);
   $("ulangWarna").onclick = gambarPola;
@@ -251,7 +295,7 @@
   // Browser hanya mengizinkan suara setelah layar disentuh.
   $("tombolMulai").onclick = async () => {
     sudahMulai = true; tampil("layarMulai", false);
-    if ("speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
+    SU.siapkan(); SU.muat();
     try { if (document.documentElement.requestFullscreen && !T.demo) await document.documentElement.requestFullscreen(); } catch (e) { /* tidak didukung */ }
     kunciLayar(); gambarMode(); putarPesan();
   };

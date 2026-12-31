@@ -30,9 +30,9 @@ window.TARBIYA = {
   LAPOR_MULAI_PERCOBAAN: 3,
 
   MASKOT: {
-    thoriq: { nama: "Thoriq", sifat: "Jujur & bersemangat", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 1.0, nada: 0.95 },
-    yasiro: { nama: "Yasiro", sifat: "Penyayang & lemah lembut", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 0.92, nada: 1.15 },
-    bibi: { nama: "Bibi", sifat: "Ceria & lucu", pose: ["idle", "talk", "happy", "encourage", "sleep"], laju: 1.08, nada: 1.35 }
+    thoriq: { nama: "Thoriq", sifat: "Jujur & bersemangat", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 1.0, nada: 0.95, tinggi: 1.05 },
+    yasiro: { nama: "Yasiro", sifat: "Penyayang & lemah lembut", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 0.92, nada: 1.15, tinggi: 1.04 },
+    bibi: { nama: "Bibi", sifat: "Ceria & lucu", pose: ["idle", "talk", "happy", "encourage", "sleep"], laju: 1.08, nada: 1.35, tinggi: 1.14 }
   },
 
   // Al-Fatihah dan 37 surat Juz 30
@@ -181,7 +181,7 @@ window.TARBIYA.gambarMaskot = function (id, pose) {
 window.TARBIYA.temanAnak = function (anak) {
   if (anak && anak.jenisKelamin === "P") return "yasiro";
   if (anak && anak.jenisKelamin === "L") return "thoriq";
-  return anak && anak.jenjang === "MI" ? "thoriq" : "yasiro";
+  return anak && anak.jenjang !== "TK" && anak.jenjang ? "thoriq" : "yasiro";
 };
 window.TARBIYA.audioAyat = function (surat, ayat, qari) {
   const p = (n) => String(n).padStart(3, "0");
@@ -193,3 +193,64 @@ window.TARBIYA.idBaru = function (awalan) {
   crypto.getRandomValues(a);
   return (awalan || "k") + "-" + Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
 };
+
+/* ===== Ucapan tetap maskot. Tidak memuat nama anak, sehingga suaranya cukup dibuat sekali. ===== */
+window.TARBIYA.UCAPAN = {
+  benar: { thoriq: "MasyaAllah, jawabanmu benar!", yasiro: "MasyaAllah, jawabanmu benar!", bibi: "Bzzz! MasyaAllah, jawabanmu benar!" },
+  salah: { thoriq: "Tidak apa-apa, kamu sudah berani mencoba! Yuk coba lagi dengan semangat!", yasiro: "Pelan-pelan saja ya, insyaAllah dimudahkan. Yuk coba lagi.", bibi: "Bzzz, hampir! Yuk coba pilihan lain!" },
+  giliran: { thoriq: "Sekarang giliranmu! Yuk belajar dengan semangat!", yasiro: "Sekarang giliranmu. Kita belajar pelan-pelan dengan senyum ya!" },
+  bintang3: { thoriq: "MasyaAllah, hebat sekali!", yasiro: "MasyaAllah, hebat sekali!" },
+  bintang2: { thoriq: "Bagus sekali, terus semangat!", yasiro: "Bagus sekali, terus semangat!" },
+  bintang1: { thoriq: "Hebat, sudah berani mencoba!", yasiro: "Hebat, sudah berani mencoba!" },
+  bintang0: { thoriq: "Terima kasih sudah bersabar!", yasiro: "Terima kasih sudah bersabar!" },
+  ayat: { thoriq: "Dengarkan ayatnya, lalu lanjutkan ayat berikutnya ya!", yasiro: "Dengarkan ayatnya, lalu lanjutkan ayat berikutnya ya!" },
+  waktuBibi: { bibi: "Bzzz! Waktu mewarnai tinggal sebentar lagi. Yuk selesaikan warna terakhirnya!" },
+  rekamanTerkirim: { thoriq: "Bacaanmu sudah kukirim ke Ayah dan Bunda. Hebat!", yasiro: "Bacaanmu sudah kukirim ke Ayah dan Bunda. Hebat!" },
+  tulisanTerkirim: { thoriq: "Tulisanmu sudah kukirim ke Ayah dan Bunda. Hebat!", yasiro: "Tulisanmu sudah kukirim ke Ayah dan Bunda. Hebat!" },
+  mintaWarna: { thoriq: "Aku sudah minta izin ke Ayah dan Bunda. Tunggu sebentar ya!", yasiro: "Aku sudah minta izin ke Ayah dan Bunda. Tunggu sebentar ya!" },
+  belumWarna: { thoriq: "Kata Ayah dan Bunda, mewarnainya nanti ya. Yuk lanjut belajar dulu!", yasiro: "Kata Ayah dan Bunda, mewarnainya nanti ya. Yuk lanjut belajar dulu!" },
+  materi: { thoriq: "Pertanyaan yang bagus! Sudah dititipkan ke Ayah dan Bunda ya. Tunggu sebentar, nanti jawabannya kusampaikan.", yasiro: "Pertanyaan yang bagus! Sudah dititipkan ke Ayah dan Bunda ya. Tunggu sebentar, nanti jawabannya kusampaikan." },
+  yakin: { thoriq: "Aku yakin kamu bisa menemukannya sendiri!", yasiro: "Aku yakin kamu bisa menemukannya sendiri!" },
+  sulit: { thoriq: "Sepertinya soal ini agak sulit ya. Aku panggilkan Ayah atau Bunda untuk menemanimu.", yasiro: "Sepertinya soal ini agak sulit ya. Aku panggilkan Ayah atau Bunda untuk menemanimu." },
+  bacaLagi: { thoriq: "Coba baca soalnya sekali lagi pelan-pelan, lalu pilih yang paling cocok.", yasiro: "Coba baca soalnya sekali lagi pelan-pelan, lalu pilih yang paling cocok." },
+  petunjuk: { thoriq: "Ini petunjuknya:", yasiro: "Ini petunjuknya:" },
+  baik: { thoriq: "Yuk kita pakai kata-kata yang baik. Kata yang baik membuat hati teman jadi senang.", yasiro: "Yuk kita pakai kata-kata yang baik. Kata yang baik membuat hati teman jadi senang." },
+  luar: { thoriq: "Itu kita obrolkan nanti bersama Ayah dan Bunda ya. Sekarang yuk kembali belajar!", yasiro: "Itu kita obrolkan nanti bersama Ayah dan Bunda ya. Sekarang yuk kembali belajar!" },
+  penting: { thoriq: "Terima kasih sudah bercerita. Kamu tidak sendirian. Yuk, sekarang temui Ayah, Bunda, atau orang dewasa lain yang kamu percaya, lalu ceritakan ya.", yasiro: "Terima kasih sudah bercerita. Kamu tidak sendirian. Yuk, sekarang temui Ayah, Bunda, atau orang dewasa lain yang kamu percaya, lalu ceritakan ya." }
+};
+/** Tulisan Arab tidak pernah dibacakan suara robot atau AI. */
+window.TARBIYA.bersihUcap = (t) => String(t || "").replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g, " ").replace(/\s+/g, " ").trim();
+/** Membuang nama anak dari kalimat yang akan dibuatkan suara. */
+window.TARBIYA.tanpaNama = (t, anak) => (anak || []).reduce((s, a) => {
+  const n = String(a.nama || "").trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return n ? s.replace(new RegExp("(^|[\\s,])" + n + "(?=[\\s,.!?]|$)", "gi"), "") : s;
+}, " " + String(t || "")).replace(/\s+([,.!?])/g, "$1").replace(/^[\s,.!?]+/, "").replace(/\s+/g, " ").trim();
+
+/* ===== Ikon ===== */
+(function () {
+  const J = {
+    belajar: '<path d="M4 5.5C7 4.5 10 5 12 7c2-2 5-2.5 8-1.5v13c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z"/><path d="M12 7v13"/>',
+    huruf: '<path d="M3 8c0 6 3.5 7.5 9 7.5S21 14 21 8"/><circle cx="12" cy="20" r="1.7" fill="currentColor"/>',
+    tanya: '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M9.7 9.2a2.3 2.3 0 1 1 3.2 2.1c-.6.3-.9.6-.9 1.2"/>',
+    warna: '<path d="M12 3a9 9 0 1 0 0 18c1.8 0 2-1.4 1.3-2.5-.8-1.3 0-2.5 1.5-2.5H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><circle cx="8" cy="10" r="1.2" fill="currentColor"/><circle cx="12.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1.2" fill="currentColor"/>',
+    istirahat: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+    mik: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    kotak: '<path d="M4 13 6.5 5h11L20 13v6H4z"/><path d="M4 13h5a3 3 0 0 0 6 0h5"/>',
+    anak: '<circle cx="8.5" cy="8" r="3.5"/><path d="M2.5 20c0-4 2.5-6 6-6s6 2 6 6"/><path d="M15 5a3 3 0 0 1 0 6M17 14.5c2.5.5 4 2.3 4.5 5.5"/>',
+    lain: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    ulang: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    putar: '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>',
+    henti: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
+    kirim: '<path d="M4 12 20 4l-5 16-3.5-6.5z"/>', kamera: '<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    hapus: '<path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13"/>', hati: '<path d="M12 20S4 15 4 9.5A4 4 0 0 1 12 8a4 4 0 0 1 8 1.5C20 15 12 20 12 20z" fill="currentColor"/>',
+    bintang: '<path d="m12 3 2.7 5.7 6.3.800-4.6 4.3 1.2 6.2-5.6-3-5.6 3 1.2-6.2L3 9.5l6.3-.8z" fill="currentColor"/>', lanjut: '<path d="M5 12h13M13 6l6 6-6 6"/>'
+  };
+  window.TARBIYA.ikon = (n) => '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (J[n] || "") + "</svg>";
+  document.querySelectorAll("[data-ikon]").forEach((e) => e.insertAdjacentHTML("afterbegin", window.TARBIYA.ikon(e.dataset.ikon)));
+  /** Sarang madu: setiap bintang mengisi satu sel, sarang penuh menjadi satu tiket mewarnai. */
+  window.TARBIYA.sarang = function (isi, total) {
+    let s = ""; const n = total || 10;
+    for (let i = 0; i < n; i++) { const x = 9 + Math.floor(i / 2) * 15.6 + (i % 2) * 7.8, y = i % 2 ? 23.5 : 10; s += '<path class="sel' + (i < isi ? " isi" : "") + '" d="M' + x + " " + (y - 8) + "l6.9 4v8l-6.9 4-6.9-4v-8z\"/>"; }
+    return '<svg class="sarang" viewBox="0 0 ' + (Math.ceil(n / 2) * 15.6 + 10) + ' 34" role="img" aria-label="' + isi + " dari " + n + ' bintang menuju tiket mewarnai">' + s + "</svg>";
+  };
+})();

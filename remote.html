@@ -3,69 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#fffaf0" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="robots" content="noindex" />
   <link rel="icon" href="assets/ikon-192.png" />
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20270101b" />
   <title>TARBIYA — Remote Orang Tua</title>
 </head>
-<body>
+<body class="ortu">
   <section id="muat" class="tengah"><img src="assets/logo-tarbiya.webp" alt="Memuat TARBIYA" /></section>
-  <section id="masuk" class="tengah" hidden><div class="card"><img src="assets/logo-tarbiya.webp" alt="TARBIYA" /><h1 style="font-size:24px">Remote Orang Tua</h1><p>Masuk dengan akun Google Ayah atau Bunda yang sudah didaftarkan.</p><button id="tombolMasuk" class="btn btn-blue" style="width:100%">Masuk dengan Google</button></div></section>
-  <section id="belumTerdaftar" class="tengah" hidden><div class="card"><h1 style="font-size:22px">Akun belum terdaftar</h1><p>Di Firebase Console, buka Realtime Database lalu tambahkan UID ini di bawah <strong>admins</strong> dengan nilai <strong>true</strong>.</p><code id="uid"></code><div class="remote-grid-2"><button id="salinUid" class="btn btn-blue">Salin UID</button><button id="cobaLagi" class="btn btn-outline">Coba lagi</button></div><p><button class="btn btn-outline kecil" data-keluar>Ganti akun</button></p></div></section>
+  <section id="masuk" class="tengah" hidden><div class="panel sempit"><img src="assets/logo-tarbiya.webp" alt="TARBIYA" /><h1>Remote Orang Tua</h1><p>Masuk dengan akun Google Ayah atau Bunda yang sudah didaftarkan.</p><button id="tombolMasuk" class="btn btn-utama penuh">Masuk dengan Google</button></div></section>
+  <section id="belumTerdaftar" class="tengah" hidden><div class="panel sempit"><h1>Akun belum terdaftar</h1><p>Di Firebase Console, buka Realtime Database lalu tambahkan UID ini di bawah <strong>admins</strong> dengan nilai <strong>true</strong>.</p><code id="uid"></code><div class="dua"><button id="salinUid" class="btn btn-utama">Salin UID</button><button id="cobaLagi" class="btn btn-putih">Coba lagi</button></div><p><button class="btn btn-putih" data-keluar>Ganti akun</button></p></div></section>
 
-  <main id="utama" class="remote-wrap" hidden>
-    <header class="remote-header"><h1 style="margin:0;font-size:22px">Remote Orang Tua</h1><span id="labelDemo" class="badge demo" hidden>Mode Demo</span><button id="keluar" class="btn btn-outline kecil" data-keluar>Keluar</button></header>
+  <div id="utama" hidden>
+    <header class="kepala"><div id="daftarAnak" class="anak-anak" role="group" aria-label="Giliran anak"></div><span id="labelDemo" class="lencana" hidden>Demo</span></header>
 
-    <section class="card"><h2 class="section-title">Giliran anak</h2><div id="daftarAnak" class="remote-grid-2"></div>
-      <details style="margin-top:12px"><summary>Tambah atau ubah anak</summary>
+    <div id="naikKelas" class="hal ringkih"></div>
+    <main id="hal-belajar" class="hal" data-hal="belajar">
+      <section class="siaran" aria-labelledby="judulSiaran">
+        <div class="deret antar"><h2 id="judulSiaran">Di tablet sekarang</h2><span id="modeKini" class="lencana terang">-</span></div>
+        <div class="mode" role="group" aria-label="Ganti layar tablet"><button data-mode="belajar" data-ikon="belajar"><span>Belajar</span></button><button data-mode="hijaiyah" data-ikon="huruf"><span>Hijaiyah</span></button><button data-mode="tanya" data-ikon="tanya"><span>Tanya</span></button><button id="bukaWarna" data-ikon="warna"><span>Warna</span></button><button data-mode="istirahat" data-ikon="istirahat"><span>Istirahat</span></button></div>
+        <div id="pilihWarna" class="dua" hidden><button id="warnaTiket" class="btn btn-madu">Pakai 1 tiket</button><button id="warnaHadiah" class="btn btn-putih">Gratis, hadiah</button></div>
+        <div id="dinilai" class="dinilai"></div>
+        <div id="rekamanKini"></div>
+        <div id="kotakNilai" hidden>
+          <p id="infoPg" hidden>Pilihan ganda dinilai otomatis.</p>
+          <div id="beriNilai"><div class="bintang-nilai" role="group" aria-label="Beri bintang"><button data-bintang="1" aria-label="1 bintang"></button><button data-bintang="2" aria-label="2 bintang"></button><button data-bintang="3" aria-label="3 bintang"></button></div>
+          <p id="ketNilai">Ketuk bintang untuk memberi nilai</p>
+          <div class="deret antar"><label class="centang"><input id="sabar" type="checkbox" /> Bintang Sabar</label><button id="bukaCatatan" class="tautan" type="button">Tulis catatan</button></div>
+          <input id="catatan" type="text" maxlength="300" placeholder="Contoh: tajwidnya sudah bagus" aria-label="Catatan untuk nilai" hidden /></div>
+        </div>
+        <button id="soalLanjut" class="btn btn-putih penuh" data-ikon="lanjut">Soal berikutnya</button>
+      </section>
+
+      <div class="pilah" role="tablist"><button id="pilahSoal" class="dipilih" role="tab" aria-selected="true">Bank soal <span id="jenjangSoal">TK</span></button><button id="pilahAyat" role="tab" aria-selected="false">Sambung ayat</button></div>
+      <section id="bagianSoal"><details id="kotakDraf" class="panel" hidden><summary id="judulDraf"></summary><p class="ket">Soal ini disusun dengan bantuan AI. Kunci jawaban berwarna hijau. Yang ditolak tidak akan tampil ke anak.</p><button id="pakaiSemua" class="btn btn-madu penuh">Pakai semua</button><div id="daftarDraf" class="daftar-soal"></div></details><div id="saring" class="saring" role="group" aria-label="Saring kategori"></div><div id="daftarSoal" class="daftar-soal"></div><button id="muatSoal" class="tautan">Muat ulang bank soal</button></section>
+      <section id="bagianAyat" class="panel" hidden>
+        <div class="input-group"><label for="surat">Surat</label><select id="surat"></select></div>
+        <div class="dua"><div class="input-group"><label for="ayat">Ayat pemancing</label><select id="ayat"></select></div><div class="input-group"><label for="qari">Qari</label><select id="qari"></select></div></div>
+        <div class="dua"><button id="kirimAyat" class="btn btn-utama">Tampilkan</button><button id="dengarLanjutan" class="btn btn-putih" data-ikon="putar">Dengar kunci</button></div>
+        <audio id="putarAyat" controls hidden></audio><p id="infoAyat" class="ket"></p></section>
+    </main>
+
+    <main id="hal-kotak" class="hal" data-hal="kotak" hidden><h1>Kotak masuk</h1><p id="kotakKosong" class="ket">Belum ada pertanyaan, tulisan, atau rekaman dari anak.</p><div id="kotak"></div></main>
+
+    <main id="hal-anak" class="hal" data-hal="anak" hidden><h1>Anak</h1><div id="ringkasAnak" class="tumpuk"></div>
+      <button id="sabarSaja" class="btn btn-madu penuh" data-ikon="hati">Beri Bintang Sabar</button>
+      <section class="panel"><h2 id="judulUbah">Data anak</h2>
         <div class="input-group"><label for="pilihUbah">Pilih data</label><select id="pilihUbah"></select></div>
         <div class="input-group"><label for="anakNama">Nama panggilan</label><input id="anakNama" type="text" maxlength="30" autocomplete="off" /></div>
-        <div class="remote-grid-2"><div class="input-group"><label for="anakJenjang">Jenjang</label><select id="anakJenjang"><option>TK</option><option>MI</option></select></div>
-        <div class="input-group"><label for="anakJk">Anak</label><select id="anakJk"><option value="">Pilih</option><option value="L">Laki-laki (Thoriq)</option><option value="P">Perempuan (Yasiro)</option></select></div></div>
+        <div class="dua"><div class="input-group"><label for="anakJenjang">Sekolah</label><select id="anakJenjang"><option>TK</option><option>MI</option><option>SDIT</option></select></div><div class="input-group"><label for="anakKelas">Kelas</label><select id="anakKelas"></select></div></div>
+        <div class="input-group"><label for="anakJk">Jenis kelamin</label><select id="anakJk"><option value="">Pilih</option><option value="L">Laki-laki, ditemani Thoriq</option><option value="P">Perempuan, ditemani Yasiro</option></select></div>
+        <label class="centang izin"><input id="anakRekam" type="checkbox" /><span><strong>Izinkan rekam hafalan</strong><br />Suara anak disimpan di Drive Anda dengan kode peserta, bukan nama.</span></label>
         <div id="barisStatus" class="input-group" hidden><label for="anakStatus">Status</label><select id="anakStatus"><option>Aktif</option><option>Nonaktif</option></select></div>
-        <button id="simpanAnak" class="btn btn-green" style="width:100%">Simpan</button></details>
-    </section>
+        <button id="simpanAnak" class="btn btn-utama penuh">Simpan data anak</button></section>
+    </main>
 
-    <section class="card"><h2 class="section-title"><span>Kotak masuk</span><span id="jumlahKotak" class="badge gold">0</span></h2><small id="kotakKosong">Belum ada pertanyaan atau permintaan dari anak.</small><div id="kotak"></div></section>
-
-    <section class="card"><h2 class="section-title"><span>Layar anak</span><span class="badge" id="modeKini">-</span></h2>
-      <div class="remote-grid-2"><button class="btn btn-outline" data-mode="belajar">📚 Belajar</button><button class="btn btn-outline" data-mode="hijaiyah">🔤 Hijaiyah</button><button class="btn btn-outline" data-mode="tanya">💬 Tanya</button><button class="btn btn-outline" data-mode="istirahat">🌙 Istirahat</button><button id="warnaTiket" class="btn btn-gold">🎨 Mewarnai, pakai tiket</button><button id="warnaHadiah" class="btn btn-green">🎁 Mewarnai, hadiah</button></div></section>
-
-    <section class="card"><h2 class="section-title"><span>Bank soal <span id="jenjangSoal">TK</span></span><button id="muatSoal" class="btn btn-outline kecil">Muat ulang</button></h2>
-      <div class="input-group"><label for="pilihSoal">Pilih soal</label><select id="pilihSoal"></select></div><div id="kunci" class="kunci" style="margin-bottom:10px"></div>
-      <div class="remote-grid-2"><button id="kirimSoal" class="btn btn-blue">Tampilkan</button><button id="soalLanjut" class="btn btn-outline">Soal berikutnya</button></div></section>
-
-    <section class="card"><h2 class="section-title">Sambung ayat</h2>
-      <div class="input-group"><label for="qari">Qari</label><select id="qari"></select></div>
-      <div class="remote-grid-2"><div class="input-group"><label for="surat">Surat</label><select id="surat"></select></div><div class="input-group"><label for="ayat">Ayat pemancing</label><select id="ayat"></select></div></div>
-      <div class="remote-grid-2"><button id="kirimAyat" class="btn btn-blue">Tampilkan</button><button id="dengarLanjutan" class="btn btn-outline">Dengar kunci</button></div>
-      <audio id="putarAyat" controls style="width:100%;margin-top:10px" hidden></audio><small id="infoAyat"></small></section>
-
-    <section class="card"><h2 class="section-title">Beri bintang</h2><small>Yang dinilai:</small><div id="dinilai" class="kunci" style="margin:4px 0 10px"></div>
-      <p id="infoPg" hidden style="margin:0 0 10px;font-weight:700">Pilihan ganda mendapat bintang otomatis.</p>
-      <div class="input-group"><label for="catatan">Catatan (boleh kosong)</label><input id="catatan" type="text" maxlength="300" /></div>
-      <label class="baris" style="justify-content:flex-start;font-weight:800;margin-bottom:12px;min-height:44px"><input id="sabar" type="checkbox" style="width:22px;height:22px" /> 💛 Tambah Bintang Sabar</label>
-      <div class="remote-grid-3"><button class="btn btn-outline" data-bintang="1">⭐ 1</button><button class="btn btn-gold" data-bintang="2">⭐ 2</button><button class="btn btn-green" data-bintang="3">⭐ 3</button></div>
-      <button class="btn btn-outline" data-sabar style="width:100%;margin-top:8px">💛 Hanya Bintang Sabar</button></section>
-
-    <section class="card"><h2 class="section-title">Maskot bicara</h2>
-      <div class="input-group"><label for="maskotUcapan">Maskot</label><select id="maskotUcapan"><option value="yasiro">Yasiro</option><option value="thoriq">Thoriq</option><option value="bibi">Bibi</option></select></div>
-      <div class="input-group"><label for="ucapan">Pesan</label><textarea id="ucapan" rows="2" maxlength="300"></textarea></div><button id="kirimUcapan" class="btn btn-pink" style="width:100%">Sampaikan</button></section>
-
-    <section class="card" id="kartuPerangkat"><h2 class="section-title"><span>Perangkat</span><button id="buatQr" class="btn btn-blue kecil">Buat QR</button></h2><div id="qr"></div><p id="qrInfo" hidden style="text-align:center;font-weight:700">Arahkan kamera tablet ke QR ini. Berlaku 5 menit.</p><div id="daftarPerangkat"></div></section>
-  </main>
+    <main id="hal-lain" class="hal" data-hal="lain" hidden><h1>Lainnya</h1>
+      <section class="panel"><h2>Bicara lewat maskot</h2>
+        <div class="pilih-maskot" role="radiogroup" aria-label="Pilih maskot"><label><input type="radio" name="maskot" value="yasiro" checked /><img src="assets/mascots/yasiro_idle.webp" alt="" />Yasiro</label><label><input type="radio" name="maskot" value="thoriq" /><img src="assets/mascots/thoriq_idle.webp" alt="" />Thoriq</label><label><input type="radio" name="maskot" value="bibi" /><img src="assets/mascots/bibi_idle.webp" alt="" />Bibi</label></div>
+        <textarea id="ucapan" rows="2" maxlength="300" placeholder="Contoh: Yuk cuci tangan dulu sebelum makan!" aria-label="Pesan"></textarea><button id="kirimUcapan" class="btn btn-utama penuh" data-ikon="kirim">Sampaikan</button></section>
+      <section class="panel"><h2>Suara maskot</h2><p id="infoSuara" class="ket">Memeriksa suara...</p><progress id="majuSuara" value="0" max="1"></progress>
+        <div class="tiga"><button class="btn btn-putih" data-contoh="thoriq">Thoriq</button><button class="btn btn-putih" data-contoh="yasiro">Yasiro</button><button class="btn btn-putih" data-contoh="bibi">Bibi</button></div>
+        <button id="buatSuara" class="btn btn-utama penuh" data-ikon="mik">Buat suara</button></section>
+      <section class="panel" id="kartuPerangkat"><h2>Perangkat</h2><div id="qr"></div><p id="qrInfo" class="ket" hidden>Arahkan kamera tablet ke QR ini. Berlaku 5 menit.</p><div id="daftarPerangkat"></div><button id="buatQr" class="btn btn-utama penuh">Buat QR</button></section>
+      <button id="keluar" class="btn btn-putih penuh" data-keluar>Keluar</button>
+    </main>
+    <nav class="navigasi" aria-label="Menu utama"><button data-ke="belajar" data-ikon="belajar" class="aktif"><span>Belajar</span></button><button data-ke="kotak" data-ikon="kotak"><span>Kotak masuk</span><b id="jumlahKotak" hidden>0</b></button><button data-ke="anak" data-ikon="anak"><span>Anak</span></button><button data-ke="lain" data-ikon="lain"><span>Lainnya</span></button></nav>
+  </div>
   <div id="kabar" class="toast" role="status"></div>
-  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/vendor/qrcode.js?v=20270101b"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/sinkron.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/remote.js"></script>
+  <script src="js/config.js?v=20270101b"></script>
+  <script src="js/sinkron.js?v=20270101b"></script>
+  <script src="js/api.js?v=20270101b"></script>
+  <script src="js/suara.js?v=20270101b"></script>
+  <script src="js/remote.js?v=20270101b"></script>
 </body>
 </html>

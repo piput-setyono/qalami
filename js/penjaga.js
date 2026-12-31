@@ -12,7 +12,9 @@
       new RegExp("\\b" + AKU + "\\b.*\\b(takut|sedih|sakit|nangis|menangis|kesepian|terluka|berdarah|mau mati|ingin mati)\\b"),
       /\b(perut|kepala|gigi|badan|kaki|tangan)(ku| aku| saya)\b.*\b(sakit|luka|berdarah)\b/,
       /\bsakit (perut|kepala|gigi)\b.*\b(aku|saya|banget|sekali)\b/,
-      /\b(tolong|tolongin) (aku|saya)\b/
+      /\b(tolong|tolongin) (aku|saya)\b/,
+      /\b(aku|saya|kepalaku|perutku|badanku)\b.*\b(pusing|mual|muntah|demam|panas dingin|sesak|lemas|gak enak badan|tidak enak badan)\b/,
+      /\b(kepala|perut|badan)\b.*\b(pusing|mual|demam|lemas)\b/
     ]],
     ["tidak_pantas", [/\b(anjing kamu|anjir|anjrit|bangsat|babi kamu|bodoh kamu|kamu bodoh|goblok|tolol|kampret|bego|porno|bugil|telanjang)\b/]],
     ["minta_jawaban", [
@@ -44,7 +46,8 @@
     const lapor = percobaan >= batas;
     if (kategori === "minta_jawaban") {
       const petunjuk = soal && soal.Petunjuk ? "Ini petunjuknya: " + soal.Petunjuk : "Coba baca soalnya sekali lagi pelan-pelan, lalu pilih yang paling cocok.";
-      return { kategori, lapor, pose: "encourage", ucapan: (lapor ? "Sepertinya soal ini agak sulit ya. Aku panggilkan Ayah atau Bunda untuk menemanimu. " : "Aku yakin kamu bisa menemukannya sendiri! ") + petunjuk };
+      const awal = lapor ? "Sepertinya soal ini agak sulit ya. Aku panggilkan Ayah atau Bunda untuk menemanimu." : "Aku yakin kamu bisa menemukannya sendiri!";
+      return { kategori, lapor, pose: "encourage", ucapan: awal + " " + petunjuk, bagian: soal && soal.Petunjuk ? [awal, "Ini petunjuknya:", soal.Petunjuk] : [awal, petunjuk] };
     }
     return { kategori, lapor, pose: "encourage", ucapan: "Itu kita obrolkan nanti bersama Ayah dan Bunda ya. Sekarang yuk kembali belajar!" };
   }
