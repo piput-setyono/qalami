@@ -269,7 +269,7 @@
   $("kirimUcapan").onclick = (e) => jalankan(e.currentTarget, async () => { const t = $("ucapan").value.trim(); if (!t) throw new Error("Tulis pesannya dulu."); await sampaikan(document.querySelector("[name=maskot]:checked").value, t); $("ucapan").value = ""; kabar("Pesan disampaikan"); });
 
   let soalSemua = null;
-  async function muatSuara() { try { const r = await API.panggil("suara_daftar"); if (!r.ok) return; suaraAktif = r.aktif; suaraAda = new Set(r.suara.map((x) => x.maskot + "|" + x.teks)); hitungSuara(); } catch (e) { $("infoSuara").textContent = "Daftar suara belum termuat."; } }
+  async function muatSuara() { try { const r = await API.panggil("suara_daftar"); if (!r.ok) return; suaraAktif = r.aktif; suaraAda = new Set(r.suara.filter((x) => x.cocok !== false).map((x) => x.maskot + "|" + x.teks)); gambarSuara(r); hitungSuara(); } catch (e) { $("infoSuara").textContent = "Daftar suara belum termuat."; } }
   /** Ucapan yang paling sering terdengar dibuat lebih dulu. */
   function daftarUcapan() {
     const d = [], lihat = new Set(), tambah = (m, t) => { t = T.bersihUcap(t); const k = m + "|" + t; if (t.length > 1 && T.MASKOT[m] && !lihat.has(k)) { lihat.add(k); d.push([m, t]); } };
@@ -280,7 +280,7 @@
   const belumAda = () => daftarUcapan().filter(([m, t]) => !suaraAda.has(m + "|" + t));
   function hitungSuara() {
     const semua = daftarUcapan().length, belum = belumAda().length; $("majuSuara").max = semua; $("majuSuara").value = semua - belum; $("buatSuara").hidden = !suaraAktif || !belum;
-    $("infoSuara").textContent = !suaraAktif ? "Isi GEMINI_API_KEY di Properti Skrip agar maskot memakai suara TTS. Sekarang masih memakai suara browser." : belum ? semua - belum + " dari " + semua + " ucapan sudah punya suara. Biarkan halaman ini terbuka selama proses." : "Semua " + semua + " ucapan sudah punya suara.";
+    $("infoSuara").textContent = !suaraAktif ? "Isi kunci Gemini di bawah agar maskot memakai suara TTS. Sekarang masih memakai suara browser." : belum ? semua - belum + " dari " + semua + " ucapan sudah punya suara. Biarkan halaman ini terbuka selama proses." : "Semua " + semua + " ucapan sudah punya suara.";
   }
   $("buatSuara").onclick = (e) => jalankan(e.currentTarget, async () => {
     if (!soalSemua) { const j = [...new Map(anak.filter((a) => a.status !== "Nonaktif").map((a) => [kelasnya(a), a])).values()], r = await Promise.all(j.map((a) => api("questions", { jenjang: a.jenjang, kelas: a.kelas }))); soalSemua = r.flatMap((x, i) => x.questions.map((q) => ({ ...q, _j: j[i].jenjang }))); hitungSuara(); }
@@ -288,14 +288,27 @@
     for (const [m, t] of belumAda()) {
       const r = await API.panggil("suara_buat", { maskot: m, teks: t }).catch(() => ({ kode: "NET", error: "Internet terputus." }));
       if (r.ok) { suaraAda.add(m + "|" + t); baru++; hitungSuara(); continue; }
-      if (r.kode === "KUOTA") { if (gagal++ < 1) { $("infoSuara").textContent = "Menunggu kuota per menit..."; await new Promise((ok) => setTimeout(ok, 61000)); const u = await API.panggil("suara_buat", { maskot: m, teks: t }).catch(() => ({})); if (u.ok) { gagal = 0; suaraAda.add(m + "|" + t); baru++; hitungSuara(); continue; } } sebab = "Kuota gratis Gemini hari ini habis. Lanjutkan besok, yang sudah jadi tetap tersimpan."; break; }
+      if (r.kode === "KUOTA") { if (gagal++ < 1) { $("infoSuara").textContent = "Menunggu kuota per menit..."; await new Promise((ok) => setTimeout(ok, 61000)); const u = await API.panggil("suara_buat", { maskot: m, teks: t }).catch(() => ({})); if (u.ok) { gagal = 0; suaraAda.add(m + "|" + t); baru++; hitungSuara(); continue; } } sebab = "Kuota gratis Gemini hari ini habis. Kuota kembali sekitar pukul 15.00 WIB, yang sudah jadi tetap tersimpan."; break; }
       if (r.kode === "KUNCI" || r.kode === "NET") { sebab = r.kode === "KUNCI" ? "Kunci Gemini ditolak: " + r.error : r.error; break; }
       sebab = r.error;
     }
     hitungSuara(); if (sebab) $("infoSuara").textContent = $("majuSuara").value + " ucapan sudah jadi. " + sebab;
     if (baru) await S.ubahState({ suaraVersi: S.sekarang() });
   });
-  document.querySelectorAll("[data-contoh]").forEach((b) => { b.onclick = () => { SU.siapkan(); jalankan(b, async () => { await SU.muat(); await SU.ucapkan(T.UCAPAN.benar[b.dataset.contoh], b.dataset.contoh); }); }; });
+  const SIFAT = { Puck: "Ceria", Achird: "Ramah", Iapetus: "Jelas", Zubenelgenubi: "Santai", Leda: "Muda", Achernar: "Lembut", Sulafat: "Hangat", Vindemiatrix: "Halus", Laomedeia: "Riang", Zephyr: "Cerah", Aoede: "Ringan", Autonoe: "Terang" };
+  function gambarSuara(r) {
+    $("infoKunci").textContent = r.aktif ? "Tersimpan, berakhiran " + r.akhirKunci + ". Kunci lengkapnya tidak bisa dilihat lagi dari sini." : "Kunci disimpan di backend Anda, tidak di HP, spreadsheet, atau situs publik."; $("hapusKunci").hidden = !r.aktif; if (!r.aktif) $("kotakKunci").open = true;
+    if (!r.pilihan) return;
+    $("pilihSuara").replaceChildren(...Object.keys(r.pilihan).map((m) => {
+      const w = el("div", undefined, "baris-suara"), g = el("img"), l = el("label", "Suara " + T.MASKOT[m].nama), s = el("select"); g.src = T.gambarMaskot(m, "talk"); g.alt = "";
+      r.pilihan[m].forEach((v) => s.append(new Option(SIFAT[v] || v, v))); s.value = r.dipakai[m]; l.append(s);
+      s.onchange = async () => { s.disabled = true; try { await api("suara_pilih", { maskot: m, suara: s.value }); kabar("Suara " + T.MASKOT[m].nama + ": " + s.selectedOptions[0].text); await muatSuara(); await S.ubahState({ suaraVersi: S.sekarang() }); } catch (e) { kabar("Gagal: " + e.message); } finally { s.disabled = false; } };
+      const d = tombol("Dengar", "btn-putih", async () => { if (!suaraAktif) throw new Error("Isi kunci Gemini dulu."); kabar("Menyiapkan contoh..."); const h = await api("suara_buat", { maskot: m, teks: T.UCAPAN.benar[m], suara: s.value }); await SU.contoh(h.id, m); });
+      d.addEventListener("pointerdown", () => SU.siapkan()); w.append(g, l, d); return w;
+    }));
+  }
+  $("formKunci").onsubmit = (e) => { e.preventDefault(); jalankan(e.submitter || e.target.querySelector("button"), async () => { const k = $("kunciBaru").value.trim(); if (!k) throw new Error("Tempel kuncinya dulu."); $("kunciBaru").value = ""; await api("kunci_simpan", { kunci: k }); $("kotakKunci").open = false; kabar("Kunci tersimpan"); await muatSuara(); }); };
+  $("hapusKunci").onclick = (e) => jalankan(e.currentTarget, async () => { if (!confirm("Hapus kunci Gemini? Suara yang sudah dibuat tetap bisa dipakai.")) return; await api("kunci_hapus"); kabar("Kunci dihapus"); await muatSuara(); });
 
   /* ================= Pindah halaman ================= */
   function ke(nama) { document.querySelectorAll(".hal").forEach((h) => { h.hidden = h.dataset.hal !== nama; }); document.querySelectorAll("[data-ke]").forEach((x) => { const y = x.dataset.ke === nama; x.classList.toggle("aktif", y); if (y) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); }); scrollTo(0, 0); }

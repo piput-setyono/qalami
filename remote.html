@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270101b" />
+  <link rel="stylesheet" href="css/style.css?v=20270101c" />
   <title>TARBIYA — Remote Orang Tua</title>
 </head>
 <body class="ortu">
@@ -66,22 +66,25 @@
         <div class="pilih-maskot" role="radiogroup" aria-label="Pilih maskot"><label><input type="radio" name="maskot" value="yasiro" checked /><img src="assets/mascots/yasiro_idle.webp" alt="" />Yasiro</label><label><input type="radio" name="maskot" value="thoriq" /><img src="assets/mascots/thoriq_idle.webp" alt="" />Thoriq</label><label><input type="radio" name="maskot" value="bibi" /><img src="assets/mascots/bibi_idle.webp" alt="" />Bibi</label></div>
         <textarea id="ucapan" rows="2" maxlength="300" placeholder="Contoh: Yuk cuci tangan dulu sebelum makan!" aria-label="Pesan"></textarea><button id="kirimUcapan" class="btn btn-utama penuh" data-ikon="kirim">Sampaikan</button></section>
       <section class="panel"><h2>Suara maskot</h2><p id="infoSuara" class="ket">Memeriksa suara...</p><progress id="majuSuara" value="0" max="1"></progress>
-        <div class="tiga"><button class="btn btn-putih" data-contoh="thoriq">Thoriq</button><button class="btn btn-putih" data-contoh="yasiro">Yasiro</button><button class="btn btn-putih" data-contoh="bibi">Bibi</button></div>
-        <button id="buatSuara" class="btn btn-utama penuh" data-ikon="mik">Buat suara</button></section>
+        <div id="pilihSuara" class="tumpuk"></div>
+        <button id="buatSuara" class="btn btn-utama penuh" data-ikon="mik">Buat suara</button>
+        <details id="kotakKunci"><summary>Kunci Gemini</summary><div class="tumpuk"><p id="infoKunci" class="ket"></p>
+        <form id="formKunci" class="tumpuk"><input id="kunciBaru" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel kunci dari Google AI Studio" aria-label="Kunci Gemini" /><button class="btn btn-utama penuh">Simpan kunci</button></form>
+        <button id="hapusKunci" class="tautan" hidden>Hapus kunci</button></div></details></section>
       <section class="panel" id="kartuPerangkat"><h2>Perangkat</h2><div id="qr"></div><p id="qrInfo" class="ket" hidden>Arahkan kamera tablet ke QR ini. Berlaku 5 menit.</p><div id="daftarPerangkat"></div><button id="buatQr" class="btn btn-utama penuh">Buat QR</button></section>
       <button id="keluar" class="btn btn-putih penuh" data-keluar>Keluar</button>
     </main>
     <nav class="navigasi" aria-label="Menu utama"><button data-ke="belajar" data-ikon="belajar" class="aktif"><span>Belajar</span></button><button data-ke="kotak" data-ikon="kotak"><span>Kotak masuk</span><b id="jumlahKotak" hidden>0</b></button><button data-ke="anak" data-ikon="anak"><span>Anak</span></button><button data-ke="lain" data-ikon="lain"><span>Lainnya</span></button></nav>
   </div>
   <div id="kabar" class="toast" role="status"></div>
-  <script src="js/vendor/qrcode.js?v=20270101b"></script>
+  <script src="js/vendor/qrcode.js?v=20270101c"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270101b"></script>
-  <script src="js/sinkron.js?v=20270101b"></script>
-  <script src="js/api.js?v=20270101b"></script>
-  <script src="js/suara.js?v=20270101b"></script>
-  <script src="js/remote.js?v=20270101b"></script>
+  <script src="js/config.js?v=20270101c"></script>
+  <script src="js/sinkron.js?v=20270101c"></script>
+  <script src="js/api.js?v=20270101c"></script>
+  <script src="js/suara.js?v=20270101c"></script>
+  <script src="js/remote.js?v=20270101c"></script>
 </body>
 </html>

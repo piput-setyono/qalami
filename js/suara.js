@@ -29,7 +29,7 @@ window.TarbiyaSuara = (function () {
     memuat = (async () => {
       try {
         const r = await API.panggil("suara_daftar"); if (!r.ok) return;
-        r.suara.forEach((x) => peta.set(kunci(x.maskot, x.teks), x.id));
+        peta.clear(); r.suara.forEach((x) => peta.set(kunci(x.maskot, x.teks), x.id));
         for (const x of r.suara) await ambil(x.id).catch(() => {});
       } catch (e) { /* suara browser tetap dipakai */ } finally { memuat = null; }
     })();
@@ -66,5 +66,7 @@ window.TarbiyaSuara = (function () {
     }
     selesai && selesai();
   }
-  return { ucapkan, diam, siapkan, muat };
+  /** Dipakai Remote untuk mendengar contoh suara. */
+  async function contoh(id, maskot) { diam(); await putarRekaman(id, maskot); }
+  return { contoh, ucapkan, diam, siapkan, muat };
 })();
