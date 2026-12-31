@@ -6,7 +6,9 @@
 window.TarbiyaSinkron = (function () {
   const T = window.TARBIYA, demo = T.demo;
   let app, db, auth, selisih = 0;
-  const ruang = "rooms/" + T.ROOM_ID;
+  let idRuang = T.ROOM_ID;
+  const jalur = (x) => "rooms/" + idRuang + (x || "");
+  const kunciEmail = (e) => String(e).toLowerCase().replace(/\./g, ",");
   const bersih = (o) => JSON.parse(JSON.stringify(o));
 
   /* ---------- Mode Demo ---------- */
@@ -31,46 +33,64 @@ window.TarbiyaSinkron = (function () {
   const keluar = () => demo ? Promise.resolve() : auth.signOut();
   const masukTablet = () => auth.currentUser ? Promise.resolve() : auth.signInAnonymously();
   const ambil = async (jalur) => (await db.ref(jalur).get()).val();
-  const adalahOrangTua = async () => demo || (await ambil("admins/" + auth.currentUser.uid)) === true;
-  const tabletTerpasang = async () => demo || Boolean(await ambil(ruang + "/devices/" + auth.currentUser.uid));
+  const pengelola = async () => demo || (await ambil("admins/" + auth.currentUser.uid)) === true;
+  /** Keluarga ditentukan oleh email Google yang didaftarkan pengelola. */
+  async function adalahOrangTua() {
+    if (demo) return true;
+    const e = auth.currentUser.email; if (!e) return false;
+    let a = await ambil("anggota/" + kunciEmail(e)).catch(() => null);
+    if (!a && await pengelola()) { // pemasangan pertama: pengelola otomatis menjadi anggota keluarga utama
+      a = { ruang: T.ROOM_ID }; await db.ref().update({ ["anggota/" + kunciEmail(e)]: a, ["keluarga/" + T.ROOM_ID]: { nama: "Keluarga utama", aktif: true } });
+    }
+    if (!a) return false;
+    idRuang = a.ruang; return true;
+  }
+  /** Membuka atau menutup akses keluarga lain. Hanya berhasil untuk pengelola. */
+  function terapkanKeluarga(k, emailLama) {
+    const u = { ["keluarga/" + k.ruang]: { nama: k.nama, aktif: k.aktif } };
+    (emailLama || []).forEach((e) => { u["anggota/" + kunciEmail(e)] = null; }); k.email.forEach((e) => { u["anggota/" + kunciEmail(e)] = { ruang: k.ruang }; });
+    return db.ref().update(u);
+  }
+  function pakaiRuang(r) { idRuang = r || T.ROOM_ID; }
+  const tabletTerpasang = async () => demo || Boolean(await ambil(jalur() + "/devices/" + auth.currentUser.uid));
   const token = async () => demo ? "demo" : auth.currentUser.getIdToken();
-  const daftarTablet = (kode) => db.ref(ruang + "/devices/" + auth.currentUser.uid).set({ kode, nama: namaPerangkat(), waktu: sekarang() });
+  const daftarTablet = (kode) => db.ref(jalur() + "/devices/" + auth.currentUser.uid).set({ kode, nama: namaPerangkat(), waktu: sekarang() });
   function namaPerangkat() { const u = navigator.userAgent; return /iPad/.test(u) ? "iPad" : /iPhone/.test(u) ? "iPhone" : /Android/.test(u) ? (/Mobile/.test(u) ? "HP Android" : "Tablet Android") : "Komputer"; }
 
   async function buatKodePasang() {
     const kode = T.idBaru("p").replace(/[^a-z0-9]/g, "");
-    await db.ref("pairing/" + kode).set({ roomId: T.ROOM_ID, exp: sekarang() + 5 * 60000 });
+    await db.ref("pairing/" + kode).set({ roomId: idRuang, exp: sekarang() + 5 * 60000 });
     return kode;
   }
   const hapusKodePasang = (kode) => db.ref("pairing/" + kode).remove();
-  const pantauPerangkat = (f) => { if (!demo) db.ref(ruang + "/devices").on("value", (s) => f(s.val() || {})); };
-  const cabutPerangkat = (uid) => db.ref(ruang + "/devices/" + uid).remove();
+  const pantauPerangkat = (f) => { if (!demo) db.ref(jalur() + "/devices").on("value", (s) => f(s.val() || {})); };
+  const cabutPerangkat = (uid) => db.ref(jalur() + "/devices/" + uid).remove();
 
   /* ---------- Data ---------- */
   function pantauState(f, putus) {
     if (demo) { pendengar.state.push(f); setTimeout(() => f(bacaDemo().state || {}), 0); return; }
-    db.ref(ruang + "/state").on("value", (s) => f(s.val() || {}), (e) => putus && putus(e));
+    db.ref(jalur() + "/state").on("value", (s) => f(s.val() || {}), (e) => putus && putus(e));
   }
   /** Nilai null menghapus isi lama. */
   function ubahState(p) {
     p = bersih(p);
     if (demo) return simpanDemo((d) => { d.state = d.state || {}; Object.keys(p).forEach((k) => { if (p[k] === null) delete d.state[k]; else d.state[k] = p[k]; }); });
-    return db.ref(ruang + "/state").update(p);
+    return db.ref(jalur() + "/state").update(p);
   }
   function kirimDariAnak(isi) {
     const id = T.idBaru("a");
     const data = bersih({ ...isi, uid: demo ? "demo" : auth.currentUser.uid, waktu: sekarang() });
     if (demo) return simpanDemo((d) => { d.dariAnak = d.dariAnak || {}; d.dariAnak[id] = data; });
-    return db.ref(ruang + "/dariAnak/" + id).set(data);
+    return db.ref(jalur() + "/dariAnak/" + id).set(data);
   }
   function pantauDariAnak(f) {
     if (demo) { pendengar.dariAnak.push(f); setTimeout(() => f(bacaDemo().dariAnak || {}), 0); return; }
-    db.ref(ruang + "/dariAnak").on("value", (s) => f(s.val() || {}));
+    db.ref(jalur() + "/dariAnak").on("value", (s) => f(s.val() || {}));
   }
-  const hapusDariAnak = (id) => demo ? simpanDemo((d) => { delete (d.dariAnak || {})[id]; }) : db.ref(ruang + "/dariAnak/" + id).remove();
+  const hapusDariAnak = (id) => demo ? simpanDemo((d) => { delete (d.dariAnak || {})[id]; }) : db.ref(jalur() + "/dariAnak/" + id).remove();
   /** Jam server, supaya batas waktu tidak bergantung pada jam perangkat. */
   function sekarang() { return Date.now() + selisih; }
 
-  return { mulai, pantauMasuk, masukGoogle, keluar, masukTablet, adalahOrangTua, tabletTerpasang, token, daftarTablet, buatKodePasang, hapusKodePasang,
+  return { terapkanKeluarga, pakaiRuang, ruang: () => idRuang, email: () => demo ? "demo" : auth.currentUser && auth.currentUser.email, mulai, pantauMasuk, masukGoogle, keluar, masukTablet, adalahOrangTua, tabletTerpasang, token, daftarTablet, buatKodePasang, hapusKodePasang,
     pantauPerangkat, cabutPerangkat, pantauState, ubahState, kirimDariAnak, pantauDariAnak, hapusDariAnak, sekarang, uid: () => demo ? "demo" : auth.currentUser && auth.currentUser.uid };
 })();

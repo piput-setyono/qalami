@@ -11,7 +11,8 @@
 
   async function buka() {
     if (T.demo) { $("labelDemo").hidden = false; return siap(); }
-    const m = location.hash.match(/^#pasang=([a-z0-9]{16,64})$/);
+    const m = location.hash.match(/^#pasang=([a-z0-9]{3,40})\.([a-z0-9]{16,64})$/);
+    S.pakaiRuang(m ? m[1] : ingat("ruang"));
     if (m) history.replaceState(null, "", location.pathname + location.search);
     S.mulai("anak");
     try {
@@ -19,9 +20,9 @@
       await S.masukTablet();
       if (!(await S.tabletTerpasang())) {
         if (!m) return layarPasang();
-        try { await S.daftarTablet(m[1]); } catch (e) { return layarPasang("Kode sudah tidak berlaku. Minta Ayah atau Bunda membuat QR baru."); }
+        try { await S.daftarTablet(m[2]); } catch (e) { return layarPasang("Kode sudah tidak berlaku. Minta Ayah atau Bunda membuat QR baru."); }
       }
-      siap();
+      ingat("ruang", S.ruang()); siap();
     } catch (e) { layarPasang("Belum tersambung ke internet. Coba muat ulang halaman ini."); }
   }
 

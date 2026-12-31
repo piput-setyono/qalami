@@ -13,18 +13,21 @@
   function wajibAnak() { const a = aktif(); if (!a) throw new Error("Pilih anak dulu."); return a; }
 
   /* ================= Masuk ================= */
-  function layar(nama) { ["muat", "masuk", "belumTerdaftar", "utama"].forEach((n) => { $(n).hidden = n !== nama; }); }
+  function layar(nama) { ["muat", "masuk", "belumTerdaftar", "setuju", "utama"].forEach((n) => { $(n).hidden = n !== nama; }); }
   S.mulai("ortu");
   if (T.demo) { $("labelDemo").hidden = false; $("kartuPerangkat").hidden = true; $("keluar").hidden = true; }
   S.pantauMasuk(async (u) => {
     if (!u) return layar("masuk");
     try {
-      if (!(await S.adalahOrangTua())) { $("uid").textContent = S.uid(); return layar("belumTerdaftar"); }
-      layar("utama"); if (!dibuka) { dibuka = true; buka(); }
+      if (!(await S.adalahOrangTua())) { $("uid").textContent = S.email(); return layar("belumTerdaftar"); }
+      const d = await API.panggil("children_list");
+      if (d.ok && !d.setuju) return layar("setuju");
+      layar("utama"); $("kartuKeluarga").hidden = !d.pengelola; if (d.pengelola) muatKeluarga(); if (!dibuka) { dibuka = true; buka(); }
     } catch (e) { layar("masuk"); kabar("Gagal memeriksa akun: " + e.message); }
   });
   $("tombolMasuk").onclick = (e) => jalankan(e.currentTarget, S.masukGoogle);
-  $("salinUid").onclick = () => navigator.clipboard.writeText($("uid").textContent).then(() => kabar("UID disalin."));
+  $("salinUid").onclick = () => navigator.clipboard.writeText($("uid").textContent).then(() => kabar("Email disalin"));
+  $("tombolSetuju").onclick = (e) => jalankan(e.currentTarget, async () => { const r = await API.panggil("persetujuan"); if (!r.ok) throw new Error(r.error); location.reload(); });
   $("cobaLagi").onclick = () => location.reload();
   document.querySelectorAll("[data-keluar]").forEach((b) => { b.onclick = async () => { await S.keluar(); location.reload(); }; });
 
@@ -34,6 +37,7 @@
     S.pantauPerangkat(gambarPerangkat); muatSuara();
     try { const d = await api("children_list"); anak = d.anak; tahunAjaran = d.tahunAjaran || ""; await api("summary"); } catch (e) { kabar("Data belum termuat: " + e.message); }
     gambarAnak(); gambarKotak(); muatSoal();
+    if (!anak.length && tahunAjaran) { ke("anak"); kabar("Mulai dengan mengisi data anak"); }
   }
 
   /* ================= Anak ================= */
@@ -195,6 +199,7 @@
     gambarTampil(); gambarKotak();
   }); });
   $("bukaCatatan").onclick = () => { $("catatan").hidden = !$("catatan").hidden; if (!$("catatan").hidden) $("catatan").focus(); };
+  $("mulaiNol").onclick = (e) => jalankan(e.currentTarget, async () => { if (!confirm("Bintang dan tiket semua anak kembali ke nol. Catatan lama dipindahkan ke tab Arsip_Log. Lanjutkan?")) return; const r = await api("mulai_nol"); await S.ubahState({ nilai: null, suaraVersi: S.sekarang() }); kabar(r.diarsipkan + " catatan diarsipkan"); });
   let idSabar = null;
   $("sabarSaja").onclick = (e) => jalankan(e.currentTarget, async () => {
     const a = wajibAnak(); idSabar = idSabar || T.idBaru("n");
@@ -314,9 +319,37 @@
   function ke(nama) { document.querySelectorAll(".hal").forEach((h) => { h.hidden = h.dataset.hal !== nama; }); document.querySelectorAll("[data-ke]").forEach((x) => { const y = x.dataset.ke === nama; x.classList.toggle("aktif", y); if (y) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); }); scrollTo(0, 0); }
   document.querySelectorAll("[data-ke]").forEach((b) => { b.onclick = () => ke(b.dataset.ke); });
 
+  /* ================= Keluarga lain, hanya untuk pengelola ================= */
+  let keluarga = [], ubahKeluarga = null, idKeluarga = null, tautan = "";
+  async function muatKeluarga() { try { keluarga = (await api("keluarga_daftar")).keluarga; gambarKeluarga(); } catch (e) { $("daftarKeluarga").replaceChildren(el("p", "Daftar keluarga belum termuat.", "ket")); } }
+  /** Backend dulu, lalu Firebase. Bila Firebase gagal, simpan ulang keluarga yang sama aman dilakukan. */
+  async function simpanKeluarga(isi) {
+    const r = await api("keluarga_simpan", isi); keluarga = r.keluarga; const k = keluarga.find((x) => x.ruang === r.ruang);
+    try { await S.terapkanKeluarga(k, r.emailLama); } catch (e) { gambarKeluarga(); throw new Error("Data tersimpan, tetapi akses belum terbuka. Simpan sekali lagi."); }
+    gambarKeluarga(); if (r.gagalBagi.length) kabar("Folder belum bisa dibagikan ke " + r.gagalBagi.join(", ")); return k;
+  }
+  function gambarKeluarga() {
+    $("daftarKeluarga").replaceChildren(...(keluarga.length ? keluarga.map((k) => {
+      const c = el("div", undefined, "keluarga" + (k.aktif ? "" : " mati")), g = el("div", undefined, "tiga");
+      c.append(el("strong", k.nama + " (" + k.kode + ")"), el("span", k.email.join(", "), "ket"), el("span", !k.aktif ? "Nonaktif, tidak bisa masuk" : k.setuju ? "Aktif" : "Aktif, belum masuk pertama kali", "ket"));
+      g.append(tombol("Undangan", "btn-putih", async () => undang(k)), tombol("Ubah", "btn-putih", async () => { ubahKeluarga = k; $("namaKeluarga").value = k.nama; $("emailKeluarga").value = k.email.join("\n"); $("judulKeluarga").textContent = "Ubah " + k.nama; $("batalKeluarga").hidden = false; $("kotakKeluarga").open = true; $("namaKeluarga").focus(); }),
+        tombol(k.aktif ? "Nonaktifkan" : "Aktifkan", "btn-putih", async () => { if (k.aktif && !confirm("Tutup akses " + k.nama + "? Datanya tetap tersimpan.")) return; await simpanKeluarga({ idKeluarga: k.ruang, nama: k.nama, email: k.email, aktif: !k.aktif }); kabar(k.nama + (k.aktif ? " dinonaktifkan" : " diaktifkan")); }));
+      c.append(g); return c;
+    }) : [el("p", "Belum ada keluarga lain.", "ket")]));
+  }
+  function undang(k) { tautan = "Assalamu'alaikum. " + k.nama + " sudah terdaftar di TARBIYA.\n\n1. Buka " + new URL("remote.html", location.href).href.split("?")[0] + " di HP.\n2. Masuk dengan Google memakai " + k.email.join(" atau ") + ".\n3. Isi data anak di menu Anak.\n4. Buat QR di menu Lainnya, lalu pindai dengan kamera tablet anak."; $("isiUndangan").textContent = tautan; $("undangan").hidden = false; $("undangan").scrollIntoView({ block: "nearest" }); }
+  function resetKeluarga() { ubahKeluarga = idKeluarga = null; $("formKeluarga").reset(); $("judulKeluarga").textContent = "Tambah keluarga"; $("batalKeluarga").hidden = true; $("kotakKeluarga").open = false; }
+  $("batalKeluarga").onclick = resetKeluarga;
+  $("salinUndangan").onclick = () => navigator.clipboard.writeText(tautan).then(() => kabar("Undangan disalin"));
+  $("formKeluarga").onsubmit = (e) => { e.preventDefault(); jalankan(e.submitter || $("formKeluarga").querySelector("button"), async () => {
+    const isi = { nama: $("namaKeluarga").value.trim(), email: $("emailKeluarga").value.split(/[\s,;]+/).filter(Boolean) }; idKeluarga = idKeluarga || T.idBaru("k");
+    if (ubahKeluarga) { isi.idKeluarga = ubahKeluarga.ruang; if (!ubahKeluarga.aktif) isi.aktif = false; } else isi.idKejadian = idKeluarga;
+    kabar("Menyimpan keluarga..."); const baru = !ubahKeluarga, k = await simpanKeluarga(isi); resetKeluarga(); kabar(k.nama + " tersimpan"); if (baru) undang(k);
+  }); };
+
   /* ================= Perangkat ================= */
   $("buatQr").onclick = (e) => jalankan(e.currentTarget, async () => {
-    kodeAktif = await S.buatKodePasang(); const alamat = new URL("anak.html", location.href); alamat.hash = "pasang=" + kodeAktif; alamat.search = "";
+    kodeAktif = await S.buatKodePasang(); const alamat = new URL("anak.html", location.href); alamat.hash = "pasang=" + S.ruang() + "." + kodeAktif; alamat.search = "";
     const q = qrcode(0, "M"); q.addData(alamat.href); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 5, margin: 16, scalable: true }); $("qrInfo").hidden = false;
   });
   function gambarPerangkat(d) {

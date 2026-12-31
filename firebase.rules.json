@@ -1,31 +1,49 @@
 {
   "rules": {
     "admins": {
-      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "anggota": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$email": {
+        ".read": "auth != null && auth.token.email != null && auth.token.email_verified === true && $email === auth.token.email.toLowerCase().replace('.', ',')",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.child('ruang').isString()"
+      }
+    },
+    "keluarga": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$roomId": {
+        ".read": "auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === $roomId && root.child('keluarga').child($roomId).child('aktif').val() === true",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.child('aktif').isBoolean()"
+      }
     },
     "pairing": {
       "$kode": {
-        ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
-        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+        ".read": "auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === data.child('roomId').val() && root.child('keluarga').child(data.child('roomId').val()).child('aktif').val() === true",
+        ".write": "newData.exists() ? (auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === newData.child('roomId').val() && root.child('keluarga').child(newData.child('roomId').val()).child('aktif').val() === true && (!data.exists() || data.child('roomId').val() === newData.child('roomId').val())) : (auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === data.child('roomId').val() && root.child('keluarga').child(data.child('roomId').val()).child('aktif').val() === true)"
       }
     },
     "rooms": {
       "$roomId": {
-        ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || data.child('devices').child(auth.uid).exists())",
+        ".read": "auth != null && ((data.child('devices').child(auth.uid).exists() && root.child('keluarga').child($roomId).child('aktif').val() === true) || (auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === $roomId && root.child('keluarga').child($roomId).child('aktif').val() === true))",
         "state": {
-          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+          ".write": "auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === $roomId && root.child('keluarga').child($roomId).child('aktif').val() === true"
         },
         "devices": {
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
-            ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (auth.uid === $uid && !data.exists() && root.child('pairing').child(newData.child('kode').val()).child('roomId').val() === $roomId && root.child('pairing').child(newData.child('kode').val()).child('exp').val() > now))",
+            ".write": "auth != null && ((auth.uid === $uid && !data.exists() && root.child('keluarga').child($roomId).child('aktif').val() === true && newData.child('kode').isString() && root.child('pairing').child(newData.child('kode').val()).child('roomId').val() === $roomId && root.child('pairing').child(newData.child('kode').val()).child('exp').val() > now) || (auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === $roomId && root.child('keluarga').child($roomId).child('aktif').val() === true))",
             ".validate": "newData.child('kode').isString() && newData.child('kode').val().length >= 16"
           }
         },
         "dariAnak": {
-          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+          ".write": "auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === $roomId && root.child('keluarga').child($roomId).child('aktif').val() === true",
           "$id": {
-            ".write": "auth != null && !data.exists() && root.child('rooms').child($roomId).child('devices').child(auth.uid).exists()",
+            ".write": "auth != null && !data.exists() && root.child('rooms').child($roomId).child('devices').child(auth.uid).exists() && root.child('keluarga').child($roomId).child('aktif').val() === true",
             ".validate": "newData.child('uid').val() === auth.uid && newData.child('jenis').isString() && (!newData.child('teks').exists() || (newData.child('teks').isString() && newData.child('teks').val().length <= 300))"
           }
         }

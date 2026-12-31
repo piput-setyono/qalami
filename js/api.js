@@ -7,7 +7,7 @@ window.TarbiyaAPI = (function () {
     const res = await fetch(T.GAS_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" }, // tanpa preflight CORS
-      body: JSON.stringify({ ...(isi || {}), action, idToken: await window.TarbiyaSinkron.token() })
+      body: JSON.stringify({ ...(isi || {}), action, ruang: window.TarbiyaSinkron.ruang(), idToken: await window.TarbiyaSinkron.token() })
     });
     if (!res.ok) throw new Error("Server menjawab " + res.status);
     return res.json();
@@ -55,7 +55,7 @@ window.TarbiyaAPI = (function () {
     const aksi = {
       ping: () => beres({ peran: "demo" }),
       summary: () => beres({ summary: ringkas() }),
-      children_list: () => beres({ anak: d.anak, tahunAjaran: "" }),
+      children_list: () => beres({ anak: d.anak, tahunAjaran: "", setuju: true, utama: true, pengelola: false }),
       children_save: () => {
         if (!p.nama || !["TK", "MI", "SDIT"].includes(p.jenjang) || !p.kelas || !["L", "P"].includes(p.jenisKelamin)) return { ok: false, kode: "DATA", error: "Lengkapi nama, kelas, dan jenis kelamin." };
         const isi = { nama: p.nama, jenjang: p.jenjang, kelas: p.kelas, izinRekam: Boolean(p.izinRekam), jenisKelamin: p.jenisKelamin, status: p.status || "Aktif" };
@@ -64,7 +64,7 @@ window.TarbiyaAPI = (function () {
         return beres({ anak: d.anak });
       },
       questions: () => beres({ questions: T.SOAL_DEMO[p.jenjang] || T.SOAL_DEMO.MI, draf: [] }),
-      question_status: () => beres({}), suara_daftar: () => beres({ aktif: false, suara: [] }),
+      question_status: () => beres({}), mulai_nol: () => { const n = d.log.length; d.log = []; d.tiket = []; return beres({ diarsipkan: n, summary: ringkas() }); }, suara_daftar: () => beres({ aktif: false, suara: [] }),
       kirim_rekaman: () => { d.rekaman = { [p.idKejadian]: p.audio }; return beres({ namaFile: "contoh-demo.webm" }); },
       rekaman_ambil: () => d.rekaman && d.rekaman[p.idRekaman] ? beres({ audio: d.rekaman[p.idRekaman], namaFile: "contoh-demo.webm" }) : { ok: false, error: "Rekaman tidak ada." },
       rekaman_hapus: () => { d.rekaman = {}; return beres({}); },
