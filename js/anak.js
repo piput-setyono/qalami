@@ -54,6 +54,7 @@
     if (a && a.id !== anakLama) { ubahMaskot(T.temanAnak(a), "idle"); $("gelembung").textContent = "Assalamu'alaikum, " + a.nama + "! Yuk belajar bersama!"; segarkanBintang(); $("jawabanTanya").textContent = "Tulis pertanyaanmu di atas ya."; $("dengarJawaban").hidden = true; }
     $("tanyaSuara").hidden = !(Pengenal && state.tanyaSuara); const izin = Boolean(a && a.izinRekam); gambarSoal(state.soal || null);
     if (izin !== terima.izin) { terima.izin = izin; if (!RK.merekam() && !rekaman) siapkanRekam(); }
+    SU.aturNada(state.nadaSuara);
     if (state.suaraVersi !== terima.suara) { terima.suara = state.suaraVersi; if (sudahMulai) SU.muat(); }
     gambarMode();
     if (sudahMulai) putarPesan();

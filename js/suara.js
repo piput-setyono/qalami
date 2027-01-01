@@ -40,10 +40,34 @@ window.TarbiyaSuara = (function () {
   const tunggu = (p, ms) => Promise.race([p, new Promise((_, x) => setTimeout(() => x(new Error("lama")), ms))]);
 
   function diam() { giliran++; robotBicara = null; naskahBerjalan.forEach((s) => { try { s.stop(); } catch (e) { /* selesai */ } }); naskahBerjalan = []; if (sumber) { try { sumber.stop(); } catch (e) { /* sudah selesai */ } sumber = null; } if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+  /* ---------- Suara kecil: nada dan warna suara TTS dinaikkan di perangkat, lamanya tetap ---------- */
+  let nada = {}; const olahan = new Map();
+  const tinggiNada = (maskot) => Math.max(1, Math.min(1.6, Number(nada[maskot]) || T.MASKOT[maskot]?.tinggi || 1));
+  function aturNada(n) { nada = n || {}; }
+  /** Memanjangkan suara k kali tanpa mengubah nada (WSOLA), lalu dibaca k kali lebih cepat sehingga nadanya naik. */
+  function kecilkan(d, L, k) {
+    const N = Math.round(L * 0.03) * 2, H = N / 2, cari = Math.round(L * 0.009), luar = new Float32Array(Math.ceil(d.length * k) + N), jendela = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N)); let lalu = 0;
+    for (let o = 0; o < d.length * k; o += H) {
+      const pas = Math.round(o / k); let p = pas;
+      if (o) { // geser sedikit agar gelombangnya menyambung mulus dengan potongan sebelumnya
+        const sambung = lalu + H; let baik = -Infinity;
+        for (let g = -cari; g <= cari; g += 2) { const a = pas + g; if (a < 0) continue; let s = 0, e = 1e-6; for (let i = 0; i < H; i += 4) { const x = d[a + i] || 0; s += x * (d[sambung + i] || 0); e += x * x; } s /= Math.sqrt(e); if (s > baik) { baik = s; p = a; } }
+      }
+      for (let i = 0; i < N; i++) luar[o + i] += (d[p + i] || 0) * (o || i >= H ? jendela[i] : 1); lalu = p;
+    }
+    const n = Math.floor((d.length * k) / k), hasil = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i * k, j = Math.floor(x), f = x - j; hasil[i] = luar[j] * (1 - f) + (luar[j + 1] || 0) * f; }
+    return hasil;
+  }
+  async function siapBuffer(id, maskot) {
+    const k = asli.has(id) ? 1 : tinggiNada(maskot), nama = id + "|" + k; if (olahan.has(nama)) return olahan.get(nama);
+    const b = await ctx.decodeAudioData((await ambil(id)).slice(0)); if (k === 1) return b;
+    const d = kecilkan(b.getChannelData(0), b.sampleRate, k), h = ctx.createBuffer(1, d.length, b.sampleRate); h.copyToChannel(d, 0);
+    olahan.set(nama, h); if (olahan.size > 30) olahan.delete(olahan.keys().next().value); return h;
+  }
   async function putarRekaman(id, maskot) {
-    const g = giliran, data = await tunggu(ambil(id), siapPutar.has(id) ? 3000 : 7000), b = await ctx.decodeAudioData(data.slice(0));
+    const g = giliran, b = await tunggu(siapBuffer(id, maskot), siapPutar.has(id) ? 3000 : 7000);
     if (g !== giliran) return;
-    await new Promise((ok) => { sumber = ctx.createBufferSource(); sumber.buffer = b; sumber.playbackRate.value = asli.has(id) ? 1 : T.MASKOT[maskot].tinggi || 1; sumber.connect(pengukur(maskot)); sumber.onended = ok; sumber.start(); setTimeout(ok, b.duration * 1000 + 1500); });
+    await new Promise((ok) => { sumber = ctx.createBufferSource(); sumber.buffer = b; sumber.connect(pengukur(maskot)); sumber.onended = ok; sumber.start(); setTimeout(ok, b.duration * 1000 + 1500); });
   }
   /* ---------- Keras suara tiap maskot, dipakai menggerakkan mulutnya ---------- */
   const ukur = new Map(); let robotBicara = null;
@@ -65,7 +89,7 @@ window.TarbiyaSuara = (function () {
   async function dialog(baris) {
     diam(); if (!ctx) return null; const g = giliran;
     try {
-      const isi = await tunggu(Promise.all(baris.map((x) => Promise.all(x.b.map(async ([m, t]) => { const id = peta.get(kunci(m, T.bersihUcap(t))); if (!id) throw new Error("belum ada"); return { m, buf: await ctx.decodeAudioData((await ambil(id)).slice(0)) }; })))), 5000);
+      const isi = await tunggu(Promise.all(baris.map((x) => Promise.all(x.b.map(async ([m, t]) => { const id = peta.get(kunci(m, T.bersihUcap(t))); if (!id) throw new Error("belum ada"); return { m, buf: await siapBuffer(id, m) }; })))), 5000);
       if (g !== giliran) return null; const t0 = ctx.currentTime + 0.25, mulai = []; let akhir = 0;
       isi.forEach((x, i) => {
         // Saat bersama-sama, kecepatan disamakan sedikit supaya selesai hampir bersamaan.
@@ -138,5 +162,5 @@ window.TarbiyaSuara = (function () {
       o.connect(g); g.connect(ctx.destination); o.start(w); o.stop(w + 1.8); dentingan.push(o);
     }));
   }
-  return { putarHuruf, potong, dialog, keras, denting, diam: () => { diam(); dentingan.forEach((o) => { try { o.stop(); } catch (e) { /* selesai */ } }); dentingan = []; }, keWav, contoh, ucapkan, siapkan, muat };
+  return { aturNada, kecilkan, putarHuruf, potong, dialog, keras, denting, diam: () => { diam(); dentingan.forEach((o) => { try { o.stop(); } catch (e) { /* selesai */ } }); dentingan = []; }, keWav, contoh, ucapkan, siapkan, muat };
 })();

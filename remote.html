@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270101l" />
+  <link rel="stylesheet" href="css/style.css?v=20270101m" />
   <title>QALAMI — Remote Orang Tua</title>
 </head>
 <body class="ortu">
@@ -74,11 +74,6 @@
       <section class="panel"><h2>Suara maskot</h2><p id="infoSuara" class="ket">Memeriksa suara...</p><progress id="majuSuara" value="0" max="1"></progress>
         <div id="pilihSuara" class="tumpuk"></div>
         <button id="buatSuara" class="btn btn-utama penuh" data-ikon="mik">Buat suara</button>
-        <details id="kotakRancang"><summary>Rancang suara anak</summary><div class="tumpuk"><p class="ket">Suara bawaan Google adalah suara orang dewasa. Di sini Gemini membuat suara baru dari deskripsi Anda. Dengarkan contohnya dulu sebelum dipakai.</p>
-          <div class="input-group"><label for="maskotRancang">Untuk maskot</label><select id="maskotRancang"><option value="qais">Qais</option><option value="lala">Lala</option><option value="mimi">Mimi</option></select></div>
-          <div class="input-group"><label for="deskripsiRancang">Deskripsi suara</label><textarea id="deskripsiRancang" rows="3" maxlength="400"></textarea></div>
-          <button id="buatRancang" class="btn btn-madu penuh">Buat contoh suara</button>
-          <div id="hasilRancang" class="tumpuk" hidden><audio id="putarRancang" controls></audio><button id="pakaiRancang" class="btn btn-utama penuh">Pakai suara ini</button></div></div></details>
         <details id="kotakKustom"><summary>Suara rekaman sendiri</summary><div class="tumpuk"><p class="ket">Rekam suara Anda atau unggah file untuk menggantikan suara TTS. Pakai rekaman milik sendiri atau yang sudah diizinkan pemilik suaranya.</p>
           <div id="daftarKustom" class="tumpuk"></div>
           <form id="formKustom" class="tumpuk"><div class="dua"><div class="input-group"><label for="namaKustom">Nama suara baru</label><input id="namaKustom" type="text" maxlength="20" autocomplete="off" placeholder="Contoh: Kak Sarah" /></div><div class="input-group"><label for="maskotKustom">Untuk maskot</label><select id="maskotKustom"><option value="lala">Lala</option><option value="qais">Qais</option><option value="mimi">Mimi</option></select></div></div>
@@ -107,17 +102,17 @@
     <nav class="navigasi" aria-label="Menu utama"><button data-ke="belajar" data-ikon="belajar" class="aktif"><span>Belajar</span></button><button data-ke="kotak" data-ikon="kotak"><span>Kotak masuk</span><b id="jumlahKotak" hidden>0</b></button><button data-ke="anak" data-ikon="anak"><span>Anak</span></button><button data-ke="lain" data-ikon="lain"><span>Lainnya</span></button></nav>
   </div>
   <div id="kabar" class="toast" role="status"></div>
-  <script src="js/vendor/qrcode.js?v=20270101l"></script>
+  <script src="js/vendor/qrcode.js?v=20270101m"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270101l"></script>
-  <script src="js/sinkron.js?v=20270101l"></script>
-  <script src="js/catatan.js?v=20270101l"></script>
-  <script src="js/api.js?v=20270101l"></script>
-  <script src="js/tanyajawab.js?v=20270101l"></script>
-  <script src="js/suara.js?v=20270101l"></script>
-  <script src="js/rekam.js?v=20270101l"></script>
-  <script src="js/remote.js?v=20270101l"></script>
+  <script src="js/config.js?v=20270101m"></script>
+  <script src="js/sinkron.js?v=20270101m"></script>
+  <script src="js/catatan.js?v=20270101m"></script>
+  <script src="js/api.js?v=20270101m"></script>
+  <script src="js/tanyajawab.js?v=20270101m"></script>
+  <script src="js/suara.js?v=20270101m"></script>
+  <script src="js/rekam.js?v=20270101m"></script>
+  <script src="js/remote.js?v=20270101m"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@
   document.querySelectorAll("[data-keluar]").forEach((b) => { b.onclick = async () => { await S.keluar(); location.reload(); }; });
 
   async function buka() {
-    S.pantauState((s) => { state = s; $("izinSuara").checked = Boolean(s.tanyaSuara); gambarAnak(); gambarTampil(); muatSoal(); });
+    S.pantauState((s) => { state = s; SU.aturNada(s.nadaSuara); document.querySelectorAll("#pilihSuara [data-nada]").forEach((x) => { x.value = nilaiNada(x.dataset.nada); }); $("izinSuara").checked = Boolean(s.tanyaSuara); gambarAnak(); gambarTampil(); muatSoal(); });
     S.pantauDariAnak((k) => { kiriman = k; gambarKotak(); });
     S.pantauPerangkat(gambarPerangkat); muatSuara();
     S.pantauTanyaJawab((d) => { tj = d; tjSiap = true; gambarJawaban(); hitungSuara(); gambarKotak(); });
@@ -332,28 +332,22 @@
     hitungSuara(); if (sebab) $("infoSuara").textContent = $("majuSuara").value + " ucapan sudah jadi. " + sebab;
     if (baru) await S.ubahState({ suaraVersi: S.sekarang() });
   });
-  /* Merancang suara anak: Google membentuk suara baru dari deskripsi, lalu orang tua mendengar contohnya. */
-  const DESKRIPSI = { qais: "Anak laki-laki Indonesia usia 8 tahun. Suaranya khas anak kecil, ringan dan jernih, ceria, bersemangat, dan percaya diri.", lala: "Anak perempuan Indonesia usia 7 tahun. Suaranya khas anak kecil, lembut dan jernih, ceria dan ramah.", mimi: "Tokoh kartun lebah kecil dengan suara anak usia 5 tahun. Suaranya tinggi, lucu, jahil, dan riang." };
-  let rancang = {};
-  $("maskotRancang").onchange = () => { const m = $("maskotRancang").value; $("deskripsiRancang").value = (rancang[m] && rancang[m].deskripsi) || DESKRIPSI[m]; $("hasilRancang").hidden = true; }; $("maskotRancang").onchange();
-  $("buatRancang").onclick = (e) => jalankan(e.currentTarget, async () => {
-    const m = $("maskotRancang").value; $("hasilRancang").hidden = true; kabar("Merancang suara, tunggu sebentar..."); const r = await api("suara_rancang", { maskot: m, deskripsi: $("deskripsiRancang").value.trim() });
-    $("hasilRancang").hidden = false; $("hasilRancang").dataset.maskot = m; $("putarRancang").hidden = !r.contoh; if (r.contoh) { $("putarRancang").src = r.contoh; $("putarRancang").play().catch(() => {}); }
-  });
-  $("pakaiRancang").onclick = (e) => jalankan(e.currentTarget, async () => { const m = $("hasilRancang").dataset.maskot; await api("suara_rancang_pakai", { maskot: m }); $("hasilRancang").hidden = true; kabar("Suara " + T.MASKOT[m].nama + " diganti. Tekan Buat suara."); await muatSuara(); await S.ubahState({ suaraVersi: S.sekarang() }); });
+  const NADA = [[1, "Asli"], [1.12, "Sedikit lebih kecil"], [1.25, "Anak"], [1.4, "Anak kecil"], [1.55, "Kartun"]];
   const SIFAT = { Rasalgethi: "Mantap", Puck: "Ceria", Achird: "Ramah", Iapetus: "Jelas", Zubenelgenubi: "Santai", Leda: "Muda", Achernar: "Lembut", Sulafat: "Hangat", Vindemiatrix: "Halus", Laomedeia: "Riang", Zephyr: "Cerah", Aoede: "Ringan", Autonoe: "Terang" };
+  const nilaiNada = (m) => String((state && state.nadaSuara && state.nadaSuara[m]) || T.MASKOT[m].tinggi);
   function gambarSuara(r) {
     $("infoKunci").textContent = r.aktif ? "Tersimpan, berakhiran " + r.akhirKunci + ". Kunci lengkapnya tidak bisa dilihat lagi dari sini." : "Kunci disimpan di backend Anda, tidak di HP, spreadsheet, atau situs publik."; $("hapusKunci").hidden = !r.aktif; if (!r.aktif) $("kotakKunci").open = true;
     if (!r.pilihan) return;
-    rancang = r.rancang || {};
     $("pilihSuara").replaceChildren(...Object.keys(r.pilihan).map((m) => {
       const w = el("div", undefined, "baris-suara"), g = el("img"), l = el("label", "Suara " + T.MASKOT[m].nama), s = el("select"); g.src = T.gambarMaskot(m, "talk"); g.alt = "";
-      r.pilihan[m].forEach((v) => s.append(new Option(v + (SIFAT[v] ? " (" + SIFAT[v].toLowerCase() + ")" : " (rancangan)"), v))); r.kustom.filter((k) => k.maskot === m).forEach((k) => s.append(new Option(k.nama + " (rekaman)", k.nama))); s.value = r.dipakai[m]; l.append(s);
+      r.pilihan[m].forEach((v) => s.append(new Option(v + (SIFAT[v] ? " (" + SIFAT[v].toLowerCase() + ")" : ""), v))); r.kustom.filter((k) => k.maskot === m).forEach((k) => s.append(new Option(k.nama + " (rekaman)", k.nama))); s.value = r.dipakai[m]; l.append(s);
       s.onchange = async () => { s.disabled = true; try { await api("suara_pilih", { maskot: m, suara: s.value }); kabar("Suara " + T.MASKOT[m].nama + ": " + s.selectedOptions[0].text); await muatSuara(); await S.ubahState({ suaraVersi: S.sekarang() }); } catch (e) { kabar("Gagal: " + e.message); } finally { s.disabled = false; } };
       const d = tombol("Dengar", "btn-putih", async () => {
         if (!r.pilihan[m].includes(s.value)) { const x = (await api("suara_daftar")).suara.find((y) => y.maskot === m && y.cocok && y.asli); if (!x) throw new Error("Suara ini belum punya rekaman."); return SU.contoh(x.id, m, true); }
         if (!suaraAktif) throw new Error("Isi kunci Gemini dulu."); kabar("Menyiapkan contoh..."); const h = await api("suara_buat", { maskot: m, teks: T.UCAPAN.benar[m], suara: s.value }); await SU.contoh(h.id, m); });
-      d.addEventListener("pointerdown", () => SU.siapkan()); w.append(g, l, d);
+      const lk = el("label", "Nada suara"), n = el("select"); n.dataset.nada = m; NADA.forEach(([v, t]) => n.append(new Option(t, v))); n.value = nilaiNada(m); lk.append(n); lk.className = "nada"; lk.hidden = !r.pilihan[m].includes(r.dipakai[m]);
+      n.onchange = async () => { const baru = { ...(state.nadaSuara || {}), [m]: Number(n.value) }; SU.aturNada(baru); try { await S.ubahState({ nadaSuara: baru }); kabar("Nada " + T.MASKOT[m].nama + ": " + n.selectedOptions[0].text + ". Tekan Dengar."); } catch (e) { kabar("Gagal: " + e.message); } };
+      d.addEventListener("pointerdown", () => SU.siapkan()); w.append(g, l, d, lk);
       const ada = r.suara.filter((x) => x.maskot === m), lama = ada.filter((x) => !x.cocok).length;
       if (lama || ada.length === 0) w.append(el("small", lama ? lama + " ucapan masih memakai suara sebelumnya sampai suara " + r.dipakai[m] + " selesai dibuat." : "Suara " + r.dipakai[m] + " belum dibuat. Sementara terdengar suara bawaan browser.", "ket penuhBaris")); return w;
     }));
