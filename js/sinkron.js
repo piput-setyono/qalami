@@ -14,12 +14,17 @@ window.TarbiyaSinkron = (function () {
   /* ---------- Mode Demo ---------- */
   const KUNCI = "tarbiya_v3_demo";
   const saluran = demo && "BroadcastChannel" in window ? new BroadcastChannel(KUNCI) : null;
-  const pendengar = { state: [], dariAnak: [], log: [], ringkasan: [] }; let terbaru = null;
-  /** localStorage dari tab lain bisa terlambat, jadi dipakai salinan dengan nomor terbaru. */
-  const bacaDemo = () => { const d = JSON.parse(localStorage.getItem(KUNCI) || '{"state":{},"dariAnak":{}}'); return terbaru && terbaru.rev > (d.rev || 0) ? bersih(terbaru) : d; };
-  function siarkan(d) { pendengar.state.forEach((f) => f(d.state || {})); pendengar.dariAnak.forEach((f) => f(d.dariAnak || {})); pendengar.ringkasan.forEach((f) => f({})); pendengar.log.forEach((f) => f(d.log || {})); }
-  function simpanDemo(ubah) { const d = bacaDemo(); ubah(d); d.rev = (d.rev || 0) + 1; terbaru = d; localStorage.setItem(KUNCI, JSON.stringify(d)); if (saluran) saluran.postMessage(d); siarkan(d); return Promise.resolve(); }
-  if (saluran) saluran.onmessage = (e) => { if (!terbaru || e.data.rev > terbaru.rev) terbaru = e.data; siarkan(terbaru); };
+  const pendengar = { state: [], dariAnak: [], log: [], ringkasan: [], tanyajawab: [] }; let terbaru = null;
+  /** Tiap tab memegang salinan sendiri dan hanya saling mengirim bagian yang berubah, sehingga tidak saling menimpa. */
+  const bacaDemo = () => bersih(terbaru = terbaru || JSON.parse(localStorage.getItem(KUNCI) || "{}"));
+  function siarkan(d) { pendengar.state.forEach((f) => f(d.state || {})); pendengar.dariAnak.forEach((f) => f(d.dariAnak || {})); pendengar.ringkasan.forEach((f) => f({})); pendengar.tanyajawab.forEach((f) => f(d.tanyajawab || {})); pendengar.log.forEach((f) => f(d.log || {})); }
+  function terapkanDemo(beda) { beda.forEach(([g, k, v]) => { terbaru[g] = terbaru[g] || {}; if (v === undefined || v === null) delete terbaru[g][k]; else terbaru[g][k] = v; }); localStorage.setItem(KUNCI, JSON.stringify(terbaru)); siarkan(terbaru); }
+  function simpanDemo(ubah) {
+    const a = bacaDemo(), b = bersih(a), beda = []; ubah(b);
+    ["state", "dariAnak", "log", "tanyajawab"].forEach((g) => { const x = a[g] || {}, y = b[g] || {}; new Set([...Object.keys(x), ...Object.keys(y)]).forEach((k) => { if (JSON.stringify(x[k]) !== JSON.stringify(y[k])) beda.push([g, k, y[k] === undefined ? null : y[k]]); }); });
+    if (saluran) saluran.postMessage(beda); terapkanDemo(beda); return Promise.resolve();
+  }
+  if (saluran) saluran.onmessage = (e) => { bacaDemo(); terapkanDemo(e.data); };
 
   /* ---------- Akses ---------- */
   function mulai(peran) {
@@ -91,7 +96,9 @@ window.TarbiyaSinkron = (function () {
   const hapusDariAnak = (id) => demo ? simpanDemo((d) => { delete (d.dariAnak || {})[id]; }) : db.ref(jalur() + "/dariAnak/" + id).remove();
   /* Catatan belajar: lihat js/catatan.js */
   const pantau = (nama) => (f) => { if (demo) { pendengar[nama].push(f); setTimeout(() => f(bacaDemo()[nama] || {}), 0); return; } db.ref(jalur() + "/" + nama).on("value", (s) => f(s.val() || {}), () => {}); };
-  const pantauLog = pantau("log"), pantauRingkasan = pantau("ringkasan");
+  const pantauLog = pantau("log"), pantauRingkasan = pantau("ringkasan"), pantauTanyaJawab = pantau("tanyajawab");
+  /** Isi: { id: {tanya, jawab, kategori, sumber, status}, id2: null } */
+  const ubahTanyaJawab = (p) => demo ? simpanDemo((d) => { d.tanyajawab = d.tanyajawab || {}; Object.keys(p).forEach((k) => { if (p[k] === null) delete d.tanyajawab[k]; else d.tanyajawab[k] = bersih(p[k]); }); }) : db.ref(jalur() + "/tanyajawab").update(bersih(p));
   function tulisLog(id, isi) {
     const ev = { ...bersih(isi), uid: demo ? "demo" : auth.currentUser.uid };
     if (demo) return simpanDemo((d) => { d.log = d.log || {}; d.log[id] = ev; });
@@ -102,5 +109,5 @@ window.TarbiyaSinkron = (function () {
   function sekarang() { return Date.now() + selisih; }
 
   return { terapkanKeluarga, pakaiRuang, ruang: () => idRuang, email: () => demo ? "demo" : auth.currentUser && auth.currentUser.email, mulai, pantauMasuk, masukGoogle, keluar, masukTablet, adalahOrangTua, tabletTerpasang, token, daftarTablet, buatKodePasang, hapusKodePasang,
-    pantauPerangkat, cabutPerangkat, pantauState, ubahState, kirimDariAnak, pantauDariAnak, hapusDariAnak, pantauLog, pantauRingkasan, tulisLog, kosongkanLogDemo, sekarang, uid: () => demo ? "demo" : auth.currentUser && auth.currentUser.uid };
+    pantauPerangkat, cabutPerangkat, pantauState, ubahState, kirimDariAnak, pantauDariAnak, hapusDariAnak, pantauLog, pantauRingkasan, pantauTanyaJawab, ubahTanyaJawab, tulisLog, kosongkanLogDemo, sekarang, uid: () => demo ? "demo" : auth.currentUser && auth.currentUser.uid };
 })();

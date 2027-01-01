@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270101h" />
+  <link rel="stylesheet" href="css/style.css?v=20270101j" />
   <title>QALAMI — Remote Orang Tua</title>
 </head>
 <body class="ortu">
@@ -67,6 +67,7 @@
     </main>
 
     <main id="hal-lain" class="hal" data-hal="lain" hidden><h1>Lainnya</h1>
+      <section class="panel"><h2>Tanya-jawab</h2><p id="infoJawab" class="ket"></p><button id="bukaJawab" class="btn btn-utama penuh">Periksa jawaban</button></section>
       <section class="panel"><h2>Bicara lewat maskot</h2>
         <div class="pilih-maskot" role="radiogroup" aria-label="Pilih maskot"><label><input type="radio" name="maskot" value="lala" checked /><img src="assets/mascots/lala_idle.webp" alt="" />Lala</label><label><input type="radio" name="maskot" value="qais" /><img src="assets/mascots/qais_idle.webp" alt="" />Qais</label><label><input type="radio" name="maskot" value="mimi" /><img src="assets/mascots/mimi_idle.webp" alt="" />Mimi</label></div>
         <textarea id="ucapan" rows="2" maxlength="300" placeholder="Contoh: Yuk cuci tangan dulu sebelum makan!" aria-label="Pesan"></textarea><button id="kirimUcapan" class="btn btn-utama penuh" data-ikon="kirim">Sampaikan</button></section>
@@ -77,6 +78,7 @@
           <div id="daftarKustom" class="tumpuk"></div>
           <form id="formKustom" class="tumpuk"><div class="dua"><div class="input-group"><label for="namaKustom">Nama suara baru</label><input id="namaKustom" type="text" maxlength="20" autocomplete="off" placeholder="Contoh: Kak Sarah" /></div><div class="input-group"><label for="maskotKustom">Untuk maskot</label><select id="maskotKustom"><option value="lala">Lala</option><option value="qais">Qais</option><option value="mimi">Mimi</option></select></div></div>
           <label id="barisUmum" class="centang" hidden><input id="umumKustom" type="checkbox" /> Bagikan ke semua keluarga</label><button class="btn btn-putih penuh">Tambah suara</button></form></div></details>
+        <button id="isiHuruf" class="btn btn-putih penuh">Rekaman huruf hijaiyah</button>
         <details id="kotakKunci"><summary>Kunci Gemini</summary><div class="tumpuk"><p id="infoKunci" class="ket"></p>
         <form id="formKunci" class="tumpuk"><input id="kunciBaru" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel kunci dari Google AI Studio" aria-label="Kunci Gemini" /><button class="btn btn-utama penuh">Simpan kunci</button></form>
         <button id="hapusKunci" class="tautan" hidden>Hapus kunci</button></div></details></section>
@@ -89,22 +91,27 @@
       <section class="panel" id="kartuPerangkat"><h2>Perangkat</h2><div id="qr"></div><p id="qrInfo" class="ket" hidden>Arahkan kamera tablet ke QR ini. Berlaku 5 menit.</p><div id="daftarPerangkat"></div><button id="buatQr" class="btn btn-utama penuh">Buat QR</button></section>
       <button id="keluar" class="btn btn-putih penuh" data-keluar>Keluar</button>
     </main>
+    <main id="hal-jawab" class="hal" data-hal="jawab" hidden><button id="kembaliJawab" class="tautan rataKiri">Kembali ke Lainnya</button><h1>Tanya-jawab</h1><p class="ket">Maskot hanya menjawab langsung dengan jawaban yang Anda setujui di sini. Pertanyaan lain masuk ke Kotak masuk.</p>
+      <section id="usulanJawab" class="panel"><h2 id="judulUsulan"></h2><p class="ket">Disusun dengan bantuan AI. Periksa isinya, terutama materi agama, sebelum dipakai.</p><button id="pakaiSemuaJawab" class="btn btn-madu penuh">Pakai semua</button><div id="daftarUsulan" class="daftar-soal"></div></section>
+      <section class="panel"><h2>Tambah sendiri</h2><form id="formJawab" class="tumpuk"><div class="input-group"><label for="tanyaBaru">Pertanyaan anak</label><input id="tanyaBaru" type="text" maxlength="200" autocomplete="off" placeholder="Contoh: Kenapa harus antre?" /></div><div class="input-group"><label for="jawabBaru">Jawaban maskot</label><textarea id="jawabBaru" rows="3" maxlength="350"></textarea></div><button class="btn btn-utama penuh">Simpan jawaban</button></form></section>
+      <section class="panel"><h2 id="judulAktif"></h2><div id="daftarAktif" class="daftar-soal"></div></section></main>
     <main id="hal-kustom" class="hal" data-hal="kustom" hidden><button id="kembaliKustom" class="tautan rataKiri">Kembali ke Lainnya</button><h1 id="judulKustom"></h1><p id="infoKustom" class="ket"></p>
-      <section class="panel"><h2>Unggah banyak file</h2><p class="ket">Beri nama file sesuai kode kalimat, misalnya U01.mp3 atau TK-HIJ-001.m4a, lalu pilih semuanya sekaligus.</p><div class="dua"><button id="unduhNaskah" class="btn btn-putih">Unduh naskah</button><button id="pilihBanyak" class="btn btn-utama">Pilih file</button></div><input id="fileBanyak" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" multiple hidden /><p id="hasilBanyak" class="ket" role="status"></p></section>
+      <section class="panel"><h2>Unggah banyak file</h2><div id="satuFile" class="tumpuk" hidden><p class="ket">Punya satu rekaman berisi 28 huruf berurutan? Beri jeda sekitar satu detik di antara huruf, lalu unggah. Aplikasi memotongnya sendiri.</p><button id="pilihPanjang" class="btn btn-madu penuh">Unggah satu rekaman</button><input id="filePanjang" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" hidden /></div><p class="ket">Beri nama file sesuai kode kalimat, misalnya U01.mp3 atau TK-HIJ-001.m4a, lalu pilih semuanya sekaligus.</p><div class="dua"><button id="unduhNaskah" class="btn btn-putih">Unduh naskah</button><button id="pilihBanyak" class="btn btn-utama">Pilih file</button></div><input id="fileBanyak" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" multiple hidden /><p id="hasilBanyak" class="ket" role="status"></p></section>
       <div id="barisKustom" class="daftar-soal"></div><input id="fileSatu" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" hidden /></main>
     <nav class="navigasi" aria-label="Menu utama"><button data-ke="belajar" data-ikon="belajar" class="aktif"><span>Belajar</span></button><button data-ke="kotak" data-ikon="kotak"><span>Kotak masuk</span><b id="jumlahKotak" hidden>0</b></button><button data-ke="anak" data-ikon="anak"><span>Anak</span></button><button data-ke="lain" data-ikon="lain"><span>Lainnya</span></button></nav>
   </div>
   <div id="kabar" class="toast" role="status"></div>
-  <script src="js/vendor/qrcode.js?v=20270101h"></script>
+  <script src="js/vendor/qrcode.js?v=20270101j"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270101h"></script>
-  <script src="js/sinkron.js?v=20270101h"></script>
-  <script src="js/catatan.js?v=20270101h"></script>
-  <script src="js/api.js?v=20270101h"></script>
-  <script src="js/suara.js?v=20270101h"></script>
-  <script src="js/rekam.js?v=20270101h"></script>
-  <script src="js/remote.js?v=20270101h"></script>
+  <script src="js/config.js?v=20270101j"></script>
+  <script src="js/sinkron.js?v=20270101j"></script>
+  <script src="js/catatan.js?v=20270101j"></script>
+  <script src="js/api.js?v=20270101j"></script>
+  <script src="js/tanyajawab.js?v=20270101j"></script>
+  <script src="js/suara.js?v=20270101j"></script>
+  <script src="js/rekam.js?v=20270101j"></script>
+  <script src="js/remote.js?v=20270101j"></script>
 </body>
 </html>

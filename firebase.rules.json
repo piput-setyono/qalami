@@ -63,6 +63,12 @@
         },
         "arsip": {
           ".write": "auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === $roomId && root.child('keluarga').child($roomId).child('aktif').val() === true"
+        },
+        "tanyajawab": {
+          ".write": "auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === $roomId && root.child('keluarga').child($roomId).child('aktif').val() === true",
+          "$id": {
+            ".validate": "newData.child('status').isString() && (!newData.child('jawab').exists() || (newData.child('jawab').isString() && newData.child('jawab').val().length <= 400)) && (!newData.child('tanya').exists() || (newData.child('tanya').isString() && newData.child('tanya').val().length <= 300))"
+          }
         }
       }
     }

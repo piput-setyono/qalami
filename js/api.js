@@ -59,12 +59,13 @@ window.TarbiyaAPI = (function () {
         return beres({ anak: d.anak });
       },
       questions: () => beres({ questions: T.SOAL_DEMO[p.jenjang] || T.SOAL_DEMO.MI, draf: [] }),
-      question_status: () => beres({}), mulai_nol: () => { return beres({ diarsipkan: window.TarbiyaSinkron.kosongkanLogDemo() }); }, suara_daftar: () => beres({ aktif: false, suara: [], kustom: [] }),
+      question_status: () => beres({}), mulai_nol: () => { return beres({ diarsipkan: window.TarbiyaSinkron.kosongkanLogDemo() }); }, suara_daftar: () => beres({ aktif: false, suara: [], kustom: [], huruf: {} }),
       kirim_rekaman: () => { d.rekaman = { [p.idKejadian]: p.audio }; return beres({ namaFile: "contoh-demo.webm" }); },
       rekaman_ambil: () => d.rekaman && d.rekaman[p.idRekaman] ? beres({ audio: d.rekaman[p.idRekaman], namaFile: "contoh-demo.webm" }) : { ok: false, error: "Rekaman tidak ada." },
       rekaman_hapus: () => { d.rekaman = {}; return beres({}); },
       kirim_tulisan: () => { d.foto = { ...(d.foto || {}), [p.idKejadian]: p.gambar }; Object.keys(d.foto).slice(0, -3).forEach((k) => delete d.foto[k]); return beres({ namaFile: "contoh-demo.jpg" }); },
       foto_ambil: () => d.foto && d.foto[p.idFoto] ? beres({ gambar: d.foto[p.idFoto], namaFile: "contoh-demo.jpg" }) : { ok: false, error: "Foto tidak ada." },
+      tj_draf: () => beres({ bisa: true, jawaban: "Contoh draf di Mode Demo. Periksa dan ubah dulu sebelum dikirim." }),
       submission_save: () => { d.kiriman.push(p); return beres({}); }
     };
     return aksi[action] ? aksi[action]() : { ok: false, error: "Tidak ada di Mode Demo." };

@@ -5,6 +5,7 @@
 window.TarbiyaSuara = (function () {
   const T = window.TARBIYA, API = window.TarbiyaAPI, peta = new Map(), siapPutar = new Map();
   let giliran = 0, ctx = null, sumber = null, memuat = null;
+  let huruf = {}; // rekaman manusia untuk nama huruf hijaiyah
   const asli = new Set(); // rekaman manusia diputar tanpa mengubah tinggi nada
   const kunci = (maskot, teks) => maskot + "|" + teks;
 
@@ -30,8 +31,8 @@ window.TarbiyaSuara = (function () {
     memuat = (async () => {
       try {
         const r = await API.panggil("suara_daftar"); if (!r.ok) return;
-        peta.clear(); asli.clear(); r.suara.forEach((x) => { peta.set(kunci(x.maskot, x.teks), x.id); if (x.asli) asli.add(x.id); });
-        for (const x of r.suara) await ambil(x.id).catch(() => {});
+        peta.clear(); asli.clear(); r.suara.forEach((x) => { peta.set(kunci(x.maskot, x.teks), x.id); if (x.asli) asli.add(x.id); }); huruf = r.huruf || {};
+        for (const x of r.suara) await ambil(x.id).catch(() => {}); for (const id of Object.values(huruf)) await ambil(id).catch(() => {});
       } catch (e) { /* suara browser tetap dipakai */ } finally { memuat = null; }
     })();
     return memuat;
@@ -100,9 +101,23 @@ window.TarbiyaSuara = (function () {
   }
   /** Dipakai Remote untuk mendengar contoh suara. */
   async function contoh(id, maskot, manusia) { diam(); if (manusia) asli.add(id); await putarRekaman(id, maskot); }
+  async function putarHuruf(latin) { diam(); const id = huruf[latin]; if (!id || !ctx) return false; asli.add(id); try { await putarRekaman(id, "huruf"); return true; } catch (e) { return false; } }
+  /** Memotong satu rekaman panjang menjadi n bagian menurut jeda hening. Mengembalikan potongan sebagai WAV. */
+  async function potong(blob, n) {
+    siapkan(); let b; try { b = await ctx.decodeAudioData(await blob.arrayBuffer()); } catch (e) { throw new Error("File ini bukan audio yang bisa dibaca."); }
+    if (b.duration > 300) throw new Error("Rekaman paling lama 5 menit.");
+    const d = b.getChannelData(0), L = b.sampleRate, w = Math.round(L * 0.01), e = []; for (let i = 0; i < d.length; i += w) { let s = 0; const z = Math.min(d.length, i + w); for (let j = i; j < z; j++) s += d[j] * d[j]; e.push(Math.sqrt(s / (z - i))); }
+    const urut = [...e].sort((x, y) => x - y), derau = urut[Math.floor(urut.length * 0.1)], puncak = urut[Math.floor(urut.length * 0.98)]; let hasil = null, hitung = 0;
+    cari: for (const k of [0.06, 0.1, 0.15, 0.2, 0.04]) for (const jeda of [35, 25, 50, 18]) {
+      const batas = Math.max(derau * 2.5, derau + (puncak - derau) * k), o = []; let m = -1, q = 0; e.forEach((x, i) => { if (x > batas) { if (m < 0) m = i; q = i; } else if (m >= 0 && i - q > jeda) { if (q - m > 10) o.push([m, q]); m = -1; } }); if (m >= 0 && q - m > 10) o.push([m, q]);
+      if (!hitung) hitung = o.length; if (o.length === n) { hasil = o; break cari; }
+    }
+    if (!hasil) throw new Error("Terdengar " + hitung + " bagian, seharusnya " + n + ". Rekam ulang dengan jeda satu detik di antara huruf.");
+    return Promise.all(hasil.map(async ([m, q]) => { const a = Math.max(0, (m - 8) * w), z = Math.min(d.length, (q + 15) * w), c = new OfflineAudioContext(1, z - a, L), x = c.createBuffer(1, z - a, L); x.copyToChannel(d.slice(a, z), 0); return keWav(x); }));
+  }
   /** Mengubah rekaman apa pun menjadi WAV 24 kHz mono, memotong hening di ujung, dan menyamakan kerasnya. */
   async function keWav(blob) {
-    siapkan(); let b; try { b = await ctx.decodeAudioData(await blob.arrayBuffer()); } catch (e) { throw new Error("File ini bukan audio yang bisa dibaca."); }
+    siapkan(); let b = blob; if (!blob.getChannelData) try { b = await ctx.decodeAudioData(await blob.arrayBuffer()); } catch (e) { throw new Error("File ini bukan audio yang bisa dibaca."); }
     if (b.duration > 60) throw new Error("Rekaman terlalu panjang. Satu kalimat paling lama 30 detik.");
     const L = 24000, o = new OfflineAudioContext(1, Math.max(1, Math.ceil(b.duration * L)), L), n = o.createBufferSource(); n.buffer = b; n.connect(o.destination); n.start();
     let d = (await o.startRendering()).getChannelData(0), puncak = 0; for (const x of d) puncak = Math.max(puncak, Math.abs(x));
@@ -123,5 +138,5 @@ window.TarbiyaSuara = (function () {
       o.connect(g); g.connect(ctx.destination); o.start(w); o.stop(w + 1.8); dentingan.push(o);
     }));
   }
-  return { dialog, keras, denting, diam: () => { diam(); dentingan.forEach((o) => { try { o.stop(); } catch (e) { /* selesai */ } }); dentingan = []; }, keWav, contoh, ucapkan, siapkan, muat };
+  return { putarHuruf, potong, dialog, keras, denting, diam: () => { diam(); dentingan.forEach((o) => { try { o.stop(); } catch (e) { /* selesai */ } }); dentingan = []; }, keWav, contoh, ucapkan, siapkan, muat };
 })();

@@ -4,6 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const tampil = (id, ya) => { $(id).hidden = !ya; };
   const ingat = (k, v) => v === undefined ? localStorage.getItem("tarbiya_v3_" + k) : localStorage.setItem("tarbiya_v3_" + k, v);
+  const TJ = window.TarbiyaTanyaJawab;
   const PB = window.TarbiyaPembuka, B = window.TarbiyaBoneka;
   let state = {}, tab = "belajar", modeIdTerakhir = null, soalTampil = null, percobaan = 0, selesai = false, sesiWarna = null, sudahDiingatkan = null, sudahMulai = false, maskotKini = "lala", ucapanKini = null, minta = 0, rekaman = null;
 
@@ -30,6 +31,7 @@
   function siap() {
     tampil("layarPasang", false); tampil("aplikasi", true);
     S.pantauState(terima, () => layarPasang("Tablet ini sudah dilepas. Minta Ayah atau Bunda membuat QR baru."));
+    S.pantauTanyaJawab((d) => { jawabanSiap = Object.entries(d).filter(([, x]) => x.status === "aktif" && x.jawab).map(([id, x]) => ({ id, jawab: x.jawab, tanya: [x.tanya].concat((TJ.BAWAAN.find((b) => b.id === id) || { tanya: [] }).tanya) })); });
     window.TarbiyaCatatan.mulai(pasangBintang, { jeda: 45000 });
     API.kirimAntrean().then(segarkanBintang);
     setInterval(() => { if (API.jumlahAntrean()) API.kirimAntrean().then((n) => n && segarkanBintang()); }, 30000);
@@ -49,7 +51,7 @@
     $("zona").textContent = a ? a.jenjang + (a.kelas ? " " + a.kelas : "") : "-";
     $("tabTanya").textContent = "Tanya " + T.MASKOT[T.temanAnak(a)].nama;
     $("judulTanya").textContent = "Tanya " + T.MASKOT[T.temanAnak(a)].nama;
-    if (a && a.id !== anakLama) { ubahMaskot(T.temanAnak(a), "idle"); $("gelembung").textContent = "Assalamu'alaikum, " + a.nama + "! Yuk belajar bersama!"; segarkanBintang(); $("jawabanTanya").textContent = "Tulis pertanyaanmu di atas ya."; }
+    if (a && a.id !== anakLama) { ubahMaskot(T.temanAnak(a), "idle"); $("gelembung").textContent = "Assalamu'alaikum, " + a.nama + "! Yuk belajar bersama!"; segarkanBintang(); $("jawabanTanya").textContent = "Tulis pertanyaanmu di atas ya."; $("dengarJawaban").hidden = true; }
     const izin = Boolean(a && a.izinRekam); gambarSoal(state.soal || null);
     if (izin !== terima.izin) { terima.izin = izin; if (!RK.merekam() && !rekaman) siapkanRekam(); }
     if (state.suaraVersi !== terima.suara) { terima.suara = state.suaraVersi; if (sudahMulai) SU.muat(); }
@@ -62,7 +64,7 @@
     const p = state.pesanMaskot, c = state.selebrasi;
     if (p && p.id && String(p.id) !== ingat("pesan")) {
       ingat("pesan", p.id);
-      if (p.jawaban) $("jawabanTanya").textContent = p.teks;
+      if (p.jawaban) jawabTanya(p.teks);
       if (p.jawaban) tab = "tanya", gambarMode();
       bicara(p.maskot, p.teks, p.jawaban ? "happy" : "talk", p.ucap, p.suaraId);
     }
@@ -184,15 +186,23 @@
     let d = {}; try { d = JSON.parse(ingat(k) || "{}"); } catch (e) { /* mulai dari nol */ }
     const n = d.hari === hari ? d.n + 1 : 1; ingat(k, JSON.stringify({ hari, n })); return n;
   }
+  let jawabanSiap = [];
+  function jawabTanya(t) { $("jawabanTanya").textContent = t; $("dengarJawaban").hidden = false; }
+  $("dengarJawaban").onclick = () => { if (ucapanKini) bicara(...ucapanKini); };
   async function tanya(ev) {
     ev.preventDefault();
     const teks = $("isiTanya").value.trim().slice(0, 300); if (!teks) return;
     if (!state.anakAktif) { $("jawabanTanya").textContent = "Tunggu Ayah atau Bunda memilih namamu dulu ya."; return; }
+    const ketemu = P.klasifikasi(teks) === "materi" ? TJ.cari(teks, jawabanSiap) : null, soalKini = state.mode === "belajar" ? soalTampil : null;
+    if (ketemu && !TJ.bocor(ketemu.jawab, soalKini)) {
+      $("isiTanya").value = ""; jawabTanya(ketemu.jawab); bicara(T.temanAnak(state.anakAktif), ketemu.jawab, "talk");
+      S.kirimDariAnak({ jenis: "terjawab", idAnak: state.anakAktif.id, teks, idJawab: ketemu.id }).catch(() => {}); return;
+    }
     const n = hitung(P.klasifikasi(teks)), r = P.tanggapi(teks, n, state.mode === "belajar" || tab === "tanya" ? soalTampil : null, T.LAPOR_MULAI_PERCOBAAN);
     $("tombolTanya").disabled = true;
     try {
       if (r.lapor) await S.kirimDariAnak({ jenis: "tanya", idAnak: state.anakAktif.id, teks, kategori: r.kategori, percobaan: n, idSoal: r.kategori === "minta_jawaban" && soalTampil ? String(soalTampil.ID) : "" });
-      $("isiTanya").value = ""; $("jawabanTanya").textContent = r.ucapan; bicara(T.temanAnak(state.anakAktif), r.ucapan, r.pose, r.bagian);
+      $("isiTanya").value = ""; jawabTanya(r.ucapan); bicara(T.temanAnak(state.anakAktif), r.ucapan, r.pose, r.bagian);
     } catch (e) { $("jawabanTanya").textContent = "Pertanyaanmu belum terkirim karena internet terputus. Coba tekan lagi ya."; }
     finally { $("tombolTanya").disabled = false; }
   }
@@ -207,7 +217,7 @@
   T.HIJAIYAH.forEach((h) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "hijaiyah-tile";
     const x = document.createElement("span"), y = document.createElement("span"); x.className = "arab"; x.textContent = h.arab; y.className = "latin"; y.textContent = h.latin; b.append(x, y);
-    b.onclick = () => { document.querySelectorAll(".hijaiyah-tile.active").forEach((e) => e.classList.remove("active")); b.classList.add("active"); $("hurufBesar").textContent = h.arab; $("hurufNama").textContent = h.latin; $("hurufMakhraj").textContent = "Tempat keluar: " + h.makhraj; };
+    b.onclick = () => { document.querySelectorAll(".hijaiyah-tile.active").forEach((e) => e.classList.remove("active")); b.classList.add("active"); $("hurufBesar").textContent = h.arab; $("hurufNama").textContent = h.latin; $("hurufMakhraj").textContent = "Tempat keluar: " + h.makhraj; SU.siapkan(); SU.putarHuruf(h.latin); };
     $("papanHuruf").append(b);
   });
 
