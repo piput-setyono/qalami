@@ -217,6 +217,7 @@ window.TARBIYA.UCAPAN = {
   baik: { qais: "Yuk kita pakai kata-kata yang baik. Kata yang baik membuat hati teman jadi senang.", lala: "Yuk kita pakai kata-kata yang baik. Kata yang baik membuat hati teman jadi senang." },
   luar: { qais: "Itu kita obrolkan nanti bersama Ayah dan Bunda ya. Sekarang yuk kembali belajar!", lala: "Itu kita obrolkan nanti bersama Ayah dan Bunda ya. Sekarang yuk kembali belajar!" },
   penting: { qais: "Terima kasih sudah bercerita. Kamu tidak sendirian. Yuk, sekarang temui Ayah, Bunda, atau orang dewasa lain yang kamu percaya, lalu ceritakan ya.", lala: "Terima kasih sudah bercerita. Kamu tidak sendirian. Yuk, sekarang temui Ayah, Bunda, atau orang dewasa lain yang kamu percaya, lalu ceritakan ya." },
+  maksud: { qais: "Hmm, maksudmu yang mana? Ketuk salah satu ya!", lala: "Maksudmu yang mana, ya? Ketuk salah satu." },
   buka1: { mimi: "Bzzz! Buku apa itu, Qais?" }, buka2: { qais: "Sabar, Mimi! Kita buka pelan-pelan ya." }, buka3: { lala: "Wah, hurufnya beterbangan!" }, buka4: { mimi: "Hihihi, geli!" },
   buka5: { qais: "Selamat datang di...", lala: "Selamat datang di...", mimi: "Selamat datang di..." }, buka6: { qais: "Qalami! Pena Ilmu!", lala: "Qalami! Pena Ilmu!", mimi: "Qalami! Pena Ilmu!" },
   buka7: { lala: "Eh, Mimi! Bukunya jangan diduduki!" }, buka8: { mimi: "Hihihi, maaf! Yuk belajar!" }

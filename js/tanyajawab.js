@@ -1,7 +1,7 @@
 /**
  * Tanya-jawab. Jawaban hanya diambil dari kumpulan yang sudah disetujui orang tua, tanpa AI di layar anak.
  * BAWAAN adalah usulan awal: baru dipakai setelah disetujui di Remote.
- * Pencocokan sengaja ketat. Bila ragu, pertanyaan dititipkan ke orang tua.
+ * Jawaban langsung hanya untuk kecocokan yang pasti. Bila hanya mirip, anak memilih sendiri pertanyaan yang dimaksud.
  */
 (function (root) {
   const BAWAAN = [
@@ -68,9 +68,25 @@
     }));
     return nilai >= 0.8 ? baik : null;
   }
+  const potongan = (x) => { const y = "^" + x + "$", s = new Set(); for (let i = 0; i < y.length - 1; i++) s.add(y.slice(i, i + 2)); return s; };
+  /** Kemiripan dua kata 0 sampai 1, tahan salah ketik dan imbuhan. */
+  function mirip(a, b) {
+    if (a === b) return 1; if (a.length < 4 || b.length < 4) return 0; if (a.includes(b) || b.includes(a)) return 0.85;
+    const x = potongan(a), y = potongan(b); let n = 0; x.forEach((z) => { if (y.has(z)) n++; }); n = 2 * n / (x.size + y.size); return n >= 0.6 ? n : 0;
+  }
+  /** Pertanyaan yang mirip, paling banyak n, dari yang paling dekat. Dipakai untuk bertanya balik "maksudmu yang mana?". */
+  function dekat(teks, daftar, n) {
+    const q = uraikan(teks), Q = [...q.isi].filter((x) => x !== "tidak" && !TANYA.some((y) => mirip(x, y) >= 0.6)); if (!Q.length) return []; const hasil = [];
+    const semua = daftar.map((e) => [].concat(e.tanya).map(uraikan)), muncul = (k) => semua.filter((v) => v.some((u) => u.isi.has(k))).length, berat = (k) => 1 / (1 + Math.log(Math.max(1, muncul(k)))); // kata yang ada di banyak pertanyaan kurang menentukan
+    daftar.forEach((e, i) => { let baik = 0; semua[i].forEach((u) => {
+      const U = [...u.isi].filter((x) => x !== "tidak"); if (!U.length) return; const sisi = (A, B) => { let s = 0, t = 0; A.forEach((a) => { const w = berat(a); t += w; s += w * Math.max(...B.map((b) => mirip(a, b))); }); return s / t; };
+      const p = sisi(Q, U), r = sisi(U, Q); baik = Math.max(baik, p && r ? 0.55 * p + 0.35 * r + (u.jenis === q.jenis ? 0.1 : 0) : 0);
+    }); if (baik >= 0.42) hasil.push([baik, e]); });
+    hasil.sort((a, b) => b[0] - a[0]); return hasil.filter((x) => x[0] >= hasil[0][0] - 0.3).slice(0, n || 3).map((x) => x[1]);
+  }
   /** Jawaban yang membocorkan kunci soal yang sedang tampil tidak diberikan. */
   function bocor(jawab, soal) {
     if (!soal || String(soal.Tipe_Soal || "").toLowerCase() !== "pilihan_ganda") return false; const k = kata(soal.Jawaban_Benar).join(" "); return k.length > 0 && (" " + kata(jawab).join(" ") + " ").includes(" " + k + " ");
   }
-  root.TarbiyaTanyaJawab = { BAWAAN, cari, bocor };
+  root.TarbiyaTanyaJawab = { BAWAAN, cari, dekat, bocor, lain: (x) => Object.values(x.lain || {}).map(String) };
 })(typeof window === "undefined" ? globalThis : window);

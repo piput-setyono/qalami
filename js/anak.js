@@ -31,7 +31,7 @@
   function siap() {
     tampil("layarPasang", false); tampil("aplikasi", true);
     S.pantauState(terima, () => layarPasang("Tablet ini sudah dilepas. Minta Ayah atau Bunda membuat QR baru."));
-    S.pantauTanyaJawab((d) => { jawabanSiap = Object.entries(d).filter(([, x]) => x.status === "aktif" && x.jawab).map(([id, x]) => ({ id, jawab: x.jawab, tanya: [x.tanya].concat((TJ.BAWAAN.find((b) => b.id === id) || { tanya: [] }).tanya) })); });
+    S.pantauTanyaJawab((d) => { jawabanSiap = Object.entries(d).filter(([, x]) => x.status === "aktif" && x.jawab).map(([id, x]) => ({ id, jawab: x.jawab, judul: x.tanya, tanya: [x.tanya].concat(TJ.lain(x), (TJ.BAWAAN.find((b) => b.id === id) || { tanya: [] }).tanya) })); });
     window.TarbiyaCatatan.mulai(pasangBintang, { jeda: 45000 });
     API.kirimAntrean().then(segarkanBintang);
     setInterval(() => { if (API.jumlahAntrean()) API.kirimAntrean().then((n) => n && segarkanBintang()); }, 30000);
@@ -51,7 +51,7 @@
     $("zona").textContent = a ? a.jenjang + (a.kelas ? " " + a.kelas : "") : "-";
     $("tabTanya").textContent = "Tanya " + T.MASKOT[T.temanAnak(a)].nama;
     $("judulTanya").textContent = "Tanya " + T.MASKOT[T.temanAnak(a)].nama;
-    if (a && a.id !== anakLama) { ubahMaskot(T.temanAnak(a), "idle"); $("gelembung").textContent = "Assalamu'alaikum, " + a.nama + "! Yuk belajar bersama!"; segarkanBintang(); $("jawabanTanya").textContent = "Tulis pertanyaanmu di atas ya."; $("dengarJawaban").hidden = true; }
+    if (a && a.id !== anakLama) { ubahMaskot(T.temanAnak(a), "idle"); $("gelembung").textContent = "Assalamu'alaikum, " + a.nama + "! Yuk belajar bersama!"; segarkanBintang(); tutupMaksud(); $("jawabanTanya").textContent = "Tulis pertanyaanmu di atas ya."; $("dengarJawaban").hidden = true; }
     $("tanyaSuara").hidden = !(Pengenal && state.tanyaSuara); const izin = Boolean(a && a.izinRekam); gambarSoal(state.soal || null);
     if (izin !== terima.izin) { terima.izin = izin; if (!RK.merekam() && !rekaman) siapkanRekam(); }
     SU.aturNada(state.nadaSuara);
@@ -212,17 +212,29 @@
     ev.preventDefault(); if (mendengar) { const p = mendengar; berhentiDengar(); p.abort(); }
     const teks = $("isiTanya").value.trim().slice(0, 300); if (!teks) return;
     if (!state.anakAktif) { $("jawabanTanya").textContent = "Tunggu Ayah atau Bunda memilih namamu dulu ya."; return; }
-    const ketemu = P.klasifikasi(teks) === "materi" ? TJ.cari(teks, jawabanSiap) : null, soalKini = state.mode === "belajar" ? soalTampil : null;
-    if (ketemu && !TJ.bocor(ketemu.jawab, soalKini)) {
-      $("isiTanya").value = ""; jawabTanya(ketemu.jawab); bicara(T.temanAnak(state.anakAktif), ketemu.jawab, "talk");
-      S.kirimDariAnak({ jenis: "terjawab", idAnak: state.anakAktif.id, teks, idJawab: ketemu.id }).catch(() => {}); return;
-    }
+    tutupMaksud(); const materi = P.klasifikasi(teks) === "materi", soalKini = state.mode === "belajar" ? soalTampil : null, boleh = jawabanSiap.filter((x) => !TJ.bocor(x.jawab, soalKini)), ketemu = materi ? TJ.cari(teks, boleh) : null;
+    if (ketemu) return pakaiJawaban(teks, ketemu);
+    const mirip = materi ? TJ.dekat(teks, boleh, 3) : []; if (mirip.length) return tanyaMaksud(teks, mirip);
+    return titip(teks);
+  }
+  function pakaiJawaban(teks, x) {
+    tutupMaksud(); $("isiTanya").value = ""; jawabTanya(x.jawab); bicara(T.temanAnak(state.anakAktif), x.jawab, "talk");
+    S.kirimDariAnak({ jenis: "terjawab", idAnak: state.anakAktif.id, teks, idJawab: x.id }).catch(() => {});
+  }
+  function tutupMaksud() { $("pilihMaksud").hidden = true; $("pilihMaksud").replaceChildren(); }
+  /** Tidak ada yang persis sama: anak memilih pertanyaan yang ia maksud, atau menitipkannya ke orang tua. */
+  function tanyaMaksud(teks, daftar) {
+    const m = T.temanAnak(state.anakAktif), u = U("maksud", m), b = (isi, kelas, f) => { const x = document.createElement("button"); x.type = "button"; x.className = "btn " + kelas; x.textContent = isi; x.onclick = f; return x; };
+    $("pilihMaksud").replaceChildren(...daftar.map((x) => b(x.judul, "btn-putih", () => pakaiJawaban(teks, x))), b("Bukan, tanyakan ke Ayah Bunda", "btn-madu", () => { tutupMaksud(); titip(teks); })); $("pilihMaksud").hidden = false; $("isiTanya").value = "";
+    $("jawabanTanya").textContent = u; $("dengarJawaban").hidden = true; bicara(m, u, "talk");
+  }
+  async function titip(teks) {
     const n = hitung(P.klasifikasi(teks)), r = P.tanggapi(teks, n, state.mode === "belajar" || tab === "tanya" ? soalTampil : null, T.LAPOR_MULAI_PERCOBAAN);
     $("tombolTanya").disabled = true;
     try {
       if (r.lapor) await S.kirimDariAnak({ jenis: "tanya", idAnak: state.anakAktif.id, teks, kategori: r.kategori, percobaan: n, idSoal: r.kategori === "minta_jawaban" && soalTampil ? String(soalTampil.ID) : "" });
       $("isiTanya").value = ""; jawabTanya(r.ucapan); bicara(T.temanAnak(state.anakAktif), r.ucapan, r.pose, r.bagian);
-    } catch (e) { $("jawabanTanya").textContent = "Pertanyaanmu belum terkirim karena internet terputus. Coba tekan lagi ya."; }
+    } catch (e) { $("isiTanya").value = teks; $("jawabanTanya").textContent = "Pertanyaanmu belum terkirim karena internet terputus. Coba tekan lagi ya."; }
     finally { $("tombolTanya").disabled = false; }
   }
   async function mintaMewarnai() {
@@ -327,9 +339,10 @@
   pena($("kanvasTulis"), () => ["#2b4c63", 9]); pena($("kanvasWarna"), () => [warna, 18]);
   // Browser hanya mengizinkan suara setelah layar disentuh.
   $("tombolMulai").onclick = async () => {
-    SU.siapkan(); tampil("layarPembuka", true); tampil("layarMulai", false);
+    SU.siapkan(); const b = $("tombolMulai"); if (b.disabled) return; b.disabled = true;
     try { if (document.documentElement.requestFullscreen && !T.demo) await document.documentElement.requestFullscreen(); } catch (e) { /* tidak didukung */ }
-    await pembuka(); sudahMulai = true; tampil("layarPembuka", false);
+    b.textContent = "Menyiapkan suara..."; await SU.siapPembuka(25000); b.textContent = "Mulai"; b.disabled = false;
+    tampil("layarPembuka", true); tampil("layarMulai", false); await pembuka(); sudahMulai = true; tampil("layarPembuka", false);
     kunciLayar(); gambarMode(); putarPesan();
   };
   /** Obrolan lengkap sekali sehari, sesudahnya cukup sapaan pendek. Bisa dilewati kapan saja. */

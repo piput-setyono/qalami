@@ -26,14 +26,27 @@ window.TarbiyaSuara = (function () {
     }
     const data = await isi.arrayBuffer(); siapPutar.set(id, data); return data;
   }
-  /** Mengunduh semua suara di belakang layar, satu per satu. */
+  /* Daftar suara terakhir disimpan di perangkat, karena server butuh belasan detik untuk mengirimkannya. */
+  const DAFTAR = "qalami_suara_daftar", ruangKini = () => (window.TarbiyaSinkron && window.TarbiyaSinkron.ruang()) || "";
+  function pasangDaftar(r) {
+    peta.clear(); asli.clear(); r.suara.forEach((x) => { if (versi.get(x.id) !== x.v) { versi.set(x.id, x.v); siapPutar.delete(x.id); [...olahan.keys()].forEach((k) => { if (k.startsWith(x.id + "|")) olahan.delete(k); }); } peta.set(kunci(x.maskot, x.teks), x.id); if (x.asli) asli.add(x.id); }); huruf = r.huruf || {};
+  }
+  const sebaris = async (ids, n) => { const a = [...new Set(ids)]; await Promise.all(Array.from({ length: n }, async () => { while (a.length) await ambil(a.shift()).catch(() => {}); })); };
+  const idPembuka = () => Object.keys(T.UCAPAN).filter((k) => /^buka/.test(k)).sort((a, b) => /[56]$/.test(b) - /[56]$/.test(a)).flatMap((k) => Object.entries(T.UCAPAN[k]).map(([m, t]) => peta.get(kunci(m, T.bersihUcap(t))))).filter(Boolean);
+  let pembukaSiap = null;
+  /** Selesai saat semua suara pembuka yang ada sudah terunduh, atau saat waktunya habis. */
+  function siapPembuka(ms) { return Promise.race([pembukaSiap || Promise.resolve(), new Promise((ok) => setTimeout(ok, ms))]); }
+  /** Mengunduh semua suara di belakang layar. Suara pembuka didahulukan. */
   function muat() {
     if (memuat) return memuat;
+    if (!peta.size) try { const s = JSON.parse(localStorage.getItem(DAFTAR) || "null"); if (s && s.ruang === ruangKini()) pasangDaftar(s); } catch (e) { /* daftar lama rusak */ }
+    const daftar = API.panggil("suara_daftar").catch(() => ({ ok: false })), lama = idPembuka();
+    pembukaSiap = (async () => { if (lama.length) await sebaris(lama, 4); else { const r = await daftar; if (r.ok) { pasangDaftar(r); await sebaris(idPembuka(), 4); } } })();
     memuat = (async () => {
       try {
-        const r = await API.panggil("suara_daftar"); if (!r.ok) return;
-        peta.clear(); asli.clear(); r.suara.forEach((x) => { if (versi.get(x.id) !== x.v) { versi.set(x.id, x.v); siapPutar.delete(x.id); [...olahan.keys()].forEach((k) => { if (k.startsWith(x.id + "|")) olahan.delete(k); }); } peta.set(kunci(x.maskot, x.teks), x.id); if (x.asli) asli.add(x.id); }); huruf = r.huruf || {};
-        for (const x of r.suara) await ambil(x.id).catch(() => {}); for (const id of Object.values(huruf)) await ambil(id).catch(() => {});
+        const r = await daftar; if (!r.ok) return;
+        pasangDaftar(r); try { localStorage.setItem(DAFTAR, JSON.stringify({ ruang: ruangKini(), suara: r.suara, huruf: r.huruf })); } catch (e) { /* penyimpanan penuh */ }
+        await sebaris(idPembuka(), 4); await sebaris(r.suara.map((x) => x.id).concat(Object.values(huruf)), 2);
       } catch (e) { /* suara browser tetap dipakai */ } finally { memuat = null; }
     })();
     return memuat;
@@ -90,11 +103,12 @@ window.TarbiyaSuara = (function () {
   async function dialog(baris) {
     diam(); if (!ctx) return null; const g = giliran;
     try {
-      const isi = await tunggu(Promise.all(baris.map((x) => Promise.all(x.b.map(async ([m, t]) => { const id = peta.get(kunci(m, T.bersihUcap(t))); if (!id) throw new Error("belum ada"); return { m, buf: await siapBuffer(id, m) }; })))), 5000);
+      const isi = await tunggu(Promise.all(baris.map((x) => Promise.all(x.b.map(async ([m, t]) => { const id = peta.get(kunci(m, T.bersihUcap(t))); if (!id) return null; try { return { m, buf: await siapBuffer(id, m) }; } catch (e) { return null; } })))).then((x) => x.map((y) => y.filter(Boolean))), 9000);
+      if (!isi.some((x) => x.length)) return null; // ucapan yang belum dibuat dilewati, tidak diganti suara browser
       if (g !== giliran) return null; const t0 = ctx.currentTime + 0.25, mulai = []; let akhir = 0;
       isi.forEach((x, i) => {
         // Saat bersama-sama, kecepatan disamakan sedikit supaya selesai hampir bersamaan.
-        const d = x.map((y) => y.buf.duration).sort((a, b) => a - b), tengah = d[Math.floor(d.length / 2)], w = Math.max(0, akhir + (i ? baris[i].jeda || 0 : 0)); mulai.push(w); let ujung = w;
+        const d = x.map((y) => y.buf.duration).sort((a, b) => a - b), tengah = d[Math.floor(d.length / 2)] || 1, w = Math.max(0, akhir + (i ? baris[i].jeda || 0 : 0)); mulai.push(w); let ujung = w + (x.length ? 0 : baris[i].judul ? 1.5 : 0);
         x.forEach((y) => { const s = ctx.createBufferSource(), v = ctx.createGain(), laju = x.length > 1 ? Math.max(0.9, Math.min(1.12, y.buf.duration / tengah)) : 1; s.buffer = y.buf; s.playbackRate.value = laju; v.gain.value = x.length > 1 ? 0.62 : 1; s.connect(v); v.connect(pengukur(y.m)); s.start(t0 + w); naskahBerjalan.push(s); ujung = Math.max(ujung, w + y.buf.duration / laju); });
         akhir = ujung;
       });
@@ -163,5 +177,5 @@ window.TarbiyaSuara = (function () {
       o.connect(g); g.connect(ctx.destination); o.start(w); o.stop(w + 1.8); dentingan.push(o);
     }));
   }
-  return { aturNada, kecilkan, putarHuruf, potong, dialog, keras, denting, diam: () => { diam(); dentingan.forEach((o) => { try { o.stop(); } catch (e) { /* selesai */ } }); dentingan = []; }, keWav, contoh, ucapkan, siapkan, muat };
+  return { siapPembuka, adaRekaman: () => peta.size > 0, aturNada, kecilkan, putarHuruf, potong, dialog, keras, denting, diam: () => { diam(); dentingan.forEach((o) => { try { o.stop(); } catch (e) { /* selesai */ } }); dentingan = []; }, keWav, contoh, ucapkan, siapkan, muat };
 })();

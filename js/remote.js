@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const el = (tag, isi, kelas) => { const e = document.createElement(tag); if (isi !== undefined) e.textContent = isi; if (kelas) e.className = kelas; return e; };
   const tombol = (isi, kelas, f) => { const b = el("button", isi, "btn " + kelas); b.type = "button"; b.onclick = () => jalankan(b, f); return b; };
-  let state = {}, anak = [], ringkas = null, soal = [], jenjangSoal = "", kategoriPilih = "", suaraAda = new Set(), suaraAktif = false, draf = [], tahunAjaran = "", tundaNaik = new Set(), kodeAktif = null, kiriman = {}, diproses = new Set(), dibuka = false;
+  let state = {}, anak = [], ringkas = null, soal = [], jenjangSoal = "", jenjangDaftar = "TK", kategoriPilih = "", suaraAda = new Set(), suaraAktif = false, draf = [], nonaktif = [], pengelola = false, tahunAjaran = "", tundaNaik = new Set(), kodeAktif = null, kiriman = {}, diproses = new Set(), dibuka = false;
 
   function kabar(t) { const k = $("kabar"); k.textContent = t; k.classList.add("show"); clearTimeout(kabar.t); kabar.t = setTimeout(() => k.classList.remove("show"), 3200); }
   /** Tombol dimatikan selama proses, sehingga ketukan ganda tidak mengirim dua kali. */
@@ -22,7 +22,7 @@
       if (!(await S.adalahOrangTua())) { $("uid").textContent = S.email(); return layar("belumTerdaftar"); }
       const d = await API.panggil("children_list");
       if (d.ok && !d.setuju) return layar("setuju");
-      layar("utama"); $("kartuKeluarga").hidden = $("barisUmum").hidden = !d.pengelola; if (d.pengelola) muatKeluarga(); if (!dibuka) { dibuka = true; buka(); }
+      layar("utama"); pengelola = Boolean(d.pengelola || T.demo); $("tambahSoal").hidden = !pengelola; $("kartuKeluarga").hidden = $("barisUmum").hidden = !d.pengelola; if (d.pengelola) muatKeluarga(); if (!dibuka) { dibuka = true; buka(); }
     } catch (e) { layar("masuk"); kabar("Gagal memeriksa akun: " + e.message); }
   });
   $("tombolMasuk").onclick = (e) => jalankan(e.currentTarget, S.masukGoogle);
@@ -125,14 +125,14 @@
   /* ================= Soal ================= */
   async function muatSoal(paksa) {
     const a = aktif() || state.anakAktif || { jenjang: "TK", kelas: "" }, j = kelasnya(a);
-    if (j === jenjangSoal && !paksa) return; jenjangSoal = j; $("jenjangSoal").textContent = j;
-    try { const r = await api("questions", { jenjang: a.jenjang, kelas: a.kelas }); if (jenjangSoal !== j) return; soal = r.questions; draf = r.draf || []; } catch (e) { soal = []; draf = []; jenjangSoal = ""; kabar("Bank soal belum termuat: " + e.message); }
+    if (j === jenjangSoal && !paksa) return; jenjangSoal = j; jenjangDaftar = a.jenjang; $("jenjangSoal").textContent = j;
+    try { const r = await api("questions", { jenjang: a.jenjang, kelas: a.kelas }); if (jenjangSoal !== j) return; soal = r.questions; draf = r.draf || []; nonaktif = r.nonaktif || []; } catch (e) { soal = []; draf = []; nonaktif = []; jenjangSoal = ""; kabar("Bank soal belum termuat: " + e.message); }
     kategoriPilih = ""; gambarDaftar(); hitungSuara();
   }
   const rapi = (k) => String(k || "Umum").replace(/_/g, " ");
   async function putuskan(ids, status) {
-    await api("question_status", { ids, status }); const pindah = draf.filter((q) => ids.includes(q.ID)); draf = draf.filter((q) => !ids.includes(q.ID)); if (status === "Aktif") soal = [...soal, ...pindah];
-    soalSemua = null; gambarDaftar(); hitungSuara(); kabar(ids.length + " soal " + (status === "Aktif" ? "dipakai" : "ditolak"));
+    await api("question_status", { ids, status }); const kena = (q) => ids.includes(q.ID), sisa = (q) => !kena(q), pindah = [...draf, ...soal, ...nonaktif].filter(kena).map((q) => ({ ...q, Status: status })); draf = draf.filter(sisa); soal = soal.filter(sisa); nonaktif = nonaktif.filter(sisa); if (status === "Aktif") soal = [...soal, ...pindah]; else nonaktif = [...nonaktif, ...pindah];
+    soalSemua = null; gambarDaftar(); hitungSuara(); kabar(ids.length + " soal " + (status === "Aktif" ? "dipakai" : "dinonaktifkan"));
   }
   function gambarDraf() {
     $("kotakDraf").hidden = !draf.length; $("judulDraf").textContent = draf.length + " soal baru untuk " + $("jenjangSoal").textContent + " perlu diperiksa";
@@ -141,21 +141,50 @@
       const c = el("article", undefined, "butir draf"), d = el("div"), o = [q.Opsi_A, q.Opsi_B, q.Opsi_C].filter((x) => x !== "" && x !== undefined), g = el("div", undefined, "dua");
       d.append(el("span", rapi(q.Kategori), "ket"), el("p", q.Pertanyaan_Teks + (q.Teks_Arab ? " " + q.Teks_Arab : "")));
       if (o.length) { const u = el("ul"); o.forEach((x) => u.append(el("li", x, String(x) === String(q.Jawaban_Benar) ? "benar" : ""))); d.append(u); } if (q.Petunjuk) d.append(el("small", "Petunjuk: " + q.Petunjuk));
-      g.append(tombol("Pakai", "btn-utama", () => putuskan([q.ID], "Aktif")), tombol("Tolak", "btn-putih", () => putuskan([q.ID], "Nonaktif"))); c.append(d, g); return c;
+      g.append(tombol("Pakai", "btn-utama", () => putuskan([q.ID], "Aktif")), tombol("Tolak", "btn-putih", () => putuskan([q.ID], "Nonaktif"))); d.append(tautUbah(q)); c.append(d, g); return c;
     }));
   }
   $("kotakDraf").ontoggle = gambarDraf;
   $("pakaiSemua").onclick = (e) => jalankan(e.currentTarget, () => putuskan(draf.map((q) => q.ID), "Aktif"));
+  const tautUbah = (q) => { const b = el("button", "Ubah", "tautan rataKiri"); b.type = "button"; b.setAttribute("aria-label", "Ubah soal " + q.ID); b.onclick = () => bukaSoal(q); return b; };
+  function gambarNonaktif() {
+    $("kotakNonaktif").hidden = !nonaktif.length; $("judulNonaktif").textContent = nonaktif.length + " soal nonaktif"; if (!$("kotakNonaktif").open) return;
+    $("daftarNonaktif").replaceChildren(...nonaktif.map((q) => { const c = el("article", undefined, "butir"), d = el("div"); d.append(el("span", rapi(q.Kategori), "ket"), el("p", q.Pertanyaan_Teks), tautUbah(q)); c.append(d, tombol("Pakai lagi", "btn-putih", () => putuskan([q.ID], "Aktif"))); return c; }));
+  }
+  $("kotakNonaktif").ontoggle = gambarNonaktif;
+
+  /* ---------- Formulir soal ---------- */
+  let soalKini = null; const radio = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value, pilihRadio = (n, v) => document.querySelectorAll('input[name="' + n + '"]').forEach((x) => { x.checked = x.value === String(v); }), opsiIsi = [...document.querySelectorAll("[data-opsi]")];
+  T.SURAT.forEach((s) => $("soalSurat").append(new Option(s.num + ". " + s.name, s.num)));
+  function isiAyatSoal(a) { const s = T.SURAT.find((x) => x.num === Number($("soalSurat").value)); $("soalAyat").replaceChildren(...(s ? Array.from({ length: s.ayat }, (_, i) => new Option("Ayat " + (i + 1), i + 1)) : [new Option("-", "")])); $("soalAyat").disabled = !s; if (s && a) $("soalAyat").value = a; }
+  function isiKelasSoal(d) { const j = $("soalJenjang").value; $("soalKelas").replaceChildren(...KELAS[j].map((k) => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.value = k; i.checked = d.includes(k); l.append(i, el("span", (j === "TK" ? "TK " : "Kelas ") + k)); return l; })); }
+  function sesuaikanTipe() { const t = radio("tipeSoal"); $("isianOpsi").hidden = t !== "pilihan_ganda"; $("isianSetor").hidden = t !== "suara_setor"; $("lblArab").textContent = t === "menulis_kanvas" ? "Contoh yang ditulis anak" : "Tulisan Arab (boleh kosong)"; }
+  document.querySelectorAll('input[name="tipeSoal"]').forEach((x) => { x.onchange = sesuaikanTipe; }); $("soalSurat").onchange = () => isiAyatSoal(1); $("soalJenjang").onchange = () => isiKelasSoal([]);
+  function bukaSoal(q) {
+    soalKini = q || null; const a = aktif() || { jenjang: "TK", kelas: "" }, v = (k) => q && q[k] !== undefined && q[k] !== null ? String(q[k]) : "", tipe = q ? (v("Tipe_Soal") || "pilihan_ganda").toLowerCase() : "pilihan_ganda", m = /(\d{3})(\d{3})\.mp3$/.exec(v("URL_Audio_Cache"));
+    $("judulSoal").textContent = q ? "Ubah soal" : "Tambah soal"; pilihRadio("tipeSoal", tipe.startsWith("menulis") ? "menulis_kanvas" : tipe); $("soalJenjang").value = q ? jenjangDaftar : a.jenjang; $("soalJenjang").disabled = Boolean(q);
+    isiKelasSoal(q ? (v("Kelas") ? v("Kelas").split(/[,;.\s]+/) : KELAS[jenjangDaftar]) : [a.kelas]); $("soalKategori").value = rapi(v("Kategori") || (q ? "" : " ")).trim(); $("daftarKategori").replaceChildren(...[...new Set([...soal, ...draf, ...nonaktif].map((x) => rapi(x.Kategori)))].map((k) => new Option(k)));
+    $("soalTeks").value = v("Pertanyaan_Teks"); $("soalArab").value = v("Teks_Arab"); $("soalPetunjuk").value = v("Petunjuk"); $("soalInstruksi").value = v("Instruksi_Suara") === v("Pertanyaan_Teks") ? "" : v("Instruksi_Suara");
+    const o = [v("Opsi_A"), v("Opsi_B"), v("Opsi_C")]; opsiIsi.forEach((x, i) => { x.value = o[i]; }); pilihRadio("opsiBenar", q ? o.findIndex((x) => x && x.trim() === v("Jawaban_Benar").trim()) : -1);
+    $("soalSurat").value = m ? Number(m[1]) : ""; if ($("soalSurat").selectedIndex < 0) $("soalSurat").value = ""; isiAyatSoal(m ? Number(m[2]) : 1); $("matikanSoal").hidden = !q || String(q.Status).toLowerCase() !== "aktif"; sesuaikanTipe(); ke("soal"); scrollTo(0, 0);
+  }
+  $("tambahSoal").onclick = () => bukaSoal(); $("kembaliSoal").onclick = () => ke("belajar");
+  $("formSoal").onsubmit = (e) => { e.preventDefault(); jalankan($("simpanSoal"), async () => {
+    const tipe = radio("tipeSoal"), j = $("soalJenjang").value, isi = { tipe, jenjang: j, kelas: [...$("soalKelas").querySelectorAll("input:checked")].map((x) => x.value), kategori: $("soalKategori").value, pertanyaan: $("soalTeks").value, arab: $("soalArab").value, petunjuk: $("soalPetunjuk").value, instruksi: $("soalInstruksi").value, level: soalKini ? soalKini.Level : 1, opsi: opsiIsi.map((x) => x.value), benar: radio("opsiBenar"), surat: $("soalSurat").value, ayat: $("soalAyat").value };
+    if (!isi.kelas.length) throw new Error("Pilih minimal satu kelas."); if (!isi.pertanyaan.trim()) throw new Error("Tulis soalnya dulu."); if (tipe === "pilihan_ganda" && (isi.benar === undefined || !opsiIsi[isi.benar].value.trim())) throw new Error("Ketuk bulatan pada jawaban yang benar.");
+    kabar("Menyimpan soal..."); const r = await api("soal_simpan", { id: soalKini ? soalKini.ID : "", soal: isi }); soalSemua = null; await muatSoal(true); kabar("Soal " + r.soal.ID + " tersimpan"); ke("belajar");
+  }); };
+  $("matikanSoal").onclick = (e) => jalankan(e.currentTarget, async () => { await putuskan([soalKini.ID], "Nonaktif"); ke("belajar"); });
   function gambarDaftar() {
-    gambarDraf();
+    gambarDraf(); gambarNonaktif();
     const kat = [...new Set(soal.map((q) => rapi(q.Kategori)))], kini = state.soal && state.soal.ID;
     $("saring").replaceChildren(...["", ...kat].map((k) => { const b = el("button", k || "Semua", k === kategoriPilih ? "dipilih" : ""); b.type = "button"; b.onclick = () => { kategoriPilih = k; gambarDaftar(); }; return b; }));
     $("daftarSoal").replaceChildren(...soal.filter((q) => !kategoriPilih || rapi(q.Kategori) === kategoriPilih).map((q) => {
       const c = el("article", undefined, "butir" + (q.ID === kini ? " tampil" : "")), d = el("div"), k = q.Jawaban_Benar; c.dataset.id = q.ID;
-      d.append(el("span", rapi(q.Kategori), "ket"), el("p", q.Pertanyaan_Teks)); if (k !== "" && k !== undefined && !/^(setor|koreksi)/i.test(k)) d.append(el("small", "Kunci: " + k));
+      d.append(el("span", rapi(q.Kategori), "ket"), el("p", q.Pertanyaan_Teks)); if (k !== "" && k !== undefined && !/^(setor|koreksi)/i.test(k)) d.append(el("small", "Kunci: " + k)); if (pengelola) d.append(tautUbah(q));
       c.append(d, tombol(q.ID === kini ? "Ulangi" : "Tampilkan", q.ID === kini ? "btn-putih" : "btn-utama", () => kirimSoal(q))); return c;
     }));
-    if (!soal.length) $("daftarSoal").replaceChildren(el("p", draf.length ? "Belum ada soal yang dipakai. Periksa soal baru di atas dulu." : "Belum ada soal untuk kelas ini. Isi tab Bank_Soal di spreadsheet, lalu muat ulang.", "ket"));
+    if (!soal.length) $("daftarSoal").replaceChildren(el("p", draf.length ? "Belum ada soal yang dipakai. Periksa soal baru di atas dulu." : "Belum ada soal untuk kelas ini. Tekan Tambah soal untuk membuatnya.", "ket"));
   }
   $("muatSoal").onclick = (e) => jalankan(e.currentTarget, () => muatSoal(true));
   function pilah(ayat) { $("bagianSoal").hidden = ayat; $("bagianAyat").hidden = !ayat; $("pilahSoal").classList.toggle("dipilih", !ayat); $("pilahAyat").classList.toggle("dipilih", ayat); $("pilahSoal").setAttribute("aria-selected", String(!ayat)); $("pilahAyat").setAttribute("aria-selected", String(ayat)); }
@@ -228,11 +257,21 @@
   const jadi = (e, jawab) => ({ tanya: [].concat(e.tanya)[0], jawab: jawab || e.jawab, kategori: e.kategori, sumber: e.sumber, status: "aktif" });
   function gambarJawaban() {
     const usul = TJ.BAWAAN.filter((e) => !tj[e.id]), aktif = jawabAktif(); $("usulanJawab").hidden = !usul.length; $("judulUsulan").textContent = usul.length + " usulan jawaban perlu diperiksa"; $("judulAktif").textContent = aktif.length + " jawaban dipakai"; $("infoJawab").textContent = aktif.length + " jawaban dipakai" + (usul.length ? ", " + usul.length + " usulan menunggu diperiksa." : ".");
-    const kartuJawab = (e, tombolnya) => { const c = el("article", undefined, "butir kalimat"), g = el("div", undefined, "dua"), d = el("div"); d.append(el("strong", [].concat(e.tanya)[0]), el("p", e.jawab)); g.append(...tombolnya(c, d, g)); c.append(d, g); return c; };
-    const ubah = (c, d, g, isi, simpan) => { const x = el("textarea"); x.rows = 3; x.maxLength = 350; x.value = isi; x.setAttribute("aria-label", "Ubah jawaban"); d.lastChild.replaceWith(x); g.replaceChildren(tombol("Simpan", "btn-utama", async () => { const t = x.value.trim(); if (!t) throw new Error("Jawabannya kosong."); await simpan(t); kabar("Jawaban tersimpan"); }), tombol("Batal", "btn-putih", async () => gambarJawaban())); x.focus(); };
+    const kartuJawab = (e, tombolnya) => { const c = el("article", undefined, "butir kalimat"), g = el("div", undefined, "dua"), d = el("div"); d.append(el("strong", [].concat(e.tanya)[0]), el("p", e.jawab)); if (TJ.lain(e).length) { const v = el("details"); v.append(el("summary", TJ.lain(e).length + " cara bertanya lain", "kecil"), el("small", TJ.lain(e).join(" / "))); d.append(v); } g.append(...tombolnya(c, d, g)); c.append(d, g); return c; };
+    const ubah = (c, d, g, isi, simpan) => { const x = el("textarea"); x.rows = 3; x.maxLength = 350; x.value = isi; x.setAttribute("aria-label", "Ubah jawaban"); d.querySelector("p").replaceWith(x); g.replaceChildren(tombol("Simpan", "btn-utama", async () => { const t = x.value.trim(); if (!t) throw new Error("Jawabannya kosong."); await simpan(t); kabar("Jawaban tersimpan"); }), tombol("Batal", "btn-putih", async () => gambarJawaban())); x.focus(); };
+    const kurang = aktif.filter(([, x]) => !x.lain); $("kotakVariasi").hidden = !kurang.length; $("buatVariasi").textContent = "Kenali lebih banyak cara bertanya (" + kurang.length + ")";
     $("daftarUsulan").replaceChildren(...usul.map((e) => kartuJawab(e, (c, d, g) => { g.className = "tiga"; return [tombol("Pakai", "btn-utama", () => S.ubahTanyaJawab({ [e.id]: jadi(e) })), tombol("Ubah", "btn-putih", async () => ubah(c, d, g, e.jawab, (t) => S.ubahTanyaJawab({ [e.id]: jadi(e, t) }))), tombol("Tolak", "btn-putih", () => S.ubahTanyaJawab({ [e.id]: { status: "tolak" } }))]; })));
     $("daftarAktif").replaceChildren(...aktif.map(([id, x]) => kartuJawab(x, (c, d, g) => [tombol("Ubah", "btn-putih", async () => ubah(c, d, g, x.jawab, (t) => S.ubahTanyaJawab({ [id]: { ...x, jawab: t } }))), tombol("Hapus", "btn-putih", async () => { if (confirm("Hapus jawaban ini?")) await S.ubahTanyaJawab({ [id]: TJ.BAWAAN.some((e) => e.id === id) ? { status: "tolak" } : null }); })])));
   }
+  $("buatVariasi").onclick = (e) => jalankan(e.currentTarget, async () => {
+    if (!suaraAktif) throw new Error("Isi kunci Gemini dulu di Suara maskot."); const antre = jawabAktif().filter(([, x]) => !x.lain); let n = 0;
+    while (antre.length) {
+      const k = antre.splice(0, 12); kabar("Gemini menyusun cara bertanya, sisa " + (k.length + antre.length) + "..."); const r = await api("tj_variasi", { daftar: k.map(([, x]) => T.tanpaNama(x.tanya, anak)) }), ubahan = {};
+      k.forEach(([id, x], i) => { const lain = (r.variasi[i] || []).filter((v) => { const y = TJ.cari(v, jawabAktif().map(([a, b]) => ({ id: a, tanya: [b.tanya].concat(TJ.lain(b), (TJ.BAWAAN.find((c) => c.id === a) || { tanya: [] }).tanya) }))); return !y || y.id === id; }); if (!lain.length) return; ubahan[id] = { ...x, lain }; n++; }); // kalimat yang sudah milik jawaban lain dibuang
+      if (!Object.keys(ubahan).length) throw new Error("Gemini belum memberi hasil. Coba lagi nanti."); await S.ubahTanyaJawab(ubahan);
+    }
+    kabar(n + " jawaban kini dikenali dari lebih banyak cara bertanya");
+  });
   $("pakaiSemuaJawab").onclick = (e) => jalankan(e.currentTarget, async () => { const u = TJ.BAWAAN.filter((x) => !tj[x.id]); if (!confirm("Pakai " + u.length + " jawaban sekaligus? Sebaiknya dibaca dulu.")) return; await S.ubahTanyaJawab(Object.fromEntries(u.map((x) => [x.id, jadi(x)]))); kabar(u.length + " jawaban dipakai"); });
   $("formJawab").onsubmit = (e) => { e.preventDefault(); jalankan(e.submitter || $("formJawab").querySelector("button"), async () => { const t = $("tanyaBaru").value.trim(), j = $("jawabBaru").value.trim(); if (!t || !j) throw new Error("Isi pertanyaan dan jawabannya."); await S.ubahTanyaJawab({ [T.idBaru("j")]: { tanya: t, jawab: j, kategori: "Tambahan", sumber: "orang tua", status: "aktif" } }); $("formJawab").reset(); kabar("Jawaban tersimpan"); }); };
   $("izinSuara").onchange = async () => { const c = $("izinSuara"); try { await S.ubahState({ tanyaSuara: c.checked }); kabar(c.checked ? "Tombol Bicara tampil di tablet" : "Tombol Bicara disembunyikan"); } catch (e) { c.checked = !c.checked; kabar("Gagal: " + e.message); } };

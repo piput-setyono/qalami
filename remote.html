@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270101r" />
+  <link rel="stylesheet" href="css/style.css?v=20270101t" />
   <title>QALAMI — Remote Orang Tua</title>
 </head>
 <body class="ortu">
@@ -42,7 +42,7 @@
       </section>
 
       <div class="pilah" role="tablist"><button id="pilahSoal" class="dipilih" role="tab" aria-selected="true">Bank soal <span id="jenjangSoal">TK</span></button><button id="pilahAyat" role="tab" aria-selected="false">Sambung ayat</button></div>
-      <section id="bagianSoal"><details id="kotakDraf" class="panel" hidden><summary id="judulDraf"></summary><p class="ket">Soal ini disusun dengan bantuan AI. Kunci jawaban berwarna hijau. Yang ditolak tidak akan tampil ke anak.</p><button id="pakaiSemua" class="btn btn-madu penuh">Pakai semua</button><div id="daftarDraf" class="daftar-soal"></div></details><div id="saring" class="saring" role="group" aria-label="Saring kategori"></div><div id="daftarSoal" class="daftar-soal"></div><button id="muatSoal" class="tautan">Muat ulang bank soal</button></section>
+      <section id="bagianSoal"><button id="tambahSoal" class="btn btn-utama penuh" hidden>Tambah soal</button><details id="kotakDraf" class="panel" hidden><summary id="judulDraf"></summary><p class="ket">Soal ini disusun dengan bantuan AI. Kunci jawaban berwarna hijau. Yang ditolak tidak akan tampil ke anak.</p><button id="pakaiSemua" class="btn btn-madu penuh">Pakai semua</button><div id="daftarDraf" class="daftar-soal"></div></details><div id="saring" class="saring" role="group" aria-label="Saring kategori"></div><div id="daftarSoal" class="daftar-soal"></div><details id="kotakNonaktif" class="panel" hidden><summary id="judulNonaktif"></summary><p class="ket">Tidak tampil ke anak. Bisa dipakai lagi kapan saja.</p><div id="daftarNonaktif" class="daftar-soal"></div></details><button id="muatSoal" class="tautan">Muat ulang bank soal</button></section>
       <section id="bagianAyat" class="panel" hidden>
         <div class="input-group"><label for="surat">Surat</label><select id="surat"></select></div>
         <div class="dua"><div class="input-group"><label for="ayat">Ayat pemancing</label><select id="ayat"></select></div><div class="input-group"><label for="qari">Qari</label><select id="qari"></select></div></div>
@@ -96,24 +96,37 @@
       <section class="panel"><label class="centang izin"><input id="izinSuara" type="checkbox" /><span><strong>Anak boleh bertanya dengan suara</strong><br />Suara diubah menjadi tulisan oleh layanan browser tablet (Google di Chrome, Apple di Safari). Aplikasi ini tidak menyimpan suaranya.</span></label></section>
       <section id="usulanJawab" class="panel"><h2 id="judulUsulan"></h2><p class="ket">Disusun dengan bantuan AI. Periksa isinya, terutama materi agama, sebelum dipakai.</p><button id="pakaiSemuaJawab" class="btn btn-madu penuh">Pakai semua</button><div id="daftarUsulan" class="daftar-soal"></div></section>
       <section class="panel"><h2>Tambah sendiri</h2><form id="formJawab" class="tumpuk"><div class="input-group"><label for="tanyaBaru">Pertanyaan anak</label><input id="tanyaBaru" type="text" maxlength="200" autocomplete="off" placeholder="Contoh: Kenapa harus antre?" /></div><div class="input-group"><label for="jawabBaru">Jawaban maskot</label><textarea id="jawabBaru" rows="3" maxlength="350"></textarea></div><button class="btn btn-utama penuh">Simpan jawaban</button></form></section>
-      <section class="panel"><h2 id="judulAktif"></h2><div id="daftarAktif" class="daftar-soal"></div></section></main>
+      <section class="panel"><h2 id="judulAktif"></h2><div id="kotakVariasi" class="tumpuk" hidden><p class="ket">Gemini menuliskan berbagai cara anak menanyakan hal yang sama, supaya maskot lebih mudah mengenalinya. Isi jawaban tidak berubah.</p><button id="buatVariasi" class="btn btn-madu penuh"></button></div><div id="daftarAktif" class="daftar-soal"></div></section></main>
+    <main id="hal-soal" class="hal" data-hal="soal" hidden><button id="kembaliSoal" class="tautan rataKiri">Kembali ke Belajar</button><h1 id="judulSoal"></h1>
+      <form id="formSoal" class="tumpuk" autocomplete="off"><section class="panel tumpuk">
+        <div class="input-group"><span class="label" id="lblJenis">Jenis soal</span><div class="saring bungkus" role="radiogroup" aria-labelledby="lblJenis"><label><input type="radio" name="tipeSoal" value="pilihan_ganda" checked /><span>Pilihan ganda</span></label><label><input type="radio" name="tipeSoal" value="suara_setor" /><span>Setor hafalan</span></label><label><input type="radio" name="tipeSoal" value="menulis_kanvas" /><span>Menulis</span></label></div></div>
+        <div class="dua"><div class="input-group"><label for="soalJenjang">Jenjang</label><select id="soalJenjang"><option>TK</option><option>MI</option><option>SDIT</option></select></div><div class="input-group"><label for="soalKategori">Kategori</label><input id="soalKategori" type="text" maxlength="30" list="daftarKategori" placeholder="Contoh: Fikih" /><datalist id="daftarKategori"></datalist></div></div>
+        <div class="input-group"><span class="label" id="lblKelas">Untuk kelas</span><div id="soalKelas" class="saring bungkus" role="group" aria-labelledby="lblKelas"></div></div>
+        <div class="input-group"><label for="soalTeks">Soal</label><textarea id="soalTeks" rows="3" maxlength="300" placeholder="Contoh: Berapa rakaat salat Subuh?"></textarea></div>
+        <div class="input-group"><label for="soalArab" id="lblArab">Tulisan Arab (boleh kosong)</label><textarea id="soalArab" class="arab" dir="auto" rows="2" maxlength="300"></textarea></div>
+        <div id="isianOpsi" class="input-group"><span class="label">Pilihan jawaban</span><p class="ket">Ketuk bulatan pada jawaban yang benar. Urutan di tablet sama seperti di sini.</p>
+          <div class="opsi-isi"><input type="radio" name="opsiBenar" value="0" aria-label="Jawaban pertama benar" /><input type="text" data-opsi maxlength="120" aria-label="Pilihan pertama" /></div><div class="opsi-isi"><input type="radio" name="opsiBenar" value="1" aria-label="Jawaban kedua benar" /><input type="text" data-opsi maxlength="120" aria-label="Pilihan kedua" /></div><div class="opsi-isi"><input type="radio" name="opsiBenar" value="2" aria-label="Jawaban ketiga benar" /><input type="text" data-opsi maxlength="120" aria-label="Pilihan ketiga, boleh kosong" placeholder="Boleh kosong" /></div></div>
+        <div id="isianSetor" class="dua" hidden><div class="input-group"><label for="soalSurat">Contoh bacaan</label><select id="soalSurat"><option value="">Tanpa contoh</option></select></div><div class="input-group"><label for="soalAyat">Ayat</label><select id="soalAyat"></select></div></div>
+        <div class="input-group"><label for="soalPetunjuk">Petunjuk saat anak salah (boleh kosong)</label><textarea id="soalPetunjuk" rows="2" maxlength="200"></textarea></div>
+        <div class="input-group"><label for="soalInstruksi">Yang dibacakan maskot</label><textarea id="soalInstruksi" rows="2" maxlength="300" placeholder="Kosongkan bila sama dengan soal"></textarea></div>
+      </section><button id="simpanSoal" class="btn btn-utama penuh">Simpan soal</button><button id="matikanSoal" type="button" class="btn btn-putih penuh" hidden>Nonaktifkan soal</button></form></main>
     <main id="hal-kustom" class="hal" data-hal="kustom" hidden><button id="kembaliKustom" class="tautan rataKiri">Kembali ke Lainnya</button><h1 id="judulKustom"></h1><p id="infoKustom" class="ket"></p>
       <section class="panel"><h2>Unggah banyak file</h2><div id="satuFile" class="tumpuk" hidden><p class="ket">Punya satu rekaman berisi 28 huruf berurutan? Beri jeda sekitar satu detik di antara huruf, lalu unggah. Aplikasi memotongnya sendiri.</p><button id="pilihPanjang" class="btn btn-madu penuh">Unggah satu rekaman</button><input id="filePanjang" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" hidden /></div><p class="ket">Beri nama file sesuai kode kalimat, misalnya U01.mp3 atau TK-HIJ-001.m4a, lalu pilih semuanya sekaligus.</p><div class="dua"><button id="unduhNaskah" class="btn btn-putih">Unduh naskah</button><button id="pilihBanyak" class="btn btn-utama">Pilih file</button></div><input id="fileBanyak" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" multiple hidden /><p id="hasilBanyak" class="ket" role="status"></p></section>
       <div id="barisKustom" class="daftar-soal"></div><input id="fileSatu" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" hidden /></main>
     <nav class="navigasi" aria-label="Menu utama"><button data-ke="belajar" data-ikon="belajar" class="aktif"><span>Belajar</span></button><button data-ke="kotak" data-ikon="kotak"><span>Kotak masuk</span><b id="jumlahKotak" hidden>0</b></button><button data-ke="anak" data-ikon="anak"><span>Anak</span></button><button data-ke="lain" data-ikon="lain"><span>Lainnya</span></button></nav>
   </div>
   <div id="kabar" class="toast" role="status"></div>
-  <script src="js/vendor/qrcode.js?v=20270101r"></script>
+  <script src="js/vendor/qrcode.js?v=20270101t"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270101r"></script>
-  <script src="js/sinkron.js?v=20270101r"></script>
-  <script src="js/catatan.js?v=20270101r"></script>
-  <script src="js/api.js?v=20270101r"></script>
-  <script src="js/tanyajawab.js?v=20270101r"></script>
-  <script src="js/suara.js?v=20270101r"></script>
-  <script src="js/rekam.js?v=20270101r"></script>
-  <script src="js/remote.js?v=20270101r"></script>
+  <script src="js/config.js?v=20270101t"></script>
+  <script src="js/sinkron.js?v=20270101t"></script>
+  <script src="js/catatan.js?v=20270101t"></script>
+  <script src="js/api.js?v=20270101t"></script>
+  <script src="js/tanyajawab.js?v=20270101t"></script>
+  <script src="js/suara.js?v=20270101t"></script>
+  <script src="js/rekam.js?v=20270101t"></script>
+  <script src="js/remote.js?v=20270101t"></script>
 </body>
 </html>

@@ -59,7 +59,7 @@ window.TarbiyaAPI = (function () {
         return beres({ anak: d.anak });
       },
       questions: () => beres({ questions: T.SOAL_DEMO[p.jenjang] || T.SOAL_DEMO.MI, draf: [] }),
-      question_status: () => beres({}), mulai_nol: () => { return beres({ diarsipkan: window.TarbiyaSinkron.kosongkanLogDemo() }); }, suara_daftar: () => beres({ aktif: false, suara: [], kustom: [], huruf: {} }),
+      question_status: () => beres({}), soal_simpan: () => ({ ok: false, kode: "DATA", error: "Mode Demo tidak menyimpan soal." }), mulai_nol: () => { return beres({ diarsipkan: window.TarbiyaSinkron.kosongkanLogDemo() }); }, suara_daftar: () => beres({ aktif: false, suara: [], kustom: [], huruf: {} }),
       kirim_rekaman: () => { d.rekaman = { [p.idKejadian]: p.audio }; return beres({ namaFile: "contoh-demo.webm" }); },
       rekaman_ambil: () => d.rekaman && d.rekaman[p.idRekaman] ? beres({ audio: d.rekaman[p.idRekaman], namaFile: "contoh-demo.webm" }) : { ok: false, error: "Rekaman tidak ada." },
       rekaman_hapus: () => { d.rekaman = {}; return beres({}); },

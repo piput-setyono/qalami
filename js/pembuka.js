@@ -22,7 +22,7 @@ window.TarbiyaPembuka = (function () {
   async function putar(kanvas, lengkap) {
     const [p, film] = [await Promise.race([muat(), new Promise((x) => setTimeout(() => x(null), 4000))]), B.pelukis(kanvas)];
     const d = await SU.dialog(lengkap ? PANJANG : PENDEK), awal = lengkap ? 0 : 30;
-    if (!p || !film) { kanvas.hidden = true; return d ? d.selesai : SU.ucapkan(U.buka6.mimi, "mimi"); }
+    if (!p || !film) { kanvas.hidden = true; return d ? d.selesai : SU.adaRekaman() ? undefined : SU.ucapkan(U.buka6.mimi, "mimi"); }
     kanvas.hidden = false;
     // Gambar 0–41 membuka buku, sesudahnya judul muncul tepat saat nama aplikasi disebut.
     const alami = p.durasi.slice(awal, JUDUL).reduce((a, x) => a + x, 0) / 1000, tJudul = d ? d.mulai[d.judul] : alami, laju = Math.max(0.75, Math.min(1.35, tJudul / alami)), jadwal = []; let w = 0;
@@ -30,7 +30,7 @@ window.TarbiyaPembuka = (function () {
     SU.denting(lengkap ? [[1.9 * laju, 0], [tJudul, 1]] : [[tJudul, 1]]);
     const tunggu = p.isi.map(() => null), ambil = (i) => tunggu[i] = tunggu[i] || createImageBitmap(p.isi[i], { premultiplyAlpha: "premultiply" }), kedip = [B.pengedip(), B.pengedip(), B.pengedip()], halus = [-1, -1, -1];
     const t0 = performance.now(); let kini = -1, jalan = true, tutupin; const akhir = new Promise((ok) => { tutupin = ok; }); let suaraSelesai = false;
-    if (!d) SU.ucapkan(U.buka5.lala + " " + U.buka6.lala, "lala", () => { suaraSelesai = true; }); else d.selesai.then(() => { suaraSelesai = true; });
+    if (!d && SU.adaRekaman()) suaraSelesai = true; else if (!d) SU.ucapkan(U.buka5.lala + " " + U.buka6.lala, "lala", () => { suaraSelesai = true; }); else d.selesai.then(() => { suaraSelesai = true; });
     (async () => {
       while (jalan) {
         const t = d ? d.detik() : (performance.now() - t0) / 1000; let i = jadwal[0][1]; for (const [x, j] of jadwal) if (x <= t) i = j;
