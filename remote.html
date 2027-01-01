@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270102a" />
+  <link rel="stylesheet" href="css/style.css?v=20270102b" />
   <title>QALAMI — Remote Orang Tua</title>
 </head>
 <body class="ortu">
@@ -83,9 +83,9 @@
         <details id="kotakKunci"><summary>Kunci Gemini</summary><div class="tumpuk"><p id="infoKunci" class="ket"></p>
         <form id="formKunci" class="tumpuk"><input id="kunciBaru" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel kunci dari Google AI Studio" aria-label="Kunci Gemini" /><button class="btn btn-utama penuh">Simpan kunci</button></form>
         <button id="hapusKunci" class="tautan" hidden>Hapus kunci</button></div></details></section>
-      <section class="panel"><h2>Belajar koding</h2><p class="ket">Petualangan berlevel dari mudah ke sulit, ditambah permainan Pola, Sandi, dan taman acak. Anak selalu melanjutkan dari level terakhirnya.</p><div id="majuKoding" class="tumpuk"></div><label class="centang"><input id="izinKoding" type="checkbox" checked /> Tampilkan di layar anak</label>
+      <section class="panel"><h2>Jelajah: matematika dan koding</h2><p class="ket">Petualangan berlevel sesuai kelas. Soalnya dibuat acak, dan anak selalu melanjutkan dari level terakhirnya.</p><div id="majuKoding" class="tumpuk"></div><label class="centang"><input id="izinMat" type="checkbox" checked /> Tampilkan Matematika</label><label class="centang"><input id="izinKoding" type="checkbox" checked /> Tampilkan Koding</label>
         <details><summary>Kata untuk permainan Sandi</summary><form id="formSandi" class="tumpuk"><p class="ket">Pisahkan dengan koma. Setiap kata 3 sampai 8 huruf, tanpa spasi. Bisa diisi kosakata pelajaran minggu ini.</p><textarea id="kataSandi" rows="4" maxlength="2000" aria-label="Kata untuk permainan Sandi"></textarea><button class="btn btn-utama penuh">Simpan kata</button></form></details>
-        <details><summary>Kegiatan tanpa layar</summary><div class="tumpuk rata"><ul><li><strong>Robot Ayah Bunda</strong> (urutan): anak memberi perintah maju, kanan, dan kiri. Anda berjalan persis seperti yang dikatakan sampai ke mainannya.</li><li><strong>Langkah wudu</strong> (urutan): tulis tiap langkah di kertas, acak, lalu minta anak mengurutkannya.</li><li><strong>Resep yang keliru</strong> (cari yang salah): bacakan cara membuat teh dengan satu langkah tertukar. Anak mencari yang salah.</li><li><strong>Tepuk pola</strong> (ulangi): tepuk, tepuk, lompat, lalu ulangi tiga kali. Minta anak membuat polanya sendiri.</li><li><strong>Kalau hujan</strong> (jika): buat aturan rumah, misalnya jika hujan, bawa payung. Sebutkan keadaan, anak menjawab tindakannya.</li></ul></div></details></section>
+        <details><summary>Kegiatan koding tanpa layar</summary><div class="tumpuk rata"><ul><li><strong>Robot Ayah Bunda</strong> (urutan): anak memberi perintah maju, kanan, dan kiri. Anda berjalan persis seperti yang dikatakan sampai ke mainannya.</li><li><strong>Langkah wudu</strong> (urutan): tulis tiap langkah di kertas, acak, lalu minta anak mengurutkannya.</li><li><strong>Resep yang keliru</strong> (cari yang salah): bacakan cara membuat teh dengan satu langkah tertukar. Anak mencari yang salah.</li><li><strong>Tepuk pola</strong> (ulangi): tepuk, tepuk, lompat, lalu ulangi tiga kali. Minta anak membuat polanya sendiri.</li><li><strong>Kalau hujan</strong> (jika): buat aturan rumah, misalnya jika hujan, bawa payung. Sebutkan keadaan, anak menjawab tindakannya.</li></ul></div></details></section>
       <section class="panel" id="kartuKeluarga" hidden><h2>Keluarga lain</h2><p class="ket">Setiap keluarga punya data, folder, dan kunci Gemini sendiri. Mereka tidak bisa melihat data keluarga lain.</p><div id="daftarKeluarga" class="tumpuk"></div>
         <details id="kotakKeluarga"><summary id="judulKeluarga">Tambah keluarga</summary><form id="formKeluarga" class="tumpuk">
           <div class="input-group"><label for="namaKeluarga">Nama keluarga</label><input id="namaKeluarga" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: Keluarga Pak Ahmad" /></div>
@@ -137,20 +137,21 @@
     <nav class="navigasi" aria-label="Menu utama"><button data-ke="belajar" data-ikon="belajar" class="aktif"><span>Belajar</span></button><button data-ke="kotak" data-ikon="kotak"><span>Kotak masuk</span><b id="jumlahKotak" hidden>0</b></button><button data-ke="anak" data-ikon="anak"><span>Anak</span></button><button data-ke="lain" data-ikon="lain"><span>Lainnya</span></button></nav>
   </div>
   <div id="kabar" class="toast" role="status"></div>
-  <script src="js/vendor/qrcode.js?v=20270102a"></script>
+  <script src="js/vendor/qrcode.js?v=20270102b"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270102a"></script>
-  <script src="js/sinkron.js?v=20270102a"></script>
-  <script src="js/catatan.js?v=20270102a"></script>
-  <script src="js/api.js?v=20270102a"></script>
-  <script src="js/tanyajawab.js?v=20270102a"></script>
-  <script src="js/suara.js?v=20270102a"></script>
-  <script src="js/rekam.js?v=20270102a"></script>
-  <script src="js/koding.js?v=20270102a"></script>
-  <script src="js/koding-acak.js?v=20270102a"></script>
-  <script src="js/dokumen.js?v=20270102a"></script>
-  <script src="js/remote.js?v=20270102a"></script>
+  <script src="js/config.js?v=20270102b"></script>
+  <script src="js/sinkron.js?v=20270102b"></script>
+  <script src="js/catatan.js?v=20270102b"></script>
+  <script src="js/api.js?v=20270102b"></script>
+  <script src="js/tanyajawab.js?v=20270102b"></script>
+  <script src="js/suara.js?v=20270102b"></script>
+  <script src="js/rekam.js?v=20270102b"></script>
+  <script src="js/matematika-acak.js?v=20270102b"></script>
+  <script src="js/koding.js?v=20270102b"></script>
+  <script src="js/koding-acak.js?v=20270102b"></script>
+  <script src="js/dokumen.js?v=20270102b"></script>
+  <script src="js/remote.js?v=20270102b"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270102a" />
+  <link rel="stylesheet" href="css/style.css?v=20270102b" />
   <title>QALAMI — Layar Anak</title>
 </head>
 <body class="child-body" data-zona="TK">
@@ -69,7 +69,7 @@
           <div id="papanHuruf" class="hijaiyah-grid"></div>
         </div>
         <div id="vBaca" class="tumpuk" hidden><h2>Rak bacaan</h2><div id="rak" class="rak"></div></div>
-        <div id="vKoding" class="tumpuk gulir" hidden><h2>Belajar koding</h2><div id="daftarKoding" class="tumpuk"></div></div>
+        <div id="vKoding" class="tumpuk gulir" hidden><div id="pilihJelajah" class="pilih-jelajah" role="group" aria-label="Pilih petualangan"><button id="segMat" type="button">Matematika</button><button id="segKoding" type="button">Koding</button></div><div id="daftarMat" class="tumpuk"></div><div id="daftarKoding" class="tumpuk"></div></div>
         <div id="vTanya" class="tumpuk" hidden>
           <h2 id="judulTanya">Tanya Lala</h2>
           <form id="formTanya"><input id="isiTanya" type="text" maxlength="300" autocomplete="off" placeholder="Contoh: Kenapa kita harus berdoa?" aria-label="Pertanyaanmu" /><button id="tanyaSuara" type="button" class="btn btn-madu" data-ikon="mik" hidden><span>Bicara</span></button><button id="tombolTanya" class="btn btn-utama" data-ikon="kirim">Tanya</button></form>
@@ -87,7 +87,7 @@
     </main>
     <nav class="bawah" aria-label="Menu belajar">
       <button class="tab" data-tab="belajar" data-ikon="belajar"><span>Belajar</span></button><button class="tab" data-tab="hijaiyah" data-ikon="huruf"><span>Hijaiyah</span></button>
-      <button class="tab" id="tabBaca" data-tab="baca" data-ikon="buku" hidden><span>Baca</span></button><button class="tab" id="tabKoding" data-tab="koding" data-ikon="koding"><span>Koding</span></button><button class="tab" data-tab="tanya" data-ikon="tanya"><span id="tabTanya">Tanya Lala</span></button><button class="tab" id="mintaWarna" data-ikon="warna"><span>Mewarnai</span></button>
+      <button class="tab" id="tabBaca" data-tab="baca" data-ikon="buku" hidden><span>Baca</span></button><button class="tab" id="tabKoding" data-tab="koding" data-ikon="jelajah"><span>Jelajah</span></button><button class="tab" data-tab="tanya" data-ikon="tanya"><span id="tabTanya">Tanya Lala</span></button><button class="tab" id="mintaWarna" data-ikon="warna"><span>Mewarnai</span></button>
     </nav>
   </div>
 
@@ -113,18 +113,19 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270102a"></script>
-  <script src="js/sinkron.js?v=20270102a"></script>
-  <script src="js/catatan.js?v=20270102a"></script>
-  <script src="js/api.js?v=20270102a"></script>
-  <script src="js/suara.js?v=20270102a"></script>
-  <script src="js/boneka.js?v=20270102a"></script>
-  <script src="js/pembuka.js?v=20270102a"></script>
-  <script src="js/rekam.js?v=20270102a"></script>
-  <script src="js/penjaga.js?v=20270102a"></script>
-  <script src="js/tanyajawab.js?v=20270102a"></script>
-  <script src="js/koding.js?v=20270102a"></script>
-  <script src="js/koding-acak.js?v=20270102a"></script>
-  <script src="js/anak.js?v=20270102a"></script>
+  <script src="js/config.js?v=20270102b"></script>
+  <script src="js/sinkron.js?v=20270102b"></script>
+  <script src="js/catatan.js?v=20270102b"></script>
+  <script src="js/api.js?v=20270102b"></script>
+  <script src="js/suara.js?v=20270102b"></script>
+  <script src="js/boneka.js?v=20270102b"></script>
+  <script src="js/pembuka.js?v=20270102b"></script>
+  <script src="js/rekam.js?v=20270102b"></script>
+  <script src="js/penjaga.js?v=20270102b"></script>
+  <script src="js/tanyajawab.js?v=20270102b"></script>
+  <script src="js/matematika-acak.js?v=20270102b"></script>
+  <script src="js/koding.js?v=20270102b"></script>
+  <script src="js/koding-acak.js?v=20270102b"></script>
+  <script src="js/anak.js?v=20270102b"></script>
 </body>
 </html>

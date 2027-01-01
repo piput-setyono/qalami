@@ -32,7 +32,7 @@
   document.querySelectorAll("[data-keluar]").forEach((b) => { b.onclick = async () => { await S.keluar(); location.reload(); }; });
 
   async function buka() {
-    S.pantauState((s) => { state = s; SU.aturNada(s.nadaSuara); document.querySelectorAll("#pilihSuara [data-nada]").forEach((x) => { x.value = nilaiNada(x.dataset.nada); }); $("izinSuara").checked = Boolean(s.tanyaSuara); $("izinKoding").checked = s.koding !== false; gambarMajuKoding(); gambarAnak(); gambarTampil(); muatSoal(); });
+    S.pantauState((s) => { state = s; SU.aturNada(s.nadaSuara); document.querySelectorAll("#pilihSuara [data-nada]").forEach((x) => { x.value = nilaiNada(x.dataset.nada); }); $("izinSuara").checked = Boolean(s.tanyaSuara); $("izinKoding").checked = s.koding !== false; $("izinMat").checked = s.matematika !== false; gambarMajuKoding(); gambarAnak(); gambarTampil(); muatSoal(); });
     S.pantauDariAnak((k) => { kiriman = k; gambarKotak(); });
     S.pantauPerangkat(gambarPerangkat); muatSuara();
     S.pantauTanyaJawab((d) => { tj = d; tjSiap = true; gambarJawaban(); hitungSuara(); gambarKotak(); });
@@ -356,10 +356,11 @@
   $("izinSuara").onchange = async () => { const c = $("izinSuara"); try { await S.ubahState({ tanyaSuara: c.checked }); kabar(c.checked ? "Tombol Bicara tampil di tablet" : "Tombol Bicara disembunyikan"); } catch (e) { c.checked = !c.checked; kabar("Gagal: " + e.message); } };
   const KA = window.TarbiyaKodingAcak; let sandiTampil = null;
   function gambarMajuKoding() {
-    $("majuKoding").replaceChildren(...anak.filter((a) => a.status !== "Nonaktif").map((a) => { const d = KA.gabung(state.kodingMaju && state.kodingMaju[a.id]), c = el("div", undefined, "baris"); c.append(el("strong", a.nama), el("span", d.l > 1 ? "Level " + d.l : "Belum mulai", "badge")); return c; }));
+    $("majuKoding").replaceChildren(...anak.filter((a) => a.status !== "Nonaktif").map((a) => { const d = KA.gabung(state.kodingMaju && state.kodingMaju[a.id]), c = el("div", undefined, "maju-anak"), k = a.jenjang === "TK" ? 0 : Math.min(6, Number(a.kelas) || 1), M = window.TarbiyaMatematika, sulit = d.w.filter((x) => M.AHLI[x]).map((x) => M.AHLI[x].nama.toLowerCase()); c.append(el("strong", a.nama), el("span", "Matematika level " + (d.m["k" + k] || 1)), el("span", "Koding level " + d.l)); if (sulit.length) c.append(el("small", "Masih perlu latihan: " + sulit.join(", "))); return c; }));
     const k = Object.values(state.kataSandi || {}).join(", ") || KA.KATA.join(", "); if (k !== sandiTampil) { sandiTampil = k; $("kataSandi").value = k.toLowerCase(); }
   }
   $("formSandi").onsubmit = (e) => { e.preventDefault(); jalankan($("formSandi").querySelector("button"), async () => { const d = KA.rapikanKata($("kataSandi").value); if (d.length < 3) throw new Error("Isi minimal tiga kata, masing-masing 3 sampai 8 huruf."); await S.ubahState({ kataSandi: d }); sandiTampil = null; gambarMajuKoding(); kabar(d.length + " kata tersimpan"); }); };
+  $("izinMat").onchange = async () => { const c = $("izinMat"); try { await S.ubahState({ matematika: c.checked }); kabar(c.checked ? "Matematika tampil di layar anak" : "Matematika disembunyikan"); } catch (e) { c.checked = !c.checked; kabar("Gagal: " + e.message); } };
   $("izinKoding").onchange = async () => { const c = $("izinKoding"); try { await S.ubahState({ koding: c.checked }); kabar(c.checked ? "Koding tampil di layar anak" : "Koding disembunyikan"); } catch (e) { c.checked = !c.checked; kabar("Gagal: " + e.message); } };
   $("bukaJawab").onclick = () => ke("jawab"); $("kembaliJawab").onclick = () => ke("lain");
 

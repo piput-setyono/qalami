@@ -237,6 +237,7 @@ window.TARBIYA.tanpaNama = (t, anak) => (anak || []).reduce((s, a) => {
 (function () {
   const J = {
     belajar: '<path d="M4 5.5C7 4.5 10 5 12 7c2-2 5-2.5 8-1.5v13c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z"/><path d="M12 7v13"/>',
+    jelajah: '<path d="M12 2.500 14.900 9l6.600.600-5 4.600 1.500 6.800-6-3.600L6 21l1.500-6.800-5-4.600L9.100 9z"/>',
     koding: '<path d="M8 7 3 12l5 5M16 7l5 5-5 5M13.5 5l-3 14"/>', atas: '<path d="M12 20V5M5.5 11 12 4.500l6.5 6.500"/>', bawahPanah: '<path d="M12 4v15M5.5 13l6.500 6.500 6.500-6.500"/>', kiri: '<path d="M20 12H5M11 5.5 4.500 12l6.500 6.500"/>', kanan: '<path d="M4 12h15M13 5.500l6.500 6.500-6.500 6.500"/>', putaran: '<path d="M19 8a8 8 0 1 0 1 6M20 3v5.500h-5.500"/>', bunga: '<circle cx="12" cy="12" r="2.600" fill="currentColor"/><circle cx="12" cy="6" r="3"/><circle cx="18" cy="12" r="3"/><circle cx="12" cy="18" r="3"/><circle cx="6" cy="12" r="3"/>',
     buku: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
     huruf: '<path d="M3 8c0 6 3.5 7.5 9 7.5S21 14 21 8"/><circle cx="12" cy="20" r="1.7" fill="currentColor"/>',

@@ -79,8 +79,9 @@
     const k = jenjang === "TK" ? 0 : Number(kelas) || 1, t = Math.min(10, 1 + Math.floor((n - 1) / 6)), jenis = (i) => i % 4 === 0 ? "pola" : k > 0 && i % 6 === 5 ? "sandi" : "taman", j = jenis(n); if (j !== "taman") return { jenis: j, t };
     const H = K.babUntuk(jenjang, kelas).flatMap((b) => b.tingkat); let i = 0; for (let x = 1; x < n; x++) if (jenis(x) === "taman") i++; return { jenis: j, t, tingkat: H[i] || taman(t, k, acak) };
   }
+  /** m: level matematika tiap kelas, w: keahlian yang masih sulit (yang terakhir dipakai). */
   /** Kemajuan anak: l level petualangan, p s t tingkat main bebas, b jumlah tingkat selesai tiap bab. Gabungan selalu mengambil yang tertinggi. */
   const angka = (v, maks) => Math.max(0, Math.min(maks, Math.floor(Number(v) || 0)));
-  function gabung(x, y) { const o = { l: 1, p: 1, s: 1, t: 1, b: {} }; [x, y].forEach((z) => { if (!z || typeof z !== "object") return; o.l = Math.max(o.l, angka(z.l, 9999)); ["p", "s", "t"].forEach((k) => { o[k] = Math.max(o[k], angka(z[k], 10)); }); K.BAB.forEach((b) => { o.b[b.id] = Math.max(o.b[b.id] || 0, angka(z.b && z.b[b.id], b.tingkat.length)); }); }); return o; }
+  function gabung(x, y) { const o = { l: 1, p: 1, s: 1, t: 1, b: {}, m: {}, w: [] }; [x, y].forEach((z) => { if (!z || typeof z !== "object") return; o.l = Math.max(o.l, angka(z.l, 9999)); ["p", "s", "t"].forEach((k) => { o[k] = Math.max(o[k], angka(z[k], 10)); }); K.BAB.forEach((b) => { o.b[b.id] = Math.max(o.b[b.id] || 0, angka(z.b && z.b[b.id], b.tingkat.length)); }); Object.entries(z.m || {}).forEach(([k, v]) => { k = String(k).replace("k", ""); if (/^[0-6]$/.test(k)) o.m["k" + k] = Math.max(o.m["k" + k] || 1, angka(v, 9999)); }); if (z.w) o.w = Object.values(z.w).map(String).filter((x) => /^[a-z]{1,12}$/.test(x)).slice(0, 4); }); return o; }
   root.TarbiyaKodingAcak = { level, gabung, pola, sandi, taman, tamanAnak, terpendek, rapikanKata, KATA, geser };
 })(typeof window === "undefined" ? globalThis : window);
