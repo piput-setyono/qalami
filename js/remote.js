@@ -352,7 +352,7 @@
         if (!r.pilihan[m].includes(s.value)) { const x = (await api("suara_daftar")).suara.find((y) => y.maskot === m && y.cocok && y.asli); if (!x) throw new Error("Suara ini belum punya rekaman."); return SU.contoh(x.id, m, true); }
         const punya = (await api("suara_daftar")).suara.filter((y) => y.maskot === m && y.cocok && !y.asli), x = punya.find((y) => y.teks === T.UCAPAN.benar[m]) || punya[0];
         if (x) return SU.contoh(x.id, m, false, x.v); // memutar yang sudah ada, tidak membuat rekaman baru dengan nada lain
-        if (!suaraAktif) throw new Error("Isi kunci Gemini dulu."); kabar("Menyiapkan contoh..."); const h = await api("suara_buat", { maskot: m, teks: T.UCAPAN.benar[m], suara: s.value }); await SU.contoh(h.id, m); });
+        throw new Error(suaraAktif ? "Suara " + s.value + " belum dibuat. Tekan Buat suara dulu." : "Isi kunci Gemini dulu."); });
       const lk = el("label", "Nada suara"), n = el("select"); n.dataset.nada = m; NADA.forEach(([v, t]) => n.append(new Option(t, v))); n.value = nilaiNada(m); lk.append(n); lk.className = "nada"; lk.hidden = !r.pilihan[m].includes(r.dipakai[m]);
       n.onchange = async () => { const baru = { ...(state.nadaSuara || {}), [m]: Number(n.value) }; SU.aturNada(baru); try { await S.ubahState({ nadaSuara: baru }); kabar("Nada " + T.MASKOT[m].nama + ": " + n.selectedOptions[0].text + ". Tekan Dengar."); } catch (e) { kabar("Gagal: " + e.message); } };
       d.addEventListener("pointerdown", () => SU.siapkan()); w.append(g, l, d, lk);
