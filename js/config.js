@@ -30,9 +30,9 @@ window.TARBIYA = {
   LAPOR_MULAI_PERCOBAAN: 3,
 
   MASKOT: {
-    qais: { nama: "Qais", sifat: "Jujur & bersemangat", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 1.0, nada: 0.95, tinggi: 1.25 },
-    lala: { nama: "Lala", sifat: "Penyayang & lemah lembut", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 0.92, nada: 1.15, tinggi: 1.25 },
-    mimi: { nama: "Mimi", sifat: "Ceria & lucu", pose: ["idle", "talk", "happy", "encourage", "sleep"], laju: 1.08, nada: 1.35, tinggi: 1.4 }
+    qais: { nama: "Qais", sifat: "Jujur & bersemangat", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 1.0, nada: 0.95, tinggi: 1 },
+    lala: { nama: "Lala", sifat: "Penyayang & lemah lembut", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 0.92, nada: 1.15, tinggi: 1 },
+    mimi: { nama: "Mimi", sifat: "Ceria & lucu", pose: ["idle", "talk", "happy", "encourage", "sleep"], laju: 1.08, nada: 1.35, tinggi: 1 }
   },
 
   // Al-Fatihah dan 37 surat Juz 30
