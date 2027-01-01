@@ -126,7 +126,7 @@
   async function muatSoal(paksa) {
     const a = aktif() || state.anakAktif || { jenjang: "TK", kelas: "" }, j = kelasnya(a);
     if (j === jenjangSoal && !paksa) return; jenjangSoal = j; jenjangDaftar = a.jenjang; $("jenjangSoal").textContent = j;
-    try { const r = await api("questions", { jenjang: a.jenjang, kelas: a.kelas }); if (jenjangSoal !== j) return; soal = r.questions; draf = r.draf || []; nonaktif = r.nonaktif || []; } catch (e) { soal = []; draf = []; nonaktif = []; jenjangSoal = ""; kabar("Bank soal belum termuat: " + e.message); }
+    try { const r = await api("questions", { jenjang: a.jenjang, kelas: a.kelas }); if (jenjangSoal !== j) return; soal = r.questions; draf = r.draf || []; nonaktif = r.nonaktif || []; $("susunSoal").hidden = !r.susun; } catch (e) { soal = []; draf = []; nonaktif = []; jenjangSoal = ""; kabar("Bank soal belum termuat: " + e.message); }
     kategoriPilih = ""; gambarDaftar(); hitungSuara();
   }
   const rapi = (k) => String(k || "Umum").replace(/_/g, " ");
@@ -137,10 +137,10 @@
   function gambarDraf() {
     $("kotakDraf").hidden = !draf.length; $("judulDraf").textContent = draf.length + " soal baru untuk " + $("jenjangSoal").textContent + " perlu diperiksa";
     if (!$("kotakDraf").open) return;
-    $("daftarDraf").replaceChildren(...draf.map((q) => {
+    $("daftarDraf").replaceChildren(...[...draf].sort((a, b) => Boolean(b.Dasar) - Boolean(a.Dasar)).map((q) => {
       const c = el("article", undefined, "butir draf"), d = el("div"), o = [q.Opsi_A, q.Opsi_B, q.Opsi_C].filter((x) => x !== "" && x !== undefined), g = el("div", undefined, "dua");
       d.append(el("span", rapi(q.Kategori), "ket"), el("p", q.Pertanyaan_Teks + (q.Teks_Arab ? " " + q.Teks_Arab : "")));
-      if (o.length) { const u = el("ul"); o.forEach((x) => u.append(el("li", x, String(x) === String(q.Jawaban_Benar) ? "benar" : ""))); d.append(u); } if (q.Petunjuk) d.append(el("small", "Petunjuk: " + q.Petunjuk));
+      if (o.length) { const u = el("ul"); o.forEach((x) => u.append(el("li", x, String(x) === String(q.Jawaban_Benar) ? "benar" : ""))); d.append(u); } if (q.Petunjuk) d.append(el("small", "Petunjuk: " + q.Petunjuk)); if (q.Dasar) d.append(el("small", "Dasar di materi: \u201c" + q.Dasar + "\u201d", "dasar"));
       g.append(tombol("Pakai", "btn-utama", () => putuskan([q.ID], "Aktif")), tombol("Tolak", "btn-putih", () => putuskan([q.ID], "Nonaktif"))); d.append(tautUbah(q)); c.append(d, g); return c;
     }));
   }
@@ -157,13 +157,37 @@
   let soalKini = null; const radio = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value, pilihRadio = (n, v) => document.querySelectorAll('input[name="' + n + '"]').forEach((x) => { x.checked = x.value === String(v); }), opsiIsi = [...document.querySelectorAll("[data-opsi]")];
   T.SURAT.forEach((s) => $("soalSurat").append(new Option(s.num + ". " + s.name, s.num)));
   function isiAyatSoal(a) { const s = T.SURAT.find((x) => x.num === Number($("soalSurat").value)); $("soalAyat").replaceChildren(...(s ? Array.from({ length: s.ayat }, (_, i) => new Option("Ayat " + (i + 1), i + 1)) : [new Option("-", "")])); $("soalAyat").disabled = !s; if (s && a) $("soalAyat").value = a; }
-  function isiKelasSoal(d) { const j = $("soalJenjang").value; $("soalKelas").replaceChildren(...KELAS[j].map((k) => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.value = k; i.checked = d.includes(k); l.append(i, el("span", (j === "TK" ? "TK " : "Kelas ") + k)); return l; })); }
+  function isiKelasSoal(d, awal = "soal") { const j = $(awal + "Jenjang").value; $(awal + "Kelas").replaceChildren(...KELAS[j].map((k) => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.value = k; i.checked = d.includes(k); l.append(i, el("span", (j === "TK" ? "TK " : "Kelas ") + k)); return l; })); }
   function sesuaikanTipe() { const t = radio("tipeSoal"); $("isianOpsi").hidden = t !== "pilihan_ganda"; $("isianSetor").hidden = t !== "suara_setor"; $("lblArab").textContent = t === "menulis_kanvas" ? "Contoh yang ditulis anak" : "Tulisan Arab (boleh kosong)"; }
   document.querySelectorAll('input[name="tipeSoal"]').forEach((x) => { x.onchange = sesuaikanTipe; }); $("soalSurat").onchange = () => isiAyatSoal(1); $("soalJenjang").onchange = () => isiKelasSoal([]);
+  const isiKategori = () => $("daftarKategori").replaceChildren(...[...new Set([...soal, ...draf, ...nonaktif].map((x) => rapi(x.Kategori)))].map((k) => new Option(k)));
+  /* ---------- Soal dari materi ---------- */
+  let berkasMateri = [];
+  const infoBerkas = () => { $("infoBerkas").textContent = berkasMateri.length ? berkasMateri.length + " file dipilih: " + berkasMateri.map((x) => x.nama).join(", ") : "Paling banyak 4 file. Jangan sertakan foto anak atau data pribadi."; };
+  /** Foto diperkecil di HP supaya cepat terkirim. PDF dikirim apa adanya. */
+  async function siapkanBerkas(f) {
+    if (f.type === "application/pdf") { if (f.size > 8e6) throw new Error(f.name + " lebih dari 8 MB."); return RKR.keDataUrl(f); }
+    let g; try { g = await createImageBitmap(f); } catch (e) { throw new Error(f.name + " bukan foto yang bisa dibaca."); }
+    const k = Math.min(1, 1800 / Math.max(g.width, g.height)), c = el("canvas"); c.width = Math.round(g.width * k); c.height = Math.round(g.height * k); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(g, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.85);
+  }
+  $("susunSoal").onclick = () => { const a = aktif() || { jenjang: "TK", kelas: "" }; $("susunJenjang").value = a.jenjang; isiKelasSoal([a.kelas], "susun"); isiKategori(); ke("susun"); scrollTo(0, 0); };
+  $("kembaliSusun").onclick = () => ke("belajar"); $("susunJenjang").onchange = () => isiKelasSoal([], "susun");
+  $("pilihBerkas").onclick = () => { $("berkasMateri").value = ""; $("berkasMateri").click(); };
+  $("berkasMateri").onchange = () => jalankan($("pilihBerkas"), async () => { const f = [...$("berkasMateri").files]; if (f.length > 4) throw new Error("Paling banyak 4 file."); berkasMateri = []; for (const x of f) berkasMateri.push({ nama: x.name, isi: await siapkanBerkas(x) }); infoBerkas(); });
+  $("formSusun").onsubmit = (e) => { e.preventDefault(); jalankan($("mulaiSusun"), async () => {
+    const materi = $("susunMateri").value.trim(), kelas = [...$("susunKelas").querySelectorAll("input:checked")].map((x) => x.value), kategori = $("susunKategori").value.trim();
+    if (!suaraAktif) throw new Error("Isi kunci Gemini dulu di Lainnya."); if (materi.length < 40 && !berkasMateri.length) throw new Error("Tempel materinya dulu, atau pilih foto."); if (!kelas.length) throw new Error("Pilih minimal satu kelas."); if (!kategori) throw new Error("Isi kategorinya.");
+    $("mulaiSusun").textContent = "Gemini sedang menyusun..."; try {
+      const r = await api("soal_susun", { jenjang: $("susunJenjang").value, kelas, kategori, jumlah: Number($("susunJumlah").value), materi, berkas: berkasMateri.map((x) => x.isi) });
+      if (!r.soal.length) throw new Error("Soal dari materi ini sudah pernah dibuat.");
+      $("susunMateri").value = ""; berkasMateri = []; infoBerkas(); await muatSoal(true); ke("belajar"); $("kotakDraf").open = true; gambarDraf(); $("kotakDraf").scrollIntoView();
+      const a = aktif(), tampil = a && a.jenjang === $("susunJenjang").value && kelas.includes(a.kelas); kabar(r.soal.length + " soal siap diperiksa" + (r.buang ? ", " + r.buang + " dibuang karena tidak terbukti di materi" : "") + (tampil ? "" : ". Pilih anak dari kelas itu untuk melihatnya"));
+    } finally { $("mulaiSusun").textContent = "Susun soal"; }
+  }); };
   function bukaSoal(q) {
     soalKini = q || null; const a = aktif() || { jenjang: "TK", kelas: "" }, v = (k) => q && q[k] !== undefined && q[k] !== null ? String(q[k]) : "", tipe = q ? (v("Tipe_Soal") || "pilihan_ganda").toLowerCase() : "pilihan_ganda", m = /(\d{3})(\d{3})\.mp3$/.exec(v("URL_Audio_Cache"));
     $("judulSoal").textContent = q ? "Ubah soal" : "Tambah soal"; pilihRadio("tipeSoal", tipe.startsWith("menulis") ? "menulis_kanvas" : tipe); $("soalJenjang").value = q ? jenjangDaftar : a.jenjang; $("soalJenjang").disabled = Boolean(q);
-    isiKelasSoal(q ? (v("Kelas") ? v("Kelas").split(/[,;.\s]+/) : KELAS[jenjangDaftar]) : [a.kelas]); $("soalKategori").value = rapi(v("Kategori") || (q ? "" : " ")).trim(); $("daftarKategori").replaceChildren(...[...new Set([...soal, ...draf, ...nonaktif].map((x) => rapi(x.Kategori)))].map((k) => new Option(k)));
+    isiKelasSoal(q ? (v("Kelas") ? v("Kelas").split(/[,;.\s]+/) : KELAS[jenjangDaftar]) : [a.kelas]); $("soalKategori").value = rapi(v("Kategori") || (q ? "" : " ")).trim(); isiKategori();
     $("soalTeks").value = v("Pertanyaan_Teks"); $("soalArab").value = v("Teks_Arab"); $("soalPetunjuk").value = v("Petunjuk"); $("soalInstruksi").value = v("Instruksi_Suara") === v("Pertanyaan_Teks") ? "" : v("Instruksi_Suara");
     const o = [v("Opsi_A"), v("Opsi_B"), v("Opsi_C")]; opsiIsi.forEach((x, i) => { x.value = o[i]; }); pilihRadio("opsiBenar", q ? o.findIndex((x) => x && x.trim() === v("Jawaban_Benar").trim()) : -1);
     $("soalSurat").value = m ? Number(m[1]) : ""; if ($("soalSurat").selectedIndex < 0) $("soalSurat").value = ""; isiAyatSoal(m ? Number(m[2]) : 1); $("matikanSoal").hidden = !q || String(q.Status).toLowerCase() !== "aktif"; sesuaikanTipe(); ke("soal"); scrollTo(0, 0);
