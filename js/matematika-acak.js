@@ -37,5 +37,14 @@
   }
   /** Level berputar di semua keahlian kelas itu, lalu naik tingkat pada putaran berikutnya. */
   function level(n, k) { const d = ahliKelas(k); return { ahli: d[(n - 1) % d.length], t: Math.min(10, 1 + Math.floor((n - 1) / d.length)) }; }
-  root.TarbiyaMatematika = { AHLI, ahliKelas, buat, level };
+  const ANGKA = "nol satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebelas".split(" "), bilang = (n) => n < 0 || n > 20 ? null : n < 12 ? ANGKA[n] : n < 20 ? ANGKA[n - 10] + " belas" : "dua puluh";
+  const UTUH = new Set(["Ada berapa bunga?", "Mana yang lebih banyak?", "Mana yang lebih sedikit?", "Bentuk apa ini?", "Berapa jumlah sisinya?", "Pukul berapa ini?", "Berapa jumlah uang ini?", "Berapa bagian yang berwarna?", "Berapa luasnya?", "Berapa kelilingnya?"]);
+  /** Potongan ucapan untuk sebuah soal, atau null bila soalnya tidak bisa dibacakan (soal cerita dan angka di atas 20). */
+  function lafal(q) {
+    const s = q.soal; let m, d = null; if (UTUH.has(s)) return [s]; if (q.ahli === "bandingkan") return ["Tanda apa yang tepat?"];
+    if ((m = /^(\d+) ([+−×:]) (\d+) = \?$/.exec(s))) d = [bilang(+m[1]), { "+": "ditambah", "−": "dikurangi", "×": "dikali", ":": "dibagi" }[m[2]], bilang(+m[3]), "sama dengan berapa?"];
+    else if ((m = /^(Angka berapa (?:setelah|sebelum)) (\d+)\?$/.exec(s))) d = [m[1], bilang(+m[2])]; else if ((m = /^(Angka berapa di antara) (\d+) dan (\d+)\?$/.exec(s))) d = [m[1], bilang(+m[2]), "dan", bilang(+m[3])];
+    return d && d.every(Boolean) ? d : null;
+  }
+  root.TarbiyaMatematika = { AHLI, ahliKelas, buat, level, lafal };
 })(typeof window === "undefined" ? globalThis : window);

@@ -225,6 +225,10 @@ window.TARBIYA.UCAPAN = {
   buka5: { qais: "Selamat datang di...", lala: "Selamat datang di...", mimi: "Selamat datang di..." }, buka6: { qais: "Qalami! Pena Ilmu!", lala: "Qalami! Pena Ilmu!", mimi: "Qalami! Pena Ilmu!" },
   buka7: { lala: "Eh, Mimi! Bukunya jangan diduduki!" }, buka8: { mimi: "Hihihi, maaf! Yuk belajar!" }
 };
+/** Potongan ucapan soal matematika. Aplikasi merangkainya, jadi sekali rekam cukup untuk semua soal. Tambahkan yang baru di akhir. */
+["nol", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas", "dua belas", "tiga belas", "empat belas", "lima belas", "enam belas", "tujuh belas", "delapan belas", "sembilan belas", "dua puluh",
+  "ditambah", "dikurangi", "dikali", "dibagi", "sama dengan berapa?", "dan", "Ada berapa bunga?", "Mana yang lebih banyak?", "Mana yang lebih sedikit?", "Angka berapa setelah", "Angka berapa sebelum", "Angka berapa di antara", "Tanda apa yang tepat?", "Bentuk apa ini?", "Berapa jumlah sisinya?", "Pukul berapa ini?", "Berapa jumlah uang ini?", "Berapa bagian yang berwarna?", "Berapa luasnya?", "Berapa kelilingnya?"
+].forEach((t, i) => { window.TARBIYA.UCAPAN["mtk" + i] = { qais: t, lala: t }; });
 /** Tulisan Arab tidak pernah dibacakan suara robot atau AI. */
 window.TARBIYA.bersihUcap = (t) => String(t || "").replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g, " ").replace(/\s+/g, " ").trim();
 /** Membuang nama anak dari kalimat yang akan dibuatkan suara. */

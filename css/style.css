@@ -157,3 +157,4 @@ progress { width: 100%; height: 12px; accent-color: var(--rumput-tua); } #qr { m
 .berdiri, #raya .panel, #istirahat > div { position: relative; } .boneka { position: absolute; object-fit: contain; pointer-events: none; } .berdiri .boneka { object-position: bottom; } .boneka[hidden] { display: none; }
 .penuhBaris { flex-basis: 100%; grid-column: 1 / -1; }
 #formTanya .merah { background: var(--bahaya); color: #fff; } @media (max-width: 620px) { #formTanya { flex-wrap: wrap; } #formTanya input { flex: 1 1 100%; } #formTanya .btn { flex: 1; } }
+.dengar-mat { min-height: 52px; }
