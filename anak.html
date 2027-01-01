@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270101z" />
+  <link rel="stylesheet" href="css/style.css?v=20270102a" />
   <title>QALAMI — Layar Anak</title>
 </head>
 <body class="child-body" data-zona="TK">
@@ -103,6 +103,9 @@
       <div class="kodingPanel"><div class="antar deret"><strong>Perintah untuk Mimi</strong><span id="kodingSisa" class="lencana"></span></div><div id="kodingProgram" class="program" aria-label="Susunan perintah"></div><div id="kodingAlat" class="alat" role="group" aria-label="Balok perintah"></div>
         <div class="dua"><button id="kodingKosong" class="btn btn-putih">Kosongkan</button><button id="kodingJalan" class="btn btn-utama" data-ikon="putar"><span>Jalankan</span></button></div></div></div>
   </div>
+  <div id="main" class="koding" role="dialog" aria-modal="true" aria-labelledby="mainJudul" hidden>
+    <header><strong id="mainJudul"></strong><span id="mainRonde" class="lencana"></span><button id="tutupMain" class="btn btn-putih">Tutup</button></header><p id="mainKabar" role="status"></p><div id="mainIsi" class="mainIsi"></div>
+  </div>
   <div id="layarPembuka" class="fullscreen-overlay" hidden><div><img id="logoPembuka" src="assets/logo-qalami.webp" alt="QALAMI" hidden /><canvas id="filmPembuka" width="900" height="900" role="img" aria-label="Qais, Lala, dan Mimi membuka buku"></canvas><br /><button id="lewati" class="btn btn-putih">Lewati</button></div></div>
   <div id="layarMulai" class="fullscreen-overlay"><div><img src="assets/logo-qalami.webp" alt="QALAMI" /><br /><button id="tombolMulai" class="btn btn-utama besar">Mulai</button></div></div>
   <div id="raya" class="fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="rayaJudul" hidden><div class="panel sempit"><img id="rayaMaskot" src="assets/mascots/lala_happy.webp" alt="" /><div id="rayaBintang"></div><h2 id="rayaJudul"></h2><p id="rayaCatatan"></p><p id="rayaSabar" class="hitung" hidden>💛 +1 Bintang Sabar</p><div id="rayaSarang"></div><button id="tutupRaya" class="btn btn-utama besar">Lanjut</button></div></div>
@@ -110,17 +113,18 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270101z"></script>
-  <script src="js/sinkron.js?v=20270101z"></script>
-  <script src="js/catatan.js?v=20270101z"></script>
-  <script src="js/api.js?v=20270101z"></script>
-  <script src="js/suara.js?v=20270101z"></script>
-  <script src="js/boneka.js?v=20270101z"></script>
-  <script src="js/pembuka.js?v=20270101z"></script>
-  <script src="js/rekam.js?v=20270101z"></script>
-  <script src="js/penjaga.js?v=20270101z"></script>
-  <script src="js/tanyajawab.js?v=20270101z"></script>
-  <script src="js/koding.js?v=20270101z"></script>
-  <script src="js/anak.js?v=20270101z"></script>
+  <script src="js/config.js?v=20270102a"></script>
+  <script src="js/sinkron.js?v=20270102a"></script>
+  <script src="js/catatan.js?v=20270102a"></script>
+  <script src="js/api.js?v=20270102a"></script>
+  <script src="js/suara.js?v=20270102a"></script>
+  <script src="js/boneka.js?v=20270102a"></script>
+  <script src="js/pembuka.js?v=20270102a"></script>
+  <script src="js/rekam.js?v=20270102a"></script>
+  <script src="js/penjaga.js?v=20270102a"></script>
+  <script src="js/tanyajawab.js?v=20270102a"></script>
+  <script src="js/koding.js?v=20270102a"></script>
+  <script src="js/koding-acak.js?v=20270102a"></script>
+  <script src="js/anak.js?v=20270102a"></script>
 </body>
 </html>

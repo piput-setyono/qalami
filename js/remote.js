@@ -32,7 +32,7 @@
   document.querySelectorAll("[data-keluar]").forEach((b) => { b.onclick = async () => { await S.keluar(); location.reload(); }; });
 
   async function buka() {
-    S.pantauState((s) => { state = s; SU.aturNada(s.nadaSuara); document.querySelectorAll("#pilihSuara [data-nada]").forEach((x) => { x.value = nilaiNada(x.dataset.nada); }); $("izinSuara").checked = Boolean(s.tanyaSuara); $("izinKoding").checked = s.koding !== false; gambarAnak(); gambarTampil(); muatSoal(); });
+    S.pantauState((s) => { state = s; SU.aturNada(s.nadaSuara); document.querySelectorAll("#pilihSuara [data-nada]").forEach((x) => { x.value = nilaiNada(x.dataset.nada); }); $("izinSuara").checked = Boolean(s.tanyaSuara); $("izinKoding").checked = s.koding !== false; gambarMajuKoding(); gambarAnak(); gambarTampil(); muatSoal(); });
     S.pantauDariAnak((k) => { kiriman = k; gambarKotak(); });
     S.pantauPerangkat(gambarPerangkat); muatSuara();
     S.pantauTanyaJawab((d) => { tj = d; tjSiap = true; gambarJawaban(); hitungSuara(); gambarKotak(); });
@@ -354,6 +354,12 @@
   $("pakaiSemuaJawab").onclick = (e) => jalankan(e.currentTarget, async () => { const u = TJ.BAWAAN.filter((x) => !tj[x.id]); if (!confirm("Pakai " + u.length + " jawaban sekaligus? Sebaiknya dibaca dulu.")) return; await S.ubahTanyaJawab(Object.fromEntries(u.map((x) => [x.id, jadi(x)]))); kabar(u.length + " jawaban dipakai"); });
   $("formJawab").onsubmit = (e) => { e.preventDefault(); jalankan(e.submitter || $("formJawab").querySelector("button"), async () => { const t = $("tanyaBaru").value.trim(), j = $("jawabBaru").value.trim(); if (!t || !j) throw new Error("Isi pertanyaan dan jawabannya."); await S.ubahTanyaJawab({ [T.idBaru("j")]: { tanya: t, jawab: j, kategori: "Tambahan", sumber: "orang tua", status: "aktif" } }); $("formJawab").reset(); kabar("Jawaban tersimpan"); }); };
   $("izinSuara").onchange = async () => { const c = $("izinSuara"); try { await S.ubahState({ tanyaSuara: c.checked }); kabar(c.checked ? "Tombol Bicara tampil di tablet" : "Tombol Bicara disembunyikan"); } catch (e) { c.checked = !c.checked; kabar("Gagal: " + e.message); } };
+  const KA = window.TarbiyaKodingAcak; let sandiTampil = null;
+  function gambarMajuKoding() {
+    $("majuKoding").replaceChildren(...anak.filter((a) => a.status !== "Nonaktif").map((a) => { const d = KA.gabung(state.kodingMaju && state.kodingMaju[a.id]), c = el("div", undefined, "baris"); c.append(el("strong", a.nama), el("span", d.l > 1 ? "Level " + d.l : "Belum mulai", "badge")); return c; }));
+    const k = Object.values(state.kataSandi || {}).join(", ") || KA.KATA.join(", "); if (k !== sandiTampil) { sandiTampil = k; $("kataSandi").value = k.toLowerCase(); }
+  }
+  $("formSandi").onsubmit = (e) => { e.preventDefault(); jalankan($("formSandi").querySelector("button"), async () => { const d = KA.rapikanKata($("kataSandi").value); if (d.length < 3) throw new Error("Isi minimal tiga kata, masing-masing 3 sampai 8 huruf."); await S.ubahState({ kataSandi: d }); sandiTampil = null; gambarMajuKoding(); kabar(d.length + " kata tersimpan"); }); };
   $("izinKoding").onchange = async () => { const c = $("izinKoding"); try { await S.ubahState({ koding: c.checked }); kabar(c.checked ? "Koding tampil di layar anak" : "Koding disembunyikan"); } catch (e) { c.checked = !c.checked; kabar("Gagal: " + e.message); } };
   $("bukaJawab").onclick = () => ke("jawab"); $("kembaliJawab").onclick = () => ke("lain");
 
@@ -362,12 +368,15 @@
   function gambarKotak() {
     const urut = Object.entries(kiriman).sort((a, b) => ((b[1].kategori === "penting") - (a[1].kategori === "penting")) || (a[1].waktu - b[1].waktu));
     urut.filter(([, k]) => k.jenis === "hasil").forEach(([id, k]) => { if (diproses.has(id)) return; diproses.add(id); S.hapusDariAnak(id).catch(() => diproses.delete(id)); kabar(k.teks); api("summary").catch(() => {}); });
+    const koding = urut.filter(([id, k]) => k.jenis === "koding" && !diproses.has(id)); if (koding.length) { // posisi level dari tablet disimpan ke data keluarga
+      const m = { ...(state.kodingMaju || {}) }; koding.forEach(([id, k]) => { diproses.add(id); let d = null; try { d = JSON.parse(k.teks); } catch (e) { /* diabaikan */ } if (anak.some((a) => a.id === k.idAnak)) m[k.idAnak] = KA.gabung(m[k.idAnak], d); });
+      S.ubahState({ kodingMaju: m }).then(() => Promise.all(koding.map(([id]) => S.hapusDariAnak(id)))).catch(() => koding.forEach(([id]) => diproses.delete(id))); }
     urut.filter(([, k]) => k.jenis === "terjawab").forEach(([id, k]) => { // sudah dijawab maskot: dicatat ke Spreadsheet, tidak perlu ditangani
       if (diproses.has(id) || !tjSiap) return; diproses.add(id); const x = tj[k.idJawab], a = anak.find((y) => y.id === k.idAnak); kabar((a ? a.nama : "Anak") + " bertanya: " + k.teks);
       api("submission_save", { idKiriman: id, idAnak: k.idAnak, jenis: "terjawab", teks: k.teks, kategori: "materi", percobaan: 1, jawaban: x ? x.jawab : "(" + k.idJawab + ")" }).then(() => S.hapusDariAnak(id)).catch(() => diproses.delete(id));
     });
     gambarRekamanKini();
-    const isi = urut.filter(([, k]) => k.jenis !== "hasil" && k.jenis !== "terjawab" && !(k.jenis === "rekaman" && state.soal && k.idKirim === state.soal.kirimId)); $("jumlahKotak").textContent = isi.length; $("jumlahKotak").hidden = !isi.length; $("kotakKosong").hidden = isi.length > 0;
+    const isi = urut.filter(([, k]) => k.jenis !== "hasil" && k.jenis !== "koding" && k.jenis !== "terjawab" && !(k.jenis === "rekaman" && state.soal && k.idKirim === state.soal.kirimId)); $("jumlahKotak").textContent = isi.length; $("jumlahKotak").hidden = !isi.length; $("kotakKosong").hidden = isi.length > 0;
     const wadah = $("kotak"), ada = new Set(isi.map(([id]) => id));
     [...wadah.children].forEach((c) => { if (!ada.has(c.dataset.id)) c.remove(); }); // jawaban yang sedang diketik tidak terhapus
     isi.forEach(([id, k]) => { if (![...wadah.children].some((c) => c.dataset.id === id)) wadah[k.kategori === "penting" ? "prepend" : "append"](kartu(id, k)); });
