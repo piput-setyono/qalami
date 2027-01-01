@@ -403,7 +403,9 @@
     g.append(rek, up, dengar); c.append(a, g); return c;
   }
   const RKR = window.TarbiyaRekam;
-  async function unggah(x, blob) { const w = await SU.keWav(blob), r = await api("kustom_unggah", { nama: kustomKini.nama, teks: x.teks, audio: await RKR.keDataUrl(w) }); adaRekaman.set(x.teks, r.id); }
+  async function unggah(x, blob) { const audio = await RKR.keDataUrl(await SU.keWav(blob)); let r;
+    for (let i = 0; ; i++) try { r = await api("kustom_unggah", { nama: kustomKini.nama, teks: x.teks, audio }); break; } catch (e) { if (i > 3 || !/lock|fetch|network|server menjawab/i.test(e.message)) throw e; await new Promise((ok) => setTimeout(ok, 4000)); } // server sedang dipakai proses lain
+    adaRekaman.set(x.teks, r.id); }
   async function selesaiUnggah() { const n = kustomKini.naskah.filter((x) => adaRekaman.has(x.teks)).length; $("infoKustom").textContent = n + " dari " + kustomKini.naskah.length + " " + (kustomKini.maskot === "huruf" ? "huruf sudah terisi. Huruf yang kosong tidak berbunyi di tablet." : "kalimat sudah terisi. Yang belum terisi memakai suara lain sementara."); await S.ubahState({ suaraVersi: S.sekarang() }); }
   $("fileSatu").onchange = async () => { const f = $("fileSatu").files[0], [x, ganti] = barisTujuan; if (!f) return; kabar("Mengunggah..."); try { await unggah(x, f); kabar(x.kode + " tersimpan"); await selesaiUnggah(); } catch (e) { kabar("Gagal: " + e.message); } ganti(); };
   $("pilihBanyak").onclick = () => { $("fileBanyak").value = ""; $("fileBanyak").click(); };
