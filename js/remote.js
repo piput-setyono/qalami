@@ -126,7 +126,7 @@
   async function muatSoal(paksa) {
     const a = aktif() || state.anakAktif || { jenjang: "TK", kelas: "" }, j = kelasnya(a);
     if (j === jenjangSoal && !paksa) return; jenjangSoal = j; jenjangDaftar = a.jenjang; $("jenjangSoal").textContent = j;
-    try { const r = await api("questions", { jenjang: a.jenjang, kelas: a.kelas }); if (jenjangSoal !== j) return; soal = r.questions; draf = r.draf || []; nonaktif = r.nonaktif || []; $("susunSoal").hidden = !r.susun; } catch (e) { soal = []; draf = []; nonaktif = []; jenjangSoal = ""; kabar("Bank soal belum termuat: " + e.message); }
+    try { const r = await api("questions", { jenjang: a.jenjang, kelas: a.kelas }); if (jenjangSoal !== j) return; soal = r.questions; draf = r.draf || []; nonaktif = r.nonaktif || []; $("susunSoal").hidden = !r.susun; $("bukaPustaka").hidden = !r.pustaka; bisaSusun = Boolean(r.susun); } catch (e) { soal = []; draf = []; nonaktif = []; jenjangSoal = ""; kabar("Bank soal belum termuat: " + e.message); }
     kategoriPilih = ""; gambarDaftar(); hitungSuara();
   }
   const rapi = (k) => String(k || "Umum").replace(/_/g, " ");
@@ -146,6 +146,7 @@
   }
   $("kotakDraf").ontoggle = gambarDraf;
   $("pakaiSemua").onclick = (e) => jalankan(e.currentTarget, () => putuskan(draf.map((q) => q.ID), "Aktif"));
+  const judulKuis = (q) => q.Bacaan && state.rak && state.rak[q.Bacaan] ? "Kuis: " + state.rak[q.Bacaan].judul : "", cocokSaring = (q) => !kategoriPilih || rapi(q.Kategori) === kategoriPilih || judulKuis(q) === kategoriPilih;
   const tautUbah = (q) => { const b = el("button", "Ubah", "tautan rataKiri"); b.type = "button"; b.setAttribute("aria-label", "Ubah soal " + q.ID); b.onclick = () => bukaSoal(q); return b; };
   function gambarNonaktif() {
     $("kotakNonaktif").hidden = !nonaktif.length; $("judulNonaktif").textContent = nonaktif.length + " soal nonaktif"; if (!$("kotakNonaktif").open) return;
@@ -154,7 +155,7 @@
   $("kotakNonaktif").ontoggle = gambarNonaktif;
 
   /* ---------- Formulir soal ---------- */
-  let soalKini = null; const radio = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value, pilihRadio = (n, v) => document.querySelectorAll('input[name="' + n + '"]').forEach((x) => { x.checked = x.value === String(v); }), opsiIsi = [...document.querySelectorAll("[data-opsi]")];
+  let soalKini = null, bisaSusun = false; const radio = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value, pilihRadio = (n, v) => document.querySelectorAll('input[name="' + n + '"]').forEach((x) => { x.checked = x.value === String(v); }), opsiIsi = [...document.querySelectorAll("[data-opsi]")];
   T.SURAT.forEach((s) => $("soalSurat").append(new Option(s.num + ". " + s.name, s.num)));
   function isiAyatSoal(a) { const s = T.SURAT.find((x) => x.num === Number($("soalSurat").value)); $("soalAyat").replaceChildren(...(s ? Array.from({ length: s.ayat }, (_, i) => new Option("Ayat " + (i + 1), i + 1)) : [new Option("-", "")])); $("soalAyat").disabled = !s; if (s && a) $("soalAyat").value = a; }
   function isiKelasSoal(d, awal = "soal") { const j = $(awal + "Jenjang").value; $(awal + "Kelas").replaceChildren(...KELAS[j].map((k) => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.value = k; i.checked = d.includes(k); l.append(i, el("span", (j === "TK" ? "TK " : "Kelas ") + k)); return l; })); }
@@ -184,6 +185,60 @@
       const a = aktif(), tampil = a && a.jenjang === $("susunJenjang").value && kelas.includes(a.kelas); kabar(r.soal.length + " soal siap diperiksa" + (r.buang ? ", " + r.buang + " dibuang karena tidak terbukti di materi" : "") + (tampil ? "" : ". Pilih anak dari kelas itu untuk melihatnya"));
     } finally { $("mulaiSusun").textContent = "Susun soal"; }
   }); };
+  /* ================= Perpustakaan materi ================= */
+  const D = window.TarbiyaDokumen; let pustaka = { materi: [], bacaan: [] }, pustakaSiap = false, materiPilih = null, saringPustaka = "", bacaanKini = null;
+  const lencana = (isi) => { const d = el("div", undefined, "deret"); isi.forEach((x) => d.append(el("span", x, "badge"))); return d; }, namaKelas = (x) => x.jenjang + " " + x.kelas.join(", ");
+  async function muatPustaka() { const r = await api("pustaka_daftar"); pustaka = { materi: r.materi, bacaan: r.bacaan }; pustakaSiap = true; gambarPustaka(); }
+  async function mulaiKuis(id) {
+    wajibAnak(); await muatSoal(true); const d = soal.filter((q) => q.Bacaan === id); if (!d.length) throw new Error(draf.some((q) => q.Bacaan === id) ? "Kuisnya masih perlu diperiksa di Belajar." : "Bacaan ini belum punya kuis. Buat dulu di Perpustakaan.");
+    kategoriPilih = judulKuis(d[0]); gambarDaftar(); ke("belajar"); await kirimSoal(d[0]);
+  }
+  async function susunKuis(isi, x) {
+    kabar("Gemini menyusun soal..."); const r = await api("soal_susun", { jenjang: x.jenjang, kelas: x.kelas, kategori: [].concat(x.kategori)[0] || "Umum", jumlah: 5, ...isi }); if (!r.soal.length) throw new Error("Soal yang sama sudah pernah dibuat.");
+    const a = aktif(), lihat = a && a.jenjang === x.jenjang && x.kelas.includes(a.kelas); await muatSoal(true); kabar(r.soal.length + " soal siap diperiksa" + (lihat ? "" : ". Pilih anak " + namaKelas(x) + " untuk melihatnya")); if (lihat) { ke("belajar"); $("kotakDraf").open = true; gambarDraf(); $("kotakDraf").scrollIntoView(); }
+  }
+  function gambarPustaka() {
+    const kat = [...new Set(pustaka.materi.flatMap((m) => m.kategori))].sort(); if (!kat.includes(saringPustaka)) saringPustaka = "";
+    $("saringMateri").replaceChildren(...(kat.length > 1 ? ["", ...kat] : []).map((k) => { const b = el("button", k || "Semua", k === saringPustaka ? "dipilih" : ""); b.type = "button"; b.onclick = () => { saringPustaka = k; gambarPustaka(); }; return b; })); $("materiKosong").hidden = pustaka.materi.length > 0;
+    $("bagianBacaan").hidden = !pustaka.bacaan.length; $("daftarBacaan").replaceChildren(...pustaka.bacaan.map((b) => {
+      const c = el("article", undefined, "panel materi"), g = el("div", undefined, "dua"), siap = b.status === "Aktif"; c.append(el("strong", b.judul), lencana([namaKelas(b), b.halaman.length + " halaman", siap ? "Di rak anak" : "Perlu diperiksa"]));
+      if (!siap) g.append(tombol("Periksa", "btn-utama", async () => bukaBacaan(b)));
+      else { g.append(tombol("Buka di tablet", "btn-utama", async () => { const a = wajibAnak(); if (a.jenjang !== b.jenjang || !b.kelas.includes(a.kelas)) throw new Error("Bacaan ini untuk " + namaKelas(b) + "."); await S.ubahState({ mode: "baca", modeId: S.sekarang(), mewarnai: null, bukaBacaan: { id: b.id, kirimId: T.idBaru("b") } }); kabar("Terbuka di tablet"); }), tombol("Ubah", "btn-putih", async () => bukaBacaan(b)));
+        if (bisaSusun) g.append(tombol("Buat kuis", "btn-madu", () => susunKuis({ idBacaan: b.id }, b))); g.append(tombol("Beri kuis", "btn-putih", () => mulaiKuis(b.id))); } c.append(g); return c; }));
+    $("daftarMateri").replaceChildren(...pustaka.materi.filter((m) => !saringPustaka || m.kategori.includes(saringPustaka)).map((m) => {
+      const c = el("article", undefined, "panel materi"), w = el("div", undefined, "input-group"), l = el("label", "Topik"), p = el("select"), g = el("div", undefined, "dua"); p.append(new Option("Semua isi", "")); m.topik.forEach((t) => p.append(new Option(t, t))); l.append(p); w.append(l);
+      c.append(el("strong", m.judul), lencana([namaKelas(m), ...m.kategori]), el("p", m.ringkasan, "ket"), w);
+      g.append(tombol("Buat bacaan", "btn-utama", async () => { kabar("Gemini menyusun bacaan, tunggu sebentar..."); const r = await api("bacaan_susun", { idMateri: m.id, topik: p.value }); pustaka.bacaan.unshift(r.bacaan); gambarPustaka(); bukaBacaan(r.bacaan); }));
+      if (bisaSusun) g.append(tombol("Buat soal", "btn-madu", () => susunKuis({ idMateri: m.id, topik: p.value }, m)));
+      g.append(tombol("Ubah", "btn-putih", async () => ubahMateri(c, m)), tombol("Hapus", "btn-putih", async () => { if (!confirm("Hapus " + m.judul + "? Filenya dipindahkan ke Sampah Google Drive. Bacaan dan soalnya tetap ada.")) return; await api("pustaka_hapus", { id: m.id }); pustaka.materi = pustaka.materi.filter((x) => x !== m); gambarPustaka(); kabar("Materi dihapus"); })); c.append(g); return c; }));
+  }
+  function ubahMateri(c, m) {
+    const f = el("div", undefined, "tumpuk"), isi = (t, v) => { const w = el("div", undefined, "input-group"), l = el("label", t), i = el("input"); i.type = "text"; i.maxLength = 100; i.value = v; l.append(i); w.append(l); f.append(w); return i; }, j = isi("Judul", m.judul), k = isi("Kategori, pisahkan dengan koma", m.kategori.join(", ")), kl = el("div", undefined, "saring bungkus"), g = el("div", undefined, "dua");
+    KELAS[m.jenjang].forEach((x) => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.value = x; i.checked = m.kelas.includes(x); l.append(i, el("span", x)); kl.append(l); });
+    g.append(tombol("Simpan", "btn-utama", async () => { await api("pustaka_ubah", { id: m.id, judul: j.value, kategori: k.value, kelas: [...kl.querySelectorAll("input:checked")].map((x) => x.value) }); await muatPustaka(); kabar("Materi tersimpan"); }), tombol("Batal", "btn-putih", async () => gambarPustaka())); f.append(kl, g); c.replaceChildren(f);
+  }
+  function bukaBacaan(b) {
+    bacaanKini = b; $("bacaanJudul").value = b.judul; $("bacaanHalaman").replaceChildren(...b.halaman.map((h, i) => {
+      const c = el("section", undefined, "panel tumpuk" + (h.cek ? " perlu-cek" : "")), a = el("input"), t = el("textarea"), x = el("button", "Hapus halaman ini", "tautan rataKiri"); a.type = "text"; a.maxLength = 80; a.value = h.judul; a.setAttribute("aria-label", "Judul halaman " + (i + 1)); t.rows = 5; t.maxLength = 390; t.value = h.isi; t.setAttribute("aria-label", "Isi halaman " + (i + 1)); x.type = "button"; x.onclick = () => c.remove(); c.dataset.dasar = h.dasar || "";
+      c.append(el("strong", "Halaman " + (i + 1)), a, t); if (h.cek) c.append(el("p", "Kutipannya tidak ditemukan di materi. Periksa halaman ini dengan teliti.", "perlu")); if (h.dasar) c.append(el("small", "Dasar di materi: \u201c" + h.dasar + "\u201d")); c.append(x); return c; })); ke("bacaan"); scrollTo(0, 0);
+  }
+  $("formBacaan").onsubmit = (e) => { e.preventDefault(); jalankan($("setujuBacaan"), async () => {
+    const halaman = [...$("bacaanHalaman").children].map((c) => ({ judul: c.querySelector("input").value, isi: c.querySelector("textarea").value, dasar: c.dataset.dasar })), r = await api("bacaan_simpan", { id: bacaanKini.id, judul: $("bacaanJudul").value, halaman }), b = r.bacaan;
+    await S.ubahState({ rak: { ...(state.rak || {}), [b.id]: { judul: b.judul, jenjang: b.jenjang, kelas: b.kelas, kategori: b.kategori, halaman: b.halaman.map((h) => ({ judul: h.judul, isi: h.isi })) } } });
+    const i = pustaka.bacaan.findIndex((x) => x.id === b.id); if (i >= 0) pustaka.bacaan[i] = b; gambarPustaka(); hitungSuara(); ke("pustaka"); kabar("Bacaan ada di rak anak. Tekan Buat suara di Lainnya agar bisa dibacakan");
+  }); };
+  $("hapusBacaan").onclick = (e) => jalankan(e.currentTarget, async () => { if (!confirm("Hapus bacaan ini dari rak anak?")) return; await api("bacaan_simpan", { id: bacaanKini.id, status: "Dihapus" }); const rak = { ...(state.rak || {}) }; delete rak[bacaanKini.id]; await S.ubahState({ rak: Object.keys(rak).length ? rak : null }); pustaka.bacaan = pustaka.bacaan.filter((x) => x.id !== bacaanKini.id); gambarPustaka(); ke("pustaka"); kabar("Bacaan dihapus"); });
+  $("bukaPustaka").onclick = (e) => jalankan(e.currentTarget, async () => { const a = aktif() || { jenjang: "TK", kelas: "" }; $("pustakaJenjang").value = a.jenjang; isiKelasSoal([a.kelas], "pustaka"); ke("pustaka"); scrollTo(0, 0); if (!pustakaSiap) { kabar("Membuka perpustakaan..."); await muatPustaka(); } if (!pustaka.materi.length) $("kotakUnggah").open = true; });
+  $("kembaliPustaka").onclick = () => ke("belajar"); $("kembaliBacaan").onclick = () => ke("pustaka"); $("pustakaJenjang").onchange = () => isiKelasSoal([], "pustaka");
+  $("pilihMateri").onclick = () => { $("fileMateri").value = ""; $("fileMateri").click(); };
+  $("fileMateri").onchange = () => jalankan($("pilihMateri"), async () => {
+    const f = $("fileMateri").files[0]; materiPilih = null; $("infoMateri").textContent = "Belum ada file."; if (!f) return; const t = D.tipe(f); if (!t) throw new Error(/\.(ppt|doc)$/i.test(f.name) ? "File model lama belum bisa dibaca. Simpan dulu sebagai PPTX, DOCX, atau PDF." : "Jenis file ini belum didukung."); if (f.size > 8e6 && t !== "image/jpeg") throw new Error("File ini lebih dari 8 MB. Pecah per bab dulu.");
+    $("infoMateri").textContent = "Membaca file..."; try { const tulis = D.berupaTulisan(t) ? await D.tulisan(f, t) : ""; if (D.berupaTulisan(t) && tulis.length < 40) throw new Error("Tidak ada tulisan yang bisa dibaca. Simpan sebagai PDF, lalu coba lagi."); const isi = t === "image/jpeg" ? await siapkanBerkas(f) : (await RKR.keDataUrl(f)).replace(/^data:[^,]*,/, "data:" + t + ";base64,"); materiPilih = { nama: f.name, isi, teks: tulis }; $("infoMateri").textContent = f.name + " siap diunggah" + (tulis ? ", " + tulis.length + " huruf terbaca." : "."); } catch (e) { $("infoMateri").textContent = "Belum ada file."; throw e; }
+  });
+  $("formPustaka").onsubmit = (e) => { e.preventDefault(); jalankan($("unggahMateri"), async () => {
+    const kelas = [...$("pustakaKelas").querySelectorAll("input:checked")].map((x) => x.value); if (!materiPilih) throw new Error("Pilih filenya dulu."); if (!kelas.length) throw new Error("Pilih minimal satu kelas."); if (!suaraAktif) throw new Error("Isi kunci Gemini dulu di Lainnya.");
+    $("unggahMateri").textContent = "Mengunggah dan memilah..."; try { const r = await api("pustaka_unggah", { nama: materiPilih.nama, jenjang: $("pustakaJenjang").value, kelas, berkas: materiPilih.isi, teks: materiPilih.teks }); materiPilih = null; $("infoMateri").textContent = "Belum ada file."; pustaka.materi.unshift(r.materi); saringPustaka = ""; gambarPustaka(); $("kotakUnggah").open = false; kabar(r.pribadi ? "Tersimpan, tetapi isinya tampak memuat data pribadi. Sebaiknya dihapus." : "Masuk ke " + r.materi.kategori.join(", ")); } finally { $("unggahMateri").textContent = "Unggah dan pilah"; }
+  }); };
   function bukaSoal(q) {
     soalKini = q || null; const a = aktif() || { jenjang: "TK", kelas: "" }, v = (k) => q && q[k] !== undefined && q[k] !== null ? String(q[k]) : "", tipe = q ? (v("Tipe_Soal") || "pilihan_ganda").toLowerCase() : "pilihan_ganda", m = /(\d{3})(\d{3})\.mp3$/.exec(v("URL_Audio_Cache"));
     $("judulSoal").textContent = q ? "Ubah soal" : "Tambah soal"; pilihRadio("tipeSoal", tipe.startsWith("menulis") ? "menulis_kanvas" : tipe); $("soalJenjang").value = q ? jenjangDaftar : a.jenjang; $("soalJenjang").disabled = Boolean(q);
@@ -201,9 +256,9 @@
   $("matikanSoal").onclick = (e) => jalankan(e.currentTarget, async () => { await putuskan([soalKini.ID], "Nonaktif"); ke("belajar"); });
   function gambarDaftar() {
     gambarDraf(); gambarNonaktif();
-    const kat = [...new Set(soal.map((q) => rapi(q.Kategori)))], kini = state.soal && state.soal.ID;
+    const kat = [...new Set([...soal.map(judulKuis).filter(Boolean), ...soal.map((q) => rapi(q.Kategori))])], kini = state.soal && state.soal.ID;
     $("saring").replaceChildren(...["", ...kat].map((k) => { const b = el("button", k || "Semua", k === kategoriPilih ? "dipilih" : ""); b.type = "button"; b.onclick = () => { kategoriPilih = k; gambarDaftar(); }; return b; }));
-    $("daftarSoal").replaceChildren(...soal.filter((q) => !kategoriPilih || rapi(q.Kategori) === kategoriPilih).map((q) => {
+    $("daftarSoal").replaceChildren(...soal.filter(cocokSaring).map((q) => {
       const c = el("article", undefined, "butir" + (q.ID === kini ? " tampil" : "")), d = el("div"), k = q.Jawaban_Benar; c.dataset.id = q.ID;
       d.append(el("span", rapi(q.Kategori), "ket"), el("p", q.Pertanyaan_Teks)); if (k !== "" && k !== undefined && !/^(setor|koreksi)/i.test(k)) d.append(el("small", "Kunci: " + k)); if (pengelola) d.append(tautUbah(q));
       c.append(d, tombol(q.ID === kini ? "Ulangi" : "Tampilkan", q.ID === kini ? "btn-putih" : "btn-utama", () => kirimSoal(q))); return c;
@@ -222,7 +277,7 @@
     await S.ubahState({ mode: "belajar", modeId: S.sekarang(), soal: isi, nilai: null, mewarnai: null }); kabar("Tampil di tablet"); scrollTo({ top: 0, behavior: "smooth" });
   }
   $("soalLanjut").onclick = (e) => jalankan(e.currentTarget, () => {
-    const d = soal.filter((q) => !kategoriPilih || rapi(q.Kategori) === kategoriPilih); if (!d.length) throw new Error("Bank soal kosong.");
+    const d = soal.filter(cocokSaring); if (!d.length) throw new Error("Bank soal kosong.");
     return kirimSoal(d[(d.findIndex((q) => state.soal && q.ID === state.soal.ID) + 1) % d.length]);
   });
 
@@ -325,6 +380,10 @@
         tombol("Belum dulu", "btn-putih", async () => { await S.ubahState({ pesanMaskot: { id: T.idBaru("m"), maskot: T.temanAnak(a), teks: T.UCAPAN.belumWarna[T.temanAnak(a)] } }); await selesai(); }));
       c.append(g); return c;
     }
+    if (k.jenis === "selesai_baca") {
+      c.append(el("strong", nama + " selesai membaca"), el("p", k.teks || "")); const g = el("div", undefined, "dua");
+      g.append(tombol("Beri kuis", "btn-utama", async () => { await mulaiKuis(k.idBacaan); await selesai(); }), tombol("Selesai", "btn-putih", selesai)); c.append(g); return c;
+    }
     if (k.jenis === "tulisan") {
       c.append(el("strong", "Tulisan " + nama), el("small", k.teks || ""));
       const g = el("img"); g.alt = "Tulisan " + nama; g.className = "foto"; const info = el("small", "Memuat foto..."); c.append(g, info);
@@ -370,7 +429,7 @@
     const utama = ["benar", "salah", "giliran", "bintang3", "bintang2", "bintang1"], isi = (k) => Object.entries(T.UCAPAN[k]).forEach(([m, t]) => tambah(m, t));
     utama.forEach(isi); const isiSoal = (kolom, saring) => (soalSemua || soal).filter(saring || (() => true)).forEach((q) => { const j = q._j || (state.anakAktif && state.anakAktif.jenjang), m = q.Maskot ? [String(q.Maskot).toLowerCase()] : [...new Set(anak.filter((a) => a.status !== "Nonaktif" && a.jenjang === j).map(T.temanAnak))]; m.forEach((x) => tambah(x, q[kolom])); });
     isiSoal("Instruksi_Suara"); isiSoal("Petunjuk", (q) => /^TK/.test(q.ID)); Object.keys(T.UCAPAN).filter((k) => !utama.includes(k)).forEach(isi);
-    const teman = [...new Set(anak.filter((a) => a.status !== "Nonaktif").map(T.temanAnak))]; jawabAktif().forEach(([, x]) => teman.forEach((m) => tambah(m, x.jawab))); return d;
+    const teman = [...new Set(anak.filter((a) => a.status !== "Nonaktif").map(T.temanAnak))]; jawabAktif().forEach(([, x]) => teman.forEach((m) => tambah(m, x.jawab))); Object.values(state.rak || {}).forEach((b) => { const m = [...new Set(anak.filter((a) => a.status !== "Nonaktif" && a.jenjang === b.jenjang && Object.values(b.kelas || {}).includes(a.kelas)).map(T.temanAnak))]; Object.values(b.halaman || {}).forEach((h) => m.forEach((x) => tambah(x, h.isi))); }); return d;
   }
   let dipakaiKustom = new Set();
   const teksPembuka = new Set(Object.keys(T.UCAPAN).filter((k) => /^buka/.test(k)).flatMap((k) => Object.values(T.UCAPAN[k]).map(T.bersihUcap))), pembukaDulu = ([, t]) => teksPembuka.has(t) ? 1 : 0;

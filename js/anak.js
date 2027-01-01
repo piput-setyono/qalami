@@ -45,8 +45,8 @@
     const anakLama = state.anakAktif && state.anakAktif.id;
     state = baru || {};
     const a = state.anakAktif;
-    if (state.modeId !== modeIdTerakhir) { modeIdTerakhir = state.modeId; tab = ["belajar", "hijaiyah", "tanya"].includes(state.mode) ? state.mode : "belajar"; }
-    document.body.dataset.zona = a ? a.jenjang : "TK";
+    if (state.modeId !== modeIdTerakhir) { modeIdTerakhir = state.modeId; tab = ["belajar", "hijaiyah", "tanya", "baca"].includes(state.mode) ? state.mode : "belajar"; if (state.mode !== "baca") tutupBuku(); }
+    gambarRak(); document.body.dataset.zona = a ? a.jenjang : "TK";
     $("namaAnak").textContent = a ? a.nama : "Menunggu giliran";
     $("zona").textContent = a ? a.jenjang + (a.kelas ? " " + a.kelas : "") : "-";
     $("tabTanya").textContent = "Tanya " + T.MASKOT[T.temanAnak(a)].nama;
@@ -59,6 +59,38 @@
     gambarMode();
     if (sudahMulai) putarPesan();
   }
+
+  /* ================= Rak bacaan ================= */
+  let bukuKini = null, lembarKini = 0, rakTampil = "";
+  const WARNA_BUKU = ["#2c7a7b", "#b5487a", "#3f6fb5", "#a8642a", "#5b7d2f", "#7a559e"];
+  const bacaanAnak = () => { const a = state.anakAktif; return a ? Object.entries(state.rak || {}).map(([id, x]) => ({ id, ...x, kelas: Object.values(x.kelas || {}), halaman: Object.values(x.halaman || {}) })).filter((x) => x.jenjang === a.jenjang && (!a.kelas || x.kelas.includes(a.kelas)) && x.halaman.length) : []; };
+  function gambarRak() {
+    const d = bacaanAnak(), kunci = JSON.stringify([state.anakAktif && state.anakAktif.id, d]); $("tabBaca").hidden = !d.length; if (!d.length && tab === "baca") tab = "belajar";
+    if (kunci !== rakTampil) { rakTampil = kunci; $("rak").replaceChildren(...d.map((x) => { const b = document.createElement("button"), j = document.createElement("span"), k = document.createElement("small"); b.type = "button"; b.style.background = WARNA_BUKU[[...x.id].reduce((n, c) => n + c.charCodeAt(0), 0) % WARNA_BUKU.length]; j.textContent = x.judul; k.textContent = x.halaman.length + " halaman"; b.append(j, k); b.onclick = () => bukaBuku(x); return b; })); if (bukuKini && !d.some((x) => x.id === bukuKini.id)) tutupBuku(); }
+    const m = state.bukaBacaan; if (m && state.mode === "baca" && m.kirimId !== terima.buku) { terima.buku = m.kirimId; const x = d.find((y) => y.id === m.id); if (x && ingat("buku") !== m.kirimId) bukaBuku(x, m.kirimId); }
+  }
+  function bukaBuku(x, kirimId) { bukuKini = x; lembarKini = 0; if (kirimId) ingat("buku", kirimId); $("bukuJudul").textContent = x.judul; tampil("buku", true); gambarLembar(); $("bukuMaju").focus(); }
+  function tutupBuku() { if (!bukuKini) return; bukuKini = null; tampil("buku", false); SU.diam(); }
+  const suaraLembar = () => T.bersihUcap(bukuKini.halaman[lembarKini].isi);
+  function gambarLembar() {
+    const h = bukuKini.halaman[lembarKini], akhir = lembarKini === bukuKini.halaman.length - 1; $("lembarJudul").textContent = h.judul || ""; $("lembarIsi").textContent = h.isi; $("lembarNomor").textContent = (lembarKini + 1) + " dari " + bukuKini.halaman.length; $("lembar").scrollTop = 0;
+    $("bukuMundur").hidden = lembarKini === 0; $("bukuMaju").textContent = akhir ? "Selesai" : "Berikutnya"; $("bukuBaca").hidden = !SU.punya(T.temanAnak(state.anakAktif), suaraLembar());
+  }
+  let membalik = false;
+  function balik(arah) {
+    if (!bukuKini || membalik) return; const n = lembarKini + arah; if (n < 0) return; SU.diam(); if (n >= bukuKini.halaman.length) return selesaiBaca();
+    const l = $("lembar"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) { lembarKini = n; return gambarLembar(); }
+    if (arah < 0) { lembarKini = n; gambarLembar(); l.classList.add("mundur"); setTimeout(() => l.classList.remove("mundur"), 370); return; }
+    membalik = true; l.classList.add("maju"); setTimeout(() => { membalik = false; l.classList.remove("maju"); if (bukuKini) { lembarKini = n; gambarLembar(); } }, 320);
+  }
+  function selesaiBaca() {
+    const x = bukuKini, a = state.anakAktif, m = T.temanAnak(a); tutupBuku(); bicara(m, U("selesaiBaca", m), "happy");
+    S.kirimDariAnak({ jenis: "selesai_baca", idAnak: a.id, idBacaan: x.id, teks: x.judul.slice(0, 200) }).catch(() => { $("gelembung").textContent = "Kabar selesai membaca belum terkirim. Periksa internet ya."; });
+  }
+  $("bukuMaju").onclick = () => balik(1); $("bukuMundur").onclick = () => balik(-1); $("tutupBuku").onclick = tutupBuku;
+  $("bukuBaca").onclick = () => SU.ucapkan(suaraLembar(), T.temanAnak(state.anakAktif));
+  let geser = null; $("bukuPanggung").addEventListener("touchstart", (e) => { geser = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true }); $("bukuPanggung").addEventListener("touchend", (e) => { if (!geser) return; const x = e.changedTouches[0].clientX - geser[0], y = e.changedTouches[0].clientY - geser[1]; geser = null; if (Math.abs(x) > 60 && Math.abs(x) > 1.6 * Math.abs(y)) balik(x < 0 ? 1 : -1); });
+  document.addEventListener("keydown", (e) => { if (!bukuKini) return; if (e.key === "ArrowRight") balik(1); if (e.key === "ArrowLeft") balik(-1); if (e.key === "Escape") tutupBuku(); });
 
   /** Pesan dan selebrasi diputar satu kali saja, juga setelah halaman dimuat ulang. */
   function putarPesan() {
@@ -80,11 +112,11 @@
   function gambarMode() {
     const m = modeNyata();
     tampil("istirahat", m === "istirahat");
-    [["belajar", "vBelajar"], ["hijaiyah", "vHijaiyah"], ["tanya", "vTanya"], ["mewarnai", "vWarna"]].forEach(([k, v]) => tampil(v, m === k));
+    [["belajar", "vBelajar"], ["hijaiyah", "vHijaiyah"], ["tanya", "vTanya"], ["baca", "vBaca"], ["mewarnai", "vWarna"]].forEach(([k, v]) => tampil(v, m === k));
     document.querySelectorAll("[data-tab]").forEach((b) => { b.classList.toggle("aktif", b.dataset.tab === m); b.disabled = m === "mewarnai" || m === "istirahat"; });
     $("mintaWarna").disabled = m === "mewarnai" || m === "istirahat";
     if (m === "mewarnai" && sesiWarna !== state.mewarnai.sesiId) { sesiWarna = state.mewarnai.sesiId; gambarPola(); }
-    if (m === "istirahat") { SU.diam(); $("murottal").pause(); RK.berhenti(); }
+    if (m === "istirahat" || m === "mewarnai") tutupBuku(); if (m === "istirahat") { SU.diam(); $("murottal").pause(); RK.berhenti(); }
     if (m === "belajar") siapkanTulis();
     detak();
   }

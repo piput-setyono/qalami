@@ -177,5 +177,5 @@ window.TarbiyaSuara = (function () {
       o.connect(g); g.connect(ctx.destination); o.start(w); o.stop(w + 1.8); dentingan.push(o);
     }));
   }
-  return { siapPembuka, adaRekaman: () => peta.size > 0, aturNada, kecilkan, putarHuruf, potong, dialog, keras, denting, diam: () => { diam(); dentingan.forEach((o) => { try { o.stop(); } catch (e) { /* selesai */ } }); dentingan = []; }, keWav, contoh, ucapkan, siapkan, muat };
+  return { punya: (m, t) => peta.has(kunci(m, t)), siapPembuka, adaRekaman: () => peta.size > 0, aturNada, kecilkan, putarHuruf, potong, dialog, keras, denting, diam: () => { diam(); dentingan.forEach((o) => { try { o.stop(); } catch (e) { /* selesai */ } }); dentingan = []; }, keWav, contoh, ucapkan, siapkan, muat };
 })();
