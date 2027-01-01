@@ -341,7 +341,7 @@
   $("tombolMulai").onclick = async () => {
     SU.siapkan(); const b = $("tombolMulai"); if (b.disabled) return; b.disabled = true;
     try { if (document.documentElement.requestFullscreen && !T.demo) await document.documentElement.requestFullscreen(); } catch (e) { /* tidak didukung */ }
-    b.textContent = "Menyiapkan suara..."; await SU.siapPembuka(25000); b.textContent = "Mulai"; b.disabled = false;
+    b.textContent = "Menyiapkan suara..."; await SU.siapPembuka(45000); b.textContent = "Mulai"; b.disabled = false;
     tampil("layarPembuka", true); tampil("layarMulai", false); await pembuka(); sudahMulai = true; tampil("layarPembuka", false);
     kunciLayar(); gambarMode(); putarPesan();
   };
