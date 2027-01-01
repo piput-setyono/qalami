@@ -52,7 +52,7 @@
     $("tabTanya").textContent = "Tanya " + T.MASKOT[T.temanAnak(a)].nama;
     $("judulTanya").textContent = "Tanya " + T.MASKOT[T.temanAnak(a)].nama;
     if (a && a.id !== anakLama) { ubahMaskot(T.temanAnak(a), "idle"); $("gelembung").textContent = "Assalamu'alaikum, " + a.nama + "! Yuk belajar bersama!"; segarkanBintang(); $("jawabanTanya").textContent = "Tulis pertanyaanmu di atas ya."; $("dengarJawaban").hidden = true; }
-    const izin = Boolean(a && a.izinRekam); gambarSoal(state.soal || null);
+    $("tanyaSuara").hidden = !(Pengenal && state.tanyaSuara); const izin = Boolean(a && a.izinRekam); gambarSoal(state.soal || null);
     if (izin !== terima.izin) { terima.izin = izin; if (!RK.merekam() && !rekaman) siapkanRekam(); }
     if (state.suaraVersi !== terima.suara) { terima.suara = state.suaraVersi; if (sudahMulai) SU.muat(); }
     gambarMode();
@@ -107,7 +107,7 @@
   function bicara(id, teks, pose, ucap, suaraId) {
     if (!teks) return;
     ucapanKini = [id, teks, pose, ucap, suaraId]; $("gelembung").textContent = teks;
-    if (RK.merekam()) return; // suara maskot tidak boleh ikut terekam
+    if (RK.merekam() || mendengar) return; // suara maskot tidak boleh ikut terekam
     ubahMaskot(id, B.poseBicara(T.MASKOT[id] ? id : "lala", pose || "talk")); $("maskot").classList.add("bicara"); $("murottal").pause();
     SU.ucapkan(ucap || teks, maskotKini, () => { $("maskot").classList.remove("bicara"); ubahMaskot(maskotKini, "idle"); }, suaraId);
   }
@@ -189,8 +189,26 @@
   let jawabanSiap = [];
   function jawabTanya(t) { $("jawabanTanya").textContent = t; $("dengarJawaban").hidden = false; }
   $("dengarJawaban").onclick = () => { if (ucapanKini) bicara(...ucapanKini); };
+  /* Suara menjadi tulisan memakai pengenal suara bawaan browser, bukan AI aplikasi ini. Hanya tampil bila orang tua mengizinkan. */
+  const Pengenal = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let mendengar = null;
+  function berhentiDengar() { mendengar = null; $("tanyaSuara").classList.remove("merah"); $("tanyaSuara").querySelector("span").textContent = "Bicara"; $("isiTanya").placeholder = "Contoh: Kenapa kita harus berdoa?"; }
+  $("tanyaSuara").onclick = () => {
+    if (mendengar) { mendengar.stop(); return; }
+    SU.diam(); $("murottal").pause(); $("isiTanya").value = ""; $("isiTanya").placeholder = "Aku mendengarkan...";
+    const p = new Pengenal(); let akhir = "", galat = ""; p.lang = "id-ID"; p.interimResults = true; p.maxAlternatives = 1; mendengar = p;
+    $("tanyaSuara").classList.add("merah"); $("tanyaSuara").querySelector("span").textContent = "Selesai";
+    p.onresult = (e) => { if (mendengar !== p) return; const t = [...e.results].map((r) => r[0].transcript).join(" ").trim(); akhir = t.charAt(0).toUpperCase() + t.slice(1, 300); $("isiTanya").value = akhir; };
+    p.onerror = (e) => { galat = e.error; };
+    p.onend = () => {
+      if (mendengar !== p) return; berhentiDengar();
+      if (akhir) { setTimeout(() => { if ($("isiTanya").value === akhir && !$("tombolTanya").disabled) $("formTanya").requestSubmit(); }, 1200); return; } // sempat dibaca atau dibetulkan dulu
+      $("jawabanTanya").textContent = /not-allowed|service/.test(galat) ? "Mikrofonnya belum diizinkan. Minta bantuan Ayah atau Bunda ya." : galat === "network" ? "Internetnya terputus. Coba lagi atau ketik pertanyaanmu ya." : "Suaramu belum terdengar. Coba tekan Bicara lagi, lalu ucapkan pelan-pelan ya.";
+    };
+    try { p.start(); } catch (e) { berhentiDengar(); }
+  };
   async function tanya(ev) {
-    ev.preventDefault();
+    ev.preventDefault(); if (mendengar) { const p = mendengar; berhentiDengar(); p.abort(); }
     const teks = $("isiTanya").value.trim().slice(0, 300); if (!teks) return;
     if (!state.anakAktif) { $("jawabanTanya").textContent = "Tunggu Ayah atau Bunda memilih namamu dulu ya."; return; }
     const ketemu = P.klasifikasi(teks) === "materi" ? TJ.cari(teks, jawabanSiap) : null, soalKini = state.mode === "belajar" ? soalTampil : null;

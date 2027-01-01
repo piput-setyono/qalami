@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270101j" />
+  <link rel="stylesheet" href="css/style.css?v=20270101k" />
   <title>QALAMI — Remote Orang Tua</title>
 </head>
 <body class="ortu">
@@ -92,6 +92,7 @@
       <button id="keluar" class="btn btn-putih penuh" data-keluar>Keluar</button>
     </main>
     <main id="hal-jawab" class="hal" data-hal="jawab" hidden><button id="kembaliJawab" class="tautan rataKiri">Kembali ke Lainnya</button><h1>Tanya-jawab</h1><p class="ket">Maskot hanya menjawab langsung dengan jawaban yang Anda setujui di sini. Pertanyaan lain masuk ke Kotak masuk.</p>
+      <section class="panel"><label class="centang izin"><input id="izinSuara" type="checkbox" /><span><strong>Anak boleh bertanya dengan suara</strong><br />Suara diubah menjadi tulisan oleh layanan browser tablet (Google di Chrome, Apple di Safari). Aplikasi ini tidak menyimpan suaranya.</span></label></section>
       <section id="usulanJawab" class="panel"><h2 id="judulUsulan"></h2><p class="ket">Disusun dengan bantuan AI. Periksa isinya, terutama materi agama, sebelum dipakai.</p><button id="pakaiSemuaJawab" class="btn btn-madu penuh">Pakai semua</button><div id="daftarUsulan" class="daftar-soal"></div></section>
       <section class="panel"><h2>Tambah sendiri</h2><form id="formJawab" class="tumpuk"><div class="input-group"><label for="tanyaBaru">Pertanyaan anak</label><input id="tanyaBaru" type="text" maxlength="200" autocomplete="off" placeholder="Contoh: Kenapa harus antre?" /></div><div class="input-group"><label for="jawabBaru">Jawaban maskot</label><textarea id="jawabBaru" rows="3" maxlength="350"></textarea></div><button class="btn btn-utama penuh">Simpan jawaban</button></form></section>
       <section class="panel"><h2 id="judulAktif"></h2><div id="daftarAktif" class="daftar-soal"></div></section></main>
@@ -101,17 +102,17 @@
     <nav class="navigasi" aria-label="Menu utama"><button data-ke="belajar" data-ikon="belajar" class="aktif"><span>Belajar</span></button><button data-ke="kotak" data-ikon="kotak"><span>Kotak masuk</span><b id="jumlahKotak" hidden>0</b></button><button data-ke="anak" data-ikon="anak"><span>Anak</span></button><button data-ke="lain" data-ikon="lain"><span>Lainnya</span></button></nav>
   </div>
   <div id="kabar" class="toast" role="status"></div>
-  <script src="js/vendor/qrcode.js?v=20270101j"></script>
+  <script src="js/vendor/qrcode.js?v=20270101k"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270101j"></script>
-  <script src="js/sinkron.js?v=20270101j"></script>
-  <script src="js/catatan.js?v=20270101j"></script>
-  <script src="js/api.js?v=20270101j"></script>
-  <script src="js/tanyajawab.js?v=20270101j"></script>
-  <script src="js/suara.js?v=20270101j"></script>
-  <script src="js/rekam.js?v=20270101j"></script>
-  <script src="js/remote.js?v=20270101j"></script>
+  <script src="js/config.js?v=20270101k"></script>
+  <script src="js/sinkron.js?v=20270101k"></script>
+  <script src="js/catatan.js?v=20270101k"></script>
+  <script src="js/api.js?v=20270101k"></script>
+  <script src="js/tanyajawab.js?v=20270101k"></script>
+  <script src="js/suara.js?v=20270101k"></script>
+  <script src="js/rekam.js?v=20270101k"></script>
+  <script src="js/remote.js?v=20270101k"></script>
 </body>
 </html>

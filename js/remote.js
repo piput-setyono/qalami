@@ -32,7 +32,7 @@
   document.querySelectorAll("[data-keluar]").forEach((b) => { b.onclick = async () => { await S.keluar(); location.reload(); }; });
 
   async function buka() {
-    S.pantauState((s) => { state = s; gambarAnak(); gambarTampil(); muatSoal(); });
+    S.pantauState((s) => { state = s; $("izinSuara").checked = Boolean(s.tanyaSuara); gambarAnak(); gambarTampil(); muatSoal(); });
     S.pantauDariAnak((k) => { kiriman = k; gambarKotak(); });
     S.pantauPerangkat(gambarPerangkat); muatSuara();
     S.pantauTanyaJawab((d) => { tj = d; tjSiap = true; gambarJawaban(); hitungSuara(); gambarKotak(); });
@@ -235,6 +235,7 @@
   }
   $("pakaiSemuaJawab").onclick = (e) => jalankan(e.currentTarget, async () => { const u = TJ.BAWAAN.filter((x) => !tj[x.id]); if (!confirm("Pakai " + u.length + " jawaban sekaligus? Sebaiknya dibaca dulu.")) return; await S.ubahTanyaJawab(Object.fromEntries(u.map((x) => [x.id, jadi(x)]))); kabar(u.length + " jawaban dipakai"); });
   $("formJawab").onsubmit = (e) => { e.preventDefault(); jalankan(e.submitter || $("formJawab").querySelector("button"), async () => { const t = $("tanyaBaru").value.trim(), j = $("jawabBaru").value.trim(); if (!t || !j) throw new Error("Isi pertanyaan dan jawabannya."); await S.ubahTanyaJawab({ [T.idBaru("j")]: { tanya: t, jawab: j, kategori: "Tambahan", sumber: "orang tua", status: "aktif" } }); $("formJawab").reset(); kabar("Jawaban tersimpan"); }); };
+  $("izinSuara").onchange = async () => { const c = $("izinSuara"); try { await S.ubahState({ tanyaSuara: c.checked }); kabar(c.checked ? "Tombol Bicara tampil di tablet" : "Tombol Bicara disembunyikan"); } catch (e) { c.checked = !c.checked; kabar("Gagal: " + e.message); } };
   $("bukaJawab").onclick = () => ke("jawab"); $("kembaliJawab").onclick = () => ke("lain");
 
   /* ================= Kotak masuk ================= */
@@ -285,7 +286,7 @@
       tombol("Tandai dibaca", "btn-putih", async () => { await simpan(""); await selesai(); }));
     const baris = el("label", undefined, "centang"), ingatJawab = el("input"); ingatJawab.type = "checkbox"; ingatJawab.checked = (k.kategori || "materi") === "materi"; baris.append(ingatJawab, document.createTextNode(" Simpan, supaya pertanyaan serupa langsung terjawab"));
     if ((k.kategori || "materi") === "materi") c.append(tombol("Buatkan draf jawaban", "btn-madu", async () => {
-      kabar("Gemini menyusun draf..."); const r = await api("tj_draf", { teks: T.tanpaNama(k.teks, anak), jenjang: a ? a.jenjang : "MI" }); if (!r.bisa) { kabar("AI tidak bisa menjawab ini. Silakan tulis sendiri."); jawab.focus(); return; } jawab.value = r.jawaban; kabar("Periksa dulu sebelum dikirim"); jawab.focus();
+      kabar("Menyusun draf, bisa sampai satu menit..."); const r = await api("tj_draf", { teks: T.tanpaNama(k.teks, anak), jenjang: a ? a.jenjang : "MI" }); if (!r.bisa) { kabar("AI tidak bisa menjawab ini. Silakan tulis sendiri."); jawab.focus(); return; } jawab.value = r.jawaban; kabar("Periksa dulu sebelum dikirim"); jawab.focus();
     }), jawab, baris, g); else { ingatJawab.checked = false; c.append(jawab, g); } if (k.kategori === "penting") c.classList.add("genting"); return c;
   }
 
