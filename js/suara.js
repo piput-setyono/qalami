@@ -5,6 +5,7 @@
 window.TarbiyaSuara = (function () {
   const T = window.TARBIYA, API = window.TarbiyaAPI, peta = new Map(), siapPutar = new Map();
   let giliran = 0, ctx = null, sumber = null, memuat = null;
+  const versi = new Map(); // berubah bila ucapan dibuat ulang, supaya rekaman lama di perangkat tidak dipakai
   let huruf = {}; // rekaman manusia untuk nama huruf hijaiyah
   const asli = new Set(); // rekaman manusia diputar tanpa mengubah tinggi nada
   const kunci = (maskot, teks) => maskot + "|" + teks;
@@ -17,7 +18,7 @@ window.TarbiyaSuara = (function () {
   async function simpanan() { try { return await caches.open("tarbiya-suara-v1"); } catch (e) { return null; } }
   async function ambil(id) {
     if (siapPutar.has(id)) return siapPutar.get(id);
-    const c = await simpanan(), alamat = "./suara-maskot/" + id; let isi = c && await c.match(alamat);
+    const c = await simpanan(), alamat = "./suara-maskot/" + id + (versi.get(id) ? "-" + versi.get(id) : ""); let isi = c && await c.match(alamat);
     if (!isi) {
       const r = await API.panggil("suara_ambil", { id }); if (!r.ok) throw new Error(r.error);
       const b = Uint8Array.from(atob(r.audio), (x) => x.charCodeAt(0)); isi = new Response(b, { headers: { "Content-Type": "audio/wav" } });
@@ -31,7 +32,7 @@ window.TarbiyaSuara = (function () {
     memuat = (async () => {
       try {
         const r = await API.panggil("suara_daftar"); if (!r.ok) return;
-        peta.clear(); asli.clear(); r.suara.forEach((x) => { peta.set(kunci(x.maskot, x.teks), x.id); if (x.asli) asli.add(x.id); }); huruf = r.huruf || {};
+        peta.clear(); asli.clear(); r.suara.forEach((x) => { if (versi.get(x.id) !== x.v) { versi.set(x.id, x.v); siapPutar.delete(x.id); [...olahan.keys()].forEach((k) => { if (k.startsWith(x.id + "|")) olahan.delete(k); }); } peta.set(kunci(x.maskot, x.teks), x.id); if (x.asli) asli.add(x.id); }); huruf = r.huruf || {};
         for (const x of r.suara) await ambil(x.id).catch(() => {}); for (const id of Object.values(huruf)) await ambil(id).catch(() => {});
       } catch (e) { /* suara browser tetap dipakai */ } finally { memuat = null; }
     })();
@@ -124,7 +125,7 @@ window.TarbiyaSuara = (function () {
     selesai && selesai();
   }
   /** Dipakai Remote untuk mendengar contoh suara. */
-  async function contoh(id, maskot, manusia) { diam(); if (manusia) asli.add(id); await putarRekaman(id, maskot); }
+  async function contoh(id, maskot, manusia, v) { diam(); if (v && versi.get(id) !== v) { versi.set(id, v); siapPutar.delete(id); [...olahan.keys()].forEach((k) => { if (k.startsWith(id + "|")) olahan.delete(k); }); } if (manusia) asli.add(id); await putarRekaman(id, maskot); }
   async function putarHuruf(latin) { diam(); const id = huruf[latin]; if (!id || !ctx) return false; asli.add(id); try { await putarRekaman(id, "huruf"); return true; } catch (e) { return false; } }
   /** Memotong satu rekaman panjang menjadi n bagian menurut jeda hening. Mengembalikan potongan sebagai WAV. */
   async function potong(blob, n) {

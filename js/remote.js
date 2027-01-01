@@ -316,22 +316,28 @@
     const semua = daftarUcapan().filter(([m]) => !dipakaiKustom.has(m)).length, belum = belumAda().length; $("majuSuara").max = semua; $("majuSuara").value = semua - belum; $("buatSuara").hidden = !suaraAktif || !belum;
     $("infoSuara").textContent = !suaraAktif ? "Isi kunci Gemini di bawah agar maskot memakai suara TTS. Sekarang masih memakai suara browser." : belum ? semua - belum + " dari " + semua + " ucapan sudah punya suara. Biarkan halaman ini terbuka selama proses." : "Semua " + semua + " ucapan sudah punya suara.";
   }
-  $("buatSuara").onclick = (e) => jalankan(e.currentTarget, async () => {
+  /** ulang: nama maskot yang semua suaranya dibuat baru. Tanpa itu, hanya ucapan yang belum ada. */
+  async function buatSuara(ulang) {
     if (!soalSemua) { const j = [...new Map(anak.filter((a) => a.status !== "Nonaktif").map((a) => [kelasnya(a), a])).values()], r = await Promise.all(j.map((a) => api("questions", { jenjang: a.jenjang, kelas: a.kelas }))); soalSemua = r.flatMap((x, i) => x.questions.map((q) => ({ ...q, _j: j[i].jenjang }))); hitungSuara(); }
     let baru = 0, sebab = ""; const tunggu = async () => { $("infoSuara").textContent = "Menunggu jatah per menit..."; await new Promise((ok) => setTimeout(ok, 61000)); };
     const minta = async (aksi, isi) => { const f = () => API.panggil(aksi, isi).catch(() => ({ kode: "NET", error: "Koneksi terputus." })); let r = await f(); if (r.kode === "KUOTA") { await tunggu(); r = await f(); } return r; };
     const berhenti = (r) => { if (!["KUOTA", "KUNCI", "NET"].includes(r.kode)) return false; sebab = r.kode === "KUOTA" ? "Jatah gratis Gemini hari ini habis. Jatah kembali sekitar pukul 15.00 WIB, yang sudah jadi tetap tersimpan." : r.kode === "KUNCI" ? "Kunci Gemini ditolak: " + r.error : r.error; return true; };
-    const jadi = (m, t) => { suaraAda.add(m + "|" + t); baru++; };
-    // Beberapa kalimat per permintaan menghemat jatah harian. Bila pemotongannya meragukan, kelompok itu dibuat satu per satu.
-    const kelompok = []; belumAda().forEach(([m, t]) => { const k = kelompok.find((x) => x.m === m && x.t.length < 7 && x.n + t.length <= 380); if (k) { k.t.push(t); k.n += t.length; } else kelompok.push({ m, t: [t], n: t.length }); });
-    luar: for (const k of kelompok) {
-      $("infoSuara").textContent = "Membuat " + k.t.length + " ucapan " + T.MASKOT[k.m].nama + "..."; const r = await minta("suara_banyak", { maskot: k.m, teks: k.t });
-      if (r.ok) { k.t.forEach((t) => jadi(k.m, t)); hitungSuara(); continue; } if (berhenti(r)) break;
-      for (const t of k.t) { const u = await minta("suara_buat", { maskot: k.m, teks: t }); if (u.ok) { jadi(k.m, t); hitungSuara(); } else if (berhenti(u)) break luar; else sebab = u.error; }
+    // Nada Gemini berubah di setiap permintaan, jadi ucapan satu maskot dikumpulkan sebanyak mungkin dalam satu permintaan.
+    const daftar = ulang ? daftarUcapan().filter(([m]) => m === ulang) : belumAda(), antre = [];
+    daftar.forEach(([m, t]) => { const k = antre.find((x) => x.m === m && x.t.length < 26 && x.n + t.length <= 1300); if (k) { k.t.push(t); k.n += t.length; } else antre.push({ m, t: [t], n: t.length }); });
+    while (antre.length) {
+      const k = antre.shift(); $("infoSuara").textContent = "Membuat " + k.t.length + " ucapan " + T.MASKOT[k.m].nama + ", tunggu 1 sampai 2 menit...";
+      const r = await minta("suara_banyak", { maskot: k.m, teks: k.t, ulang: Boolean(ulang) });
+      if (r.ok) { k.t.forEach((t) => suaraAda.add(k.m + "|" + t)); baru += k.t.length; hitungSuara(); continue; }
+      if (berhenti(r)) break;
+      if (k.t.length === 1) { sebab = r.error; continue; }
+      const h = Math.ceil(k.t.length / 2); antre.unshift({ m: k.m, t: k.t.slice(0, h) }, { m: k.m, t: k.t.slice(h) }); // jedanya kurang jelas: dibagi dua
     }
+    if (baru) { await muatSuara(); await S.ubahState({ suaraVersi: S.sekarang() }); }
     hitungSuara(); if (sebab) $("infoSuara").textContent = $("majuSuara").value + " ucapan sudah jadi. " + sebab;
-    if (baru) await S.ubahState({ suaraVersi: S.sekarang() });
-  });
+    return baru;
+  }
+  $("buatSuara").onclick = (e) => jalankan(e.currentTarget, () => buatSuara());
   const NADA = [[1, "Asli"], [1.12, "Sedikit lebih kecil"], [1.25, "Anak"], [1.4, "Anak kecil"], [1.55, "Kartun"]];
   const SIFAT = { Rasalgethi: "Mantap", Puck: "Ceria", Achird: "Ramah", Iapetus: "Jelas", Zubenelgenubi: "Santai", Leda: "Muda", Achernar: "Lembut", Sulafat: "Hangat", Vindemiatrix: "Halus", Laomedeia: "Riang", Zephyr: "Cerah", Aoede: "Ringan", Autonoe: "Terang" };
   const nilaiNada = (m) => String((state && state.nadaSuara && state.nadaSuara[m]) || T.MASKOT[m].tinggi);
@@ -344,12 +350,15 @@
       s.onchange = async () => { s.disabled = true; try { await api("suara_pilih", { maskot: m, suara: s.value }); kabar("Suara " + T.MASKOT[m].nama + ": " + s.selectedOptions[0].text); await muatSuara(); await S.ubahState({ suaraVersi: S.sekarang() }); } catch (e) { kabar("Gagal: " + e.message); } finally { s.disabled = false; } };
       const d = tombol("Dengar", "btn-putih", async () => {
         if (!r.pilihan[m].includes(s.value)) { const x = (await api("suara_daftar")).suara.find((y) => y.maskot === m && y.cocok && y.asli); if (!x) throw new Error("Suara ini belum punya rekaman."); return SU.contoh(x.id, m, true); }
+        const punya = (await api("suara_daftar")).suara.filter((y) => y.maskot === m && y.cocok && !y.asli), x = punya.find((y) => y.teks === T.UCAPAN.benar[m]) || punya[0];
+        if (x) return SU.contoh(x.id, m, false, x.v); // memutar yang sudah ada, tidak membuat rekaman baru dengan nada lain
         if (!suaraAktif) throw new Error("Isi kunci Gemini dulu."); kabar("Menyiapkan contoh..."); const h = await api("suara_buat", { maskot: m, teks: T.UCAPAN.benar[m], suara: s.value }); await SU.contoh(h.id, m); });
       const lk = el("label", "Nada suara"), n = el("select"); n.dataset.nada = m; NADA.forEach(([v, t]) => n.append(new Option(t, v))); n.value = nilaiNada(m); lk.append(n); lk.className = "nada"; lk.hidden = !r.pilihan[m].includes(r.dipakai[m]);
       n.onchange = async () => { const baru = { ...(state.nadaSuara || {}), [m]: Number(n.value) }; SU.aturNada(baru); try { await S.ubahState({ nadaSuara: baru }); kabar("Nada " + T.MASKOT[m].nama + ": " + n.selectedOptions[0].text + ". Tekan Dengar."); } catch (e) { kabar("Gagal: " + e.message); } };
       d.addEventListener("pointerdown", () => SU.siapkan()); w.append(g, l, d, lk);
       const ada = r.suara.filter((x) => x.maskot === m), lama = ada.filter((x) => !x.cocok).length;
-      if (lama || ada.length === 0) w.append(el("small", lama ? lama + " ucapan masih memakai suara sebelumnya sampai suara " + r.dipakai[m] + " selesai dibuat." : "Suara " + r.dipakai[m] + " belum dibuat. Sementara terdengar suara bawaan browser.", "ket penuhBaris")); return w;
+      if (lama || ada.length === 0) w.append(el("small", lama ? lama + " ucapan masih memakai suara sebelumnya sampai suara " + r.dipakai[m] + " selesai dibuat." : "Suara " + r.dipakai[m] + " belum dibuat. Sementara terdengar suara bawaan browser.", "ket penuhBaris"));
+      if (suaraAktif && ada.some((x) => x.cocok && !x.asli)) { const u = tombol("Buat ulang semua suara " + T.MASKOT[m].nama, "btn-putih penuhBaris", async () => { if (!confirm("Semua suara " + T.MASKOT[m].nama + " dibuat baru dengan satu nada yang seragam. Rekaman lama dipindahkan ke Sampah Google Drive. Lanjutkan?")) return; if (await buatSuara(m)) kabar("Suara " + T.MASKOT[m].nama + " sudah baru. Tekan Dengar."); }); w.append(u); } return w;
     }));
   }
 
