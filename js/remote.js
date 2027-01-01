@@ -35,6 +35,7 @@
     S.pantauState((s) => { state = s; gambarAnak(); gambarTampil(); muatSoal(); });
     S.pantauDariAnak((k) => { kiriman = k; gambarKotak(); });
     S.pantauPerangkat(gambarPerangkat); muatSuara();
+    window.TarbiyaCatatan.mulai((r) => { ringkas = r; gambarAnak(); }, { jeda: 12000, salin: (r) => { $("infoSalin").textContent = r ? "Salinan terakhir pukul " + new Date(S.sekarang()).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + "." : "Salinan tertunda, akan dicoba lagi otomatis."; } });
     try { const d = await api("children_list"); anak = d.anak; tahunAjaran = d.tahunAjaran || ""; await api("summary"); } catch (e) { kabar("Data belum termuat: " + e.message); }
     gambarAnak(); gambarKotak(); muatSoal();
     if (!anak.length && tahunAjaran) { ke("anak"); kabar("Mulai dengan mengisi data anak"); }
@@ -301,7 +302,7 @@
     hitungSuara(); if (sebab) $("infoSuara").textContent = $("majuSuara").value + " ucapan sudah jadi. " + sebab;
     if (baru) await S.ubahState({ suaraVersi: S.sekarang() });
   });
-  const SIFAT = { Puck: "Ceria", Achird: "Ramah", Iapetus: "Jelas", Zubenelgenubi: "Santai", Leda: "Muda", Achernar: "Lembut", Sulafat: "Hangat", Vindemiatrix: "Halus", Laomedeia: "Riang", Zephyr: "Cerah", Aoede: "Ringan", Autonoe: "Terang" };
+  const SIFAT = { Rasalgethi: "Mantap", Puck: "Ceria", Achird: "Ramah", Iapetus: "Jelas", Zubenelgenubi: "Santai", Leda: "Muda", Achernar: "Lembut", Sulafat: "Hangat", Vindemiatrix: "Halus", Laomedeia: "Riang", Zephyr: "Cerah", Aoede: "Ringan", Autonoe: "Terang" };
   function gambarSuara(r) {
     $("infoKunci").textContent = r.aktif ? "Tersimpan, berakhiran " + r.akhirKunci + ". Kunci lengkapnya tidak bisa dilihat lagi dari sini." : "Kunci disimpan di backend Anda, tidak di HP, spreadsheet, atau situs publik."; $("hapusKunci").hidden = !r.aktif; if (!r.aktif) $("kotakKunci").open = true;
     if (!r.pilihan) return;

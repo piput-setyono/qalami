@@ -4,6 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const tampil = (id, ya) => { $(id).hidden = !ya; };
   const ingat = (k, v) => v === undefined ? localStorage.getItem("tarbiya_v3_" + k) : localStorage.setItem("tarbiya_v3_" + k, v);
+  const PB = window.TarbiyaPembuka, B = window.TarbiyaBoneka;
   let state = {}, tab = "belajar", modeIdTerakhir = null, soalTampil = null, percobaan = 0, selesai = false, sesiWarna = null, sudahDiingatkan = null, sudahMulai = false, maskotKini = "lala", ucapanKini = null, minta = 0, rekaman = null;
 
   /* ================= Pemasangan ================= */
@@ -29,10 +30,12 @@
   function siap() {
     tampil("layarPasang", false); tampil("aplikasi", true);
     S.pantauState(terima, () => layarPasang("Tablet ini sudah dilepas. Minta Ayah atau Bunda membuat QR baru."));
+    window.TarbiyaCatatan.mulai(pasangBintang, { jeda: 45000 });
     API.kirimAntrean().then(segarkanBintang);
     setInterval(() => { if (API.jumlahAntrean()) API.kirimAntrean().then((n) => n && segarkanBintang()); }, 30000);
     window.addEventListener("online", () => API.kirimAntrean().then(segarkanBintang));
-    setInterval(detak, 1000);
+    setInterval(detak, 1000); SU.muat();
+    PB.muat(); B.hidupkan($("maskot"), SU.keras); B.hidupkan($("rayaMaskot"), SU.keras); B.hidupkan($("maskotTidur"));
   }
 
   /* ================= Menerima kendali dari Remote ================= */
@@ -103,7 +106,7 @@
     if (!teks) return;
     ucapanKini = [id, teks, pose, ucap, suaraId]; $("gelembung").textContent = teks;
     if (RK.merekam()) return; // suara maskot tidak boleh ikut terekam
-    ubahMaskot(id, pose || "talk"); $("maskot").classList.add("bicara"); $("murottal").pause();
+    ubahMaskot(id, B.poseBicara(T.MASKOT[id] ? id : "lala", pose || "talk")); $("maskot").classList.add("bicara"); $("murottal").pause();
     SU.ucapkan(ucap || teks, maskotKini, () => { $("maskot").classList.remove("bicara"); ubahMaskot(maskotKini, "idle"); }, suaraId);
   }
 
@@ -148,7 +151,7 @@
     }
     selesai = true; ingat("selesai", q.kirimId); tandaiBenar();
     bicara(m, U("benar", m), "happy");
-    const isi = { idKejadian: "pg-" + q.kirimId, idAnak: anak.id, idSoal: q.ID, percobaan };
+    const isi = { idKejadian: "pg-" + q.kirimId, idAnak: anak.id, idSoal: q.ID, kategori: q.Kategori, percobaan, waktu: S.sekarang() };
     try {
       const r = await API.catat("log_jawaban", isi);
       if (r.ok) {
@@ -295,11 +298,19 @@
   pena($("kanvasTulis"), () => ["#2b4c63", 9]); pena($("kanvasWarna"), () => [warna, 18]);
   // Browser hanya mengizinkan suara setelah layar disentuh.
   $("tombolMulai").onclick = async () => {
-    sudahMulai = true; tampil("layarMulai", false);
-    SU.siapkan(); SU.muat();
+    SU.siapkan(); tampil("layarPembuka", true); tampil("layarMulai", false);
     try { if (document.documentElement.requestFullscreen && !T.demo) await document.documentElement.requestFullscreen(); } catch (e) { /* tidak didukung */ }
+    await pembuka(); sudahMulai = true; tampil("layarPembuka", false);
     kunciLayar(); gambarMode(); putarPesan();
   };
+  /** Obrolan lengkap sekali sehari, sesudahnya cukup sapaan pendek. Bisa dilewati kapan saja. */
+  function pembuka() {
+    return new Promise((ok) => {
+      let usai = false; const hari = new Date(S.sekarang()).toDateString(), lengkap = ingat("pembuka") !== hari, tutup = () => { if (usai) return; usai = true; PB.henti(); ok(); };
+      $("lewati").onclick = tutup; setTimeout(tutup, 30000); ingat("pembuka", hari); $("logoPembuka").hidden = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      PB.putar($("filmPembuka"), lengkap).then(tutup, tutup);
+    });
+  }
   async function kunciLayar() { try { if (navigator.wakeLock && sudahMulai) await navigator.wakeLock.request("screen"); } catch (e) { /* tidak didukung */ } }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) kunciLayar(); });
   buka();

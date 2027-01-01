@@ -14,11 +14,12 @@ window.TarbiyaSinkron = (function () {
   /* ---------- Mode Demo ---------- */
   const KUNCI = "tarbiya_v3_demo";
   const saluran = demo && "BroadcastChannel" in window ? new BroadcastChannel(KUNCI) : null;
-  const pendengar = { state: [], dariAnak: [] };
-  const bacaDemo = () => JSON.parse(localStorage.getItem(KUNCI) || '{"state":{},"dariAnak":{}}');
-  function siarkan(d) { pendengar.state.forEach((f) => f(d.state || {})); pendengar.dariAnak.forEach((f) => f(d.dariAnak || {})); }
-  function simpanDemo(ubah) { const d = bacaDemo(); ubah(d); localStorage.setItem(KUNCI, JSON.stringify(d)); if (saluran) saluran.postMessage(d); siarkan(d); return Promise.resolve(); }
-  if (saluran) saluran.onmessage = (e) => siarkan(e.data); // data ikut dikirim, karena localStorage tab lain bisa terlambat
+  const pendengar = { state: [], dariAnak: [], log: [], ringkasan: [] }; let terbaru = null;
+  /** localStorage dari tab lain bisa terlambat, jadi dipakai salinan dengan nomor terbaru. */
+  const bacaDemo = () => { const d = JSON.parse(localStorage.getItem(KUNCI) || '{"state":{},"dariAnak":{}}'); return terbaru && terbaru.rev > (d.rev || 0) ? bersih(terbaru) : d; };
+  function siarkan(d) { pendengar.state.forEach((f) => f(d.state || {})); pendengar.dariAnak.forEach((f) => f(d.dariAnak || {})); pendengar.ringkasan.forEach((f) => f({})); pendengar.log.forEach((f) => f(d.log || {})); }
+  function simpanDemo(ubah) { const d = bacaDemo(); ubah(d); d.rev = (d.rev || 0) + 1; terbaru = d; localStorage.setItem(KUNCI, JSON.stringify(d)); if (saluran) saluran.postMessage(d); siarkan(d); return Promise.resolve(); }
+  if (saluran) saluran.onmessage = (e) => { if (!terbaru || e.data.rev > terbaru.rev) terbaru = e.data; siarkan(terbaru); };
 
   /* ---------- Akses ---------- */
   function mulai(peran) {
@@ -88,9 +89,18 @@ window.TarbiyaSinkron = (function () {
     db.ref(jalur() + "/dariAnak").on("value", (s) => f(s.val() || {}));
   }
   const hapusDariAnak = (id) => demo ? simpanDemo((d) => { delete (d.dariAnak || {})[id]; }) : db.ref(jalur() + "/dariAnak/" + id).remove();
+  /* Catatan belajar: lihat js/catatan.js */
+  const pantau = (nama) => (f) => { if (demo) { pendengar[nama].push(f); setTimeout(() => f(bacaDemo()[nama] || {}), 0); return; } db.ref(jalur() + "/" + nama).on("value", (s) => f(s.val() || {}), () => {}); };
+  const pantauLog = pantau("log"), pantauRingkasan = pantau("ringkasan");
+  function tulisLog(id, isi) {
+    const ev = { ...bersih(isi), uid: demo ? "demo" : auth.currentUser.uid };
+    if (demo) return simpanDemo((d) => { d.log = d.log || {}; d.log[id] = ev; });
+    return db.ref(jalur() + "/log/" + id).set({ ...ev, diubah: firebase.database.ServerValue.TIMESTAMP });
+  }
+  const kosongkanLogDemo = () => { const n = Object.keys(bacaDemo().log || {}).length; simpanDemo((d) => { d.log = {}; }); return n; };
   /** Jam server, supaya batas waktu tidak bergantung pada jam perangkat. */
   function sekarang() { return Date.now() + selisih; }
 
   return { terapkanKeluarga, pakaiRuang, ruang: () => idRuang, email: () => demo ? "demo" : auth.currentUser && auth.currentUser.email, mulai, pantauMasuk, masukGoogle, keluar, masukTablet, adalahOrangTua, tabletTerpasang, token, daftarTablet, buatKodePasang, hapusKodePasang,
-    pantauPerangkat, cabutPerangkat, pantauState, ubahState, kirimDariAnak, pantauDariAnak, hapusDariAnak, sekarang, uid: () => demo ? "demo" : auth.currentUser && auth.currentUser.uid };
+    pantauPerangkat, cabutPerangkat, pantauState, ubahState, kirimDariAnak, pantauDariAnak, hapusDariAnak, pantauLog, pantauRingkasan, tulisLog, kosongkanLogDemo, sekarang, uid: () => demo ? "demo" : auth.currentUser && auth.currentUser.uid };
 })();

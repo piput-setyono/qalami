@@ -38,11 +38,42 @@ window.TarbiyaSuara = (function () {
   }
   const tunggu = (p, ms) => Promise.race([p, new Promise((_, x) => setTimeout(() => x(new Error("lama")), ms))]);
 
-  function diam() { giliran++; if (sumber) { try { sumber.stop(); } catch (e) { /* sudah selesai */ } sumber = null; } if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+  function diam() { giliran++; robotBicara = null; naskahBerjalan.forEach((s) => { try { s.stop(); } catch (e) { /* selesai */ } }); naskahBerjalan = []; if (sumber) { try { sumber.stop(); } catch (e) { /* sudah selesai */ } sumber = null; } if ("speechSynthesis" in window) speechSynthesis.cancel(); }
   async function putarRekaman(id, maskot) {
     const g = giliran, data = await tunggu(ambil(id), siapPutar.has(id) ? 3000 : 7000), b = await ctx.decodeAudioData(data.slice(0));
     if (g !== giliran) return;
-    await new Promise((ok) => { sumber = ctx.createBufferSource(); sumber.buffer = b; sumber.playbackRate.value = asli.has(id) ? 1 : T.MASKOT[maskot].tinggi || 1; sumber.connect(ctx.destination); sumber.onended = ok; sumber.start(); setTimeout(ok, b.duration * 1000 + 1500); });
+    await new Promise((ok) => { sumber = ctx.createBufferSource(); sumber.buffer = b; sumber.playbackRate.value = asli.has(id) ? 1 : T.MASKOT[maskot].tinggi || 1; sumber.connect(pengukur(maskot)); sumber.onended = ok; sumber.start(); setTimeout(ok, b.duration * 1000 + 1500); });
+  }
+  /* ---------- Keras suara tiap maskot, dipakai menggerakkan mulutnya ---------- */
+  const ukur = new Map(); let robotBicara = null;
+  function pengukur(maskot) {
+    if (!ukur.has(maskot)) { const a = ctx.createAnalyser(); a.fftSize = 512; a.smoothingTimeConstant = 0.2; a.connect(ctx.destination); ukur.set(maskot, { a, d: new Float32Array(512), akhir: 0 }); }
+    return ukur.get(maskot).a;
+  }
+  /** 0 sampai 1 saat bicara, -1 saat diam. */
+  function keras(maskot) {
+    if (robotBicara === maskot) { const t = performance.now() / 1000; return 0.45 + 0.4 * Math.sin(t * 21) * Math.sin(t * 7.3); }
+    const u = ukur.get(maskot); if (!u) return -1; u.a.getFloatTimeDomainData(u.d); let n = 0; for (const x of u.d) n += x * x; n = Math.sqrt(n / u.d.length);
+    const t = performance.now(); if (n > 0.008) u.akhir = t; return t - u.akhir > 260 ? -1 : Math.min(1, n * 5.5);
+  }
+  /**
+   * Obrolan beberapa maskot dengan waktu yang pasti. Setiap baris: b = [[maskot, kalimat], ...] dimulai serentak,
+   * jeda negatif berarti menyela akhir baris sebelumnya. Mengembalikan null bila ada suara yang belum dibuat.
+   */
+  let naskahBerjalan = [];
+  async function dialog(baris) {
+    diam(); if (!ctx) return null; const g = giliran;
+    try {
+      const isi = await tunggu(Promise.all(baris.map((x) => Promise.all(x.b.map(async ([m, t]) => { const id = peta.get(kunci(m, T.bersihUcap(t))); if (!id) throw new Error("belum ada"); return { m, buf: await ctx.decodeAudioData((await ambil(id)).slice(0)) }; })))), 5000);
+      if (g !== giliran) return null; const t0 = ctx.currentTime + 0.25, mulai = []; let akhir = 0;
+      isi.forEach((x, i) => {
+        // Saat bersama-sama, kecepatan disamakan sedikit supaya selesai hampir bersamaan.
+        const d = x.map((y) => y.buf.duration).sort((a, b) => a - b), tengah = d[Math.floor(d.length / 2)], w = Math.max(0, akhir + (i ? baris[i].jeda || 0 : 0)); mulai.push(w); let ujung = w;
+        x.forEach((y) => { const s = ctx.createBufferSource(), v = ctx.createGain(), laju = x.length > 1 ? Math.max(0.9, Math.min(1.12, y.buf.duration / tengah)) : 1; s.buffer = y.buf; s.playbackRate.value = laju; v.gain.value = x.length > 1 ? 0.62 : 1; s.connect(v); v.connect(pengukur(y.m)); s.start(t0 + w); naskahBerjalan.push(s); ujung = Math.max(ujung, w + y.buf.duration / laju); });
+        akhir = ujung;
+      });
+      return { mulai, judul: baris.findIndex((x) => x.judul), detik: () => ctx.currentTime - t0, selesai: new Promise((ok) => setTimeout(ok, (akhir + 0.25) * 1000)) };
+    } catch (e) { return null; }
   }
   function suaraIndonesia() {
     const v = speechSynthesis.getVoices().filter((x) => /^id([-_]|$)/i.test(x.lang));
@@ -63,7 +94,7 @@ window.TarbiyaSuara = (function () {
       const teks = T.bersihUcap(u); if (!teks) continue;
       const id = suaraId || peta.get(kunci(m, teks));
       if (id && ctx) { try { await putarRekaman(id, m); if (g !== giliran) return; continue; } catch (e) { if (g !== giliran) return; } }
-      await robot(teks, m); if (g !== giliran) return;
+      robotBicara = m; await robot(teks, m); if (g !== giliran) return; robotBicara = null;
     }
     selesai && selesai();
   }
@@ -83,5 +114,14 @@ window.TarbiyaSuara = (function () {
     d.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x * k)) * 32767, true));
     return new Blob([v], { type: "audio/wav" });
   }
-  return { keWav, contoh, ucapkan, diam, siapkan, muat };
+  /** Denting lembut buatan browser: [detik, jenis]. Jenis 0 saat huruf muncul, 1 saat judul muncul. */
+  let dentingan = [];
+  function denting(d) {
+    if (!ctx) return; const t0 = ctx.currentTime;
+    d.forEach(([t, j]) => (j ? [523, 659, 784, 1047] : [784, 988, 1175, 1568, 1976]).forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), w = t0 + t + i * (j ? 0.07 : 0.13); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, w); g.gain.exponentialRampToValueAtTime(j ? 0.07 : 0.045, w + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, w + (j ? 1.6 : 0.7));
+      o.connect(g); g.connect(ctx.destination); o.start(w); o.stop(w + 1.8); dentingan.push(o);
+    }));
+  }
+  return { dialog, keras, denting, diam: () => { diam(); dentingan.forEach((o) => { try { o.stop(); } catch (e) { /* selesai */ } }); dentingan = []; }, keWav, contoh, ucapkan, siapkan, muat };
 })();

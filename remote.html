@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270101f" />
+  <link rel="stylesheet" href="css/style.css?v=20270101g" />
   <title>QALAMI — Remote Orang Tua</title>
 </head>
 <body class="ortu">
@@ -62,6 +62,7 @@
         <label class="centang izin"><input id="anakRekam" type="checkbox" /><span><strong>Izinkan rekam hafalan</strong><br />Suara anak disimpan di folder Drive keluarga dengan kode peserta, bukan nama.</span></label>
         <div id="barisStatus" class="input-group" hidden><label for="anakStatus">Status</label><select id="anakStatus"><option>Aktif</option><option>Nonaktif</option></select></div>
         <button id="simpanAnak" class="btn btn-utama penuh">Simpan data anak</button></section>
+      <p class="ket">Catatan belajar tersimpan di Firebase dan disalin otomatis ke Spreadsheet. <span id="infoSalin" role="status"></span></p>
       <button id="mulaiNol" class="tautan">Mulai bintang dan tiket dari nol</button>
     </main>
 
@@ -94,15 +95,16 @@
     <nav class="navigasi" aria-label="Menu utama"><button data-ke="belajar" data-ikon="belajar" class="aktif"><span>Belajar</span></button><button data-ke="kotak" data-ikon="kotak"><span>Kotak masuk</span><b id="jumlahKotak" hidden>0</b></button><button data-ke="anak" data-ikon="anak"><span>Anak</span></button><button data-ke="lain" data-ikon="lain"><span>Lainnya</span></button></nav>
   </div>
   <div id="kabar" class="toast" role="status"></div>
-  <script src="js/vendor/qrcode.js?v=20270101f"></script>
+  <script src="js/vendor/qrcode.js?v=20270101g"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270101f"></script>
-  <script src="js/sinkron.js?v=20270101f"></script>
-  <script src="js/api.js?v=20270101f"></script>
-  <script src="js/suara.js?v=20270101f"></script>
-  <script src="js/rekam.js?v=20270101f"></script>
-  <script src="js/remote.js?v=20270101f"></script>
+  <script src="js/config.js?v=20270101g"></script>
+  <script src="js/sinkron.js?v=20270101g"></script>
+  <script src="js/catatan.js?v=20270101g"></script>
+  <script src="js/api.js?v=20270101g"></script>
+  <script src="js/suara.js?v=20270101g"></script>
+  <script src="js/rekam.js?v=20270101g"></script>
+  <script src="js/remote.js?v=20270101g"></script>
 </body>
 </html>

@@ -46,6 +46,23 @@
             ".write": "auth != null && !data.exists() && root.child('rooms').child($roomId).child('devices').child(auth.uid).exists() && root.child('keluarga').child($roomId).child('aktif').val() === true",
             ".validate": "newData.child('uid').val() === auth.uid && newData.child('jenis').isString() && (!newData.child('teks').exists() || (newData.child('teks').isString() && newData.child('teks').val().length <= 300))"
           }
+        },
+        "log": {
+          ".indexOn": [
+            "diubah",
+            "waktu"
+          ],
+          ".write": "auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === $roomId && root.child('keluarga').child($roomId).child('aktif').val() === true",
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('rooms').child($roomId).child('devices').child(auth.uid).exists() && root.child('keluarga').child($roomId).child('aktif').val() === true && newData.child('uid').val() === auth.uid && newData.child('tipe').val() === 'Pilihan Ganda' && newData.child('sabar').val() === 0 && !newData.child('terpakai').exists() && newData.child('hari').isString() && newData.child('hari').val().matches(/^20[0-9]{6}$/) && newData.child('percobaan').isNumber() && newData.child('percobaan').val() >= 1 && (newData.child('bintang').val() === 0 || ($id === 'pg-' + newData.child('anak').val() + '-' + newData.child('hari').val() + '-' + newData.child('soal').val() && ((newData.child('percobaan').val() === 1 && newData.child('bintang').val() === 3) || (newData.child('percobaan').val() === 2 && newData.child('bintang').val() === 2) || (newData.child('percobaan').val() > 2 && newData.child('bintang').val() === 1))))",
+            ".validate": "newData.child('anak').isString() && newData.child('anak').val().length <= 64 && newData.child('soal').isString() && newData.child('soal').val().length <= 64 && newData.child('tipe').isString() && newData.child('tipe').val().length <= 40 && newData.child('bintang').isNumber() && newData.child('bintang').val() >= 0 && newData.child('bintang').val() <= 3 && (newData.child('sabar').val() === 0 || newData.child('sabar').val() === 1) && newData.child('waktu').isNumber() && newData.child('waktu').val() <= now + 86400000 && newData.child('diubah').val() === now && (!newData.child('catatan').exists() || (newData.child('catatan').isString() && newData.child('catatan').val().length <= 300))"
+          }
+        },
+        "ringkasan": {
+          ".write": "auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === $roomId && root.child('keluarga').child($roomId).child('aktif').val() === true"
+        },
+        "arsip": {
+          ".write": "auth != null && auth.token.email != null && auth.token.email_verified === true && root.child('anggota').child(auth.token.email.toLowerCase().replace('.', ',')).child('ruang').val() === $roomId && root.child('keluarga').child($roomId).child('aktif').val() === true"
         }
       }
     }

@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270101f" />
+  <link rel="stylesheet" href="css/style.css?v=20270101g" />
   <title>QALAMI — Layar Anak</title>
 </head>
 <body class="child-body" data-zona="TK">
@@ -87,18 +87,22 @@
     </nav>
   </div>
 
+  <div id="layarPembuka" class="fullscreen-overlay" hidden><div><img id="logoPembuka" src="assets/logo-qalami.webp" alt="QALAMI" hidden /><canvas id="filmPembuka" width="900" height="900" role="img" aria-label="Qais, Lala, dan Mimi membuka buku"></canvas><br /><button id="lewati" class="btn btn-putih">Lewati</button></div></div>
   <div id="layarMulai" class="fullscreen-overlay"><div><img src="assets/logo-qalami.webp" alt="QALAMI" /><br /><button id="tombolMulai" class="btn btn-utama besar">Mulai</button></div></div>
   <div id="raya" class="fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="rayaJudul" hidden><div class="panel sempit"><img id="rayaMaskot" src="assets/mascots/lala_happy.webp" alt="" /><div id="rayaBintang"></div><h2 id="rayaJudul"></h2><p id="rayaCatatan"></p><p id="rayaSabar" class="hitung" hidden>💛 +1 Bintang Sabar</p><div id="rayaSarang"></div><button id="tutupRaya" class="btn btn-utama besar">Lanjut</button></div></div>
-  <div id="istirahat" class="fullscreen-overlay malam" role="dialog" aria-modal="true" aria-labelledby="judulIstirahat" hidden><div><img src="assets/mascots/mimi_sleep.webp" alt="Mimi sedang tidur" /><h2 id="judulIstirahat">Waktunya istirahat</h2><p>Mimi juga sedang tidur. Nanti kita belajar lagi bersama Ayah dan Bunda ya!</p></div></div>
+  <div id="istirahat" class="fullscreen-overlay malam" role="dialog" aria-modal="true" aria-labelledby="judulIstirahat" hidden><div><img id="maskotTidur" src="assets/mascots/mimi_sleep.webp" alt="Mimi sedang tidur" /><h2 id="judulIstirahat">Waktunya istirahat</h2><p>Mimi juga sedang tidur. Nanti kita belajar lagi bersama Ayah dan Bunda ya!</p></div></div>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270101f"></script>
-  <script src="js/sinkron.js?v=20270101f"></script>
-  <script src="js/api.js?v=20270101f"></script>
-  <script src="js/suara.js?v=20270101f"></script>
-  <script src="js/rekam.js?v=20270101f"></script>
-  <script src="js/penjaga.js?v=20270101f"></script>
-  <script src="js/anak.js?v=20270101f"></script>
+  <script src="js/config.js?v=20270101g"></script>
+  <script src="js/sinkron.js?v=20270101g"></script>
+  <script src="js/catatan.js?v=20270101g"></script>
+  <script src="js/api.js?v=20270101g"></script>
+  <script src="js/suara.js?v=20270101g"></script>
+  <script src="js/boneka.js?v=20270101g"></script>
+  <script src="js/pembuka.js?v=20270101g"></script>
+  <script src="js/rekam.js?v=20270101g"></script>
+  <script src="js/penjaga.js?v=20270101g"></script>
+  <script src="js/anak.js?v=20270101g"></script>
 </body>
 </html>

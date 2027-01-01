@@ -30,9 +30,9 @@ window.TARBIYA = {
   LAPOR_MULAI_PERCOBAAN: 3,
 
   MASKOT: {
-    qais: { nama: "Qais", sifat: "Jujur & bersemangat", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 1.0, nada: 0.95, tinggi: 1.05 },
-    lala: { nama: "Lala", sifat: "Penyayang & lemah lembut", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 0.92, nada: 1.15, tinggi: 1.04 },
-    mimi: { nama: "Mimi", sifat: "Ceria & lucu", pose: ["idle", "talk", "happy", "encourage", "sleep"], laju: 1.08, nada: 1.35, tinggi: 1.14 }
+    qais: { nama: "Qais", sifat: "Jujur & bersemangat", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 1.0, nada: 0.95, tinggi: 1 },
+    lala: { nama: "Lala", sifat: "Penyayang & lemah lembut", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 0.92, nada: 1.15, tinggi: 1 },
+    mimi: { nama: "Mimi", sifat: "Ceria & lucu", pose: ["idle", "talk", "happy", "encourage", "sleep"], laju: 1.08, nada: 1.35, tinggi: 1 }
   },
 
   // Al-Fatihah dan 37 surat Juz 30
@@ -216,7 +216,10 @@ window.TARBIYA.UCAPAN = {
   petunjuk: { qais: "Ini petunjuknya:", lala: "Ini petunjuknya:" },
   baik: { qais: "Yuk kita pakai kata-kata yang baik. Kata yang baik membuat hati teman jadi senang.", lala: "Yuk kita pakai kata-kata yang baik. Kata yang baik membuat hati teman jadi senang." },
   luar: { qais: "Itu kita obrolkan nanti bersama Ayah dan Bunda ya. Sekarang yuk kembali belajar!", lala: "Itu kita obrolkan nanti bersama Ayah dan Bunda ya. Sekarang yuk kembali belajar!" },
-  penting: { qais: "Terima kasih sudah bercerita. Kamu tidak sendirian. Yuk, sekarang temui Ayah, Bunda, atau orang dewasa lain yang kamu percaya, lalu ceritakan ya.", lala: "Terima kasih sudah bercerita. Kamu tidak sendirian. Yuk, sekarang temui Ayah, Bunda, atau orang dewasa lain yang kamu percaya, lalu ceritakan ya." }
+  penting: { qais: "Terima kasih sudah bercerita. Kamu tidak sendirian. Yuk, sekarang temui Ayah, Bunda, atau orang dewasa lain yang kamu percaya, lalu ceritakan ya.", lala: "Terima kasih sudah bercerita. Kamu tidak sendirian. Yuk, sekarang temui Ayah, Bunda, atau orang dewasa lain yang kamu percaya, lalu ceritakan ya." },
+  buka1: { mimi: "Bzzz! Buku apa itu, Qais?" }, buka2: { qais: "Sabar, Mimi! Kita buka pelan-pelan ya." }, buka3: { lala: "Wah, hurufnya beterbangan!" }, buka4: { mimi: "Hihihi, geli!" },
+  buka5: { qais: "Selamat datang di...", lala: "Selamat datang di...", mimi: "Selamat datang di..." }, buka6: { qais: "Qalami! Pena Ilmu!", lala: "Qalami! Pena Ilmu!", mimi: "Qalami! Pena Ilmu!" },
+  buka7: { lala: "Eh, Mimi! Bukunya jangan diduduki!" }, buka8: { mimi: "Hihihi, maaf! Yuk belajar!" }
 };
 /** Tulisan Arab tidak pernah dibacakan suara robot atau AI. */
 window.TARBIYA.bersihUcap = (t) => String(t || "").replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g, " ").replace(/\s+/g, " ").trim();

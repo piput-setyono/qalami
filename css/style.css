@@ -127,3 +127,5 @@ progress { width: 100%; height: 12px; accent-color: var(--rumput-tua); } #qr { m
 /* ================= Beranda ================= */
 .landing-wrap { max-width: 760px; margin: 0 auto; padding: 28px 18px; text-align: center; } .logo-preview { width: 230px; } .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 20px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+#layarPembuka { background: linear-gradient(var(--langit), var(--langit-muda)); z-index: 860; padding: 12px; } #filmPembuka { width: min(92vw, calc(100dvh - 110px), 640px); aspect-ratio: 1; } #logoPembuka { width: min(330px, 70vw); }
+.berdiri, #raya .panel, #istirahat > div { position: relative; } .boneka { position: absolute; object-fit: contain; pointer-events: none; } .berdiri .boneka { object-position: bottom; } .boneka[hidden] { display: none; }
