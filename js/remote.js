@@ -284,7 +284,8 @@
     isiSoal("Instruksi_Suara"); isiSoal("Petunjuk", (q) => /^TK/.test(q.ID)); Object.keys(T.UCAPAN).filter((k) => !utama.includes(k)).forEach(isi); return d;
   }
   let dipakaiKustom = new Set();
-  const belumAda = () => daftarUcapan().filter(([m, t]) => !dipakaiKustom.has(m) && !suaraAda.has(m + "|" + t));
+  const teksPembuka = new Set(Object.keys(T.UCAPAN).filter((k) => /^buka/.test(k)).flatMap((k) => Object.values(T.UCAPAN[k]).map(T.bersihUcap))), pembukaDulu = ([, t]) => teksPembuka.has(t) ? 1 : 0;
+  const belumAda = () => daftarUcapan().filter(([m, t]) => !dipakaiKustom.has(m) && !suaraAda.has(m + "|" + t)).sort((a, b) => pembukaDulu(b) - pembukaDulu(a));
   function hitungSuara() {
     const semua = daftarUcapan().filter(([m]) => !dipakaiKustom.has(m)).length, belum = belumAda().length; $("majuSuara").max = semua; $("majuSuara").value = semua - belum; $("buatSuara").hidden = !suaraAktif || !belum;
     $("infoSuara").textContent = !suaraAktif ? "Isi kunci Gemini di bawah agar maskot memakai suara TTS. Sekarang masih memakai suara browser." : belum ? semua - belum + " dari " + semua + " ucapan sudah punya suara. Biarkan halaman ini terbuka selama proses." : "Semua " + semua + " ucapan sudah punya suara.";
