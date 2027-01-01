@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270102c" />
+  <link rel="stylesheet" href="css/style.css?v=20270102d" />
   <title>QALAMI — Remote Orang Tua</title>
 </head>
 <body class="ortu">
@@ -113,7 +113,7 @@
         <div class="input-group"><label for="soalPetunjuk">Petunjuk saat anak salah (boleh kosong)</label><textarea id="soalPetunjuk" rows="2" maxlength="200"></textarea></div>
         <div class="input-group"><label for="soalInstruksi">Yang dibacakan maskot</label><textarea id="soalInstruksi" rows="2" maxlength="300" placeholder="Kosongkan bila sama dengan soal"></textarea></div>
       </section><button id="simpanSoal" class="btn btn-utama penuh">Simpan soal</button><button id="matikanSoal" type="button" class="btn btn-putih penuh" hidden>Nonaktifkan soal</button></form></main>
-    <main id="hal-pustaka" class="hal" data-hal="pustaka" hidden><button id="kembaliPustaka" class="tautan rataKiri">Kembali ke Belajar</button><h1>Perpustakaan materi</h1>
+    <main id="hal-pustaka" class="hal" data-hal="pustaka" hidden><button id="kembaliPustaka" class="tautan rataKiri">Kembali ke Belajar</button><h1>Perpustakaan materi</h1><p id="materiKabar" class="panel" role="status" hidden></p>
       <details id="kotakUnggah" class="panel"><summary>Unggah materi baru</summary><form id="formPustaka" class="tumpuk"><p class="ket">PDF, foto, PPTX, atau DOCX, paling besar 8 MB. Isinya dibaca Gemini untuk dipilah, jadi jangan unggah rapor atau daftar nama siswa.</p>
         <button id="pilihMateri" type="button" class="btn btn-putih penuh">Pilih file</button><input id="fileMateri" type="file" accept=".pdf,.pptx,.docx,.txt,image/*" hidden /><p id="infoMateri" class="ket" role="status">Belum ada file.</p>
         <div class="input-group"><label for="pustakaJenjang">Jenjang</label><select id="pustakaJenjang"><option>TK</option><option>MI</option><option>SDIT</option></select></div>
@@ -137,21 +137,21 @@
     <nav class="navigasi" aria-label="Menu utama"><button data-ke="belajar" data-ikon="belajar" class="aktif"><span>Belajar</span></button><button data-ke="kotak" data-ikon="kotak"><span>Kotak masuk</span><b id="jumlahKotak" hidden>0</b></button><button data-ke="anak" data-ikon="anak"><span>Anak</span></button><button data-ke="lain" data-ikon="lain"><span>Lainnya</span></button></nav>
   </div>
   <div id="kabar" class="toast" role="status"></div>
-  <script src="js/vendor/qrcode.js?v=20270102c"></script>
+  <script src="js/vendor/qrcode.js?v=20270102d"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270102c"></script>
-  <script src="js/sinkron.js?v=20270102c"></script>
-  <script src="js/catatan.js?v=20270102c"></script>
-  <script src="js/api.js?v=20270102c"></script>
-  <script src="js/tanyajawab.js?v=20270102c"></script>
-  <script src="js/suara.js?v=20270102c"></script>
-  <script src="js/rekam.js?v=20270102c"></script>
-  <script src="js/matematika-acak.js?v=20270102c"></script>
-  <script src="js/koding.js?v=20270102c"></script>
-  <script src="js/koding-acak.js?v=20270102c"></script>
-  <script src="js/dokumen.js?v=20270102c"></script>
-  <script src="js/remote.js?v=20270102c"></script>
+  <script src="js/config.js?v=20270102d"></script>
+  <script src="js/sinkron.js?v=20270102d"></script>
+  <script src="js/catatan.js?v=20270102d"></script>
+  <script src="js/api.js?v=20270102d"></script>
+  <script src="js/tanyajawab.js?v=20270102d"></script>
+  <script src="js/suara.js?v=20270102d"></script>
+  <script src="js/rekam.js?v=20270102d"></script>
+  <script src="js/matematika-acak.js?v=20270102d"></script>
+  <script src="js/koding.js?v=20270102d"></script>
+  <script src="js/koding-acak.js?v=20270102d"></script>
+  <script src="js/dokumen.js?v=20270102d"></script>
+  <script src="js/remote.js?v=20270102d"></script>
 </body>
 </html>

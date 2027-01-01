@@ -195,7 +195,7 @@
   }
   async function susunKuis(isi, x) {
     kabar("Gemini menyusun soal..."); const r = await api("soal_susun", { jenjang: x.jenjang, kelas: x.kelas, kategori: [].concat(x.kategori)[0] || "Umum", jumlah: 5, ...isi }); if (!r.soal.length) throw new Error("Soal yang sama sudah pernah dibuat.");
-    const a = aktif(), lihat = a && a.jenjang === x.jenjang && x.kelas.includes(a.kelas); await muatSoal(true); kabar(r.soal.length + " soal siap diperiksa" + (lihat ? "" : ". Pilih anak " + namaKelas(x) + " untuk melihatnya")); if (lihat) { ke("belajar"); $("kotakDraf").open = true; gambarDraf(); $("kotakDraf").scrollIntoView(); }
+    $("materiKabar").textContent = r.soal.length + " soal dari \u201c" + x.judul + "\u201d siap diperiksa. Pilih anak " + namaKelas(x) + " di atas, lalu buka Belajar."; $("materiKabar").hidden = false; const a = aktif(), lihat = a && a.jenjang === x.jenjang && x.kelas.includes(a.kelas); await muatSoal(true); kabar(r.soal.length + " soal siap diperiksa" + (lihat ? "" : ". Pilih anak " + namaKelas(x) + " untuk melihatnya")); if (lihat) { ke("belajar"); $("kotakDraf").open = true; gambarDraf(); $("kotakDraf").scrollIntoView(); }
   }
   function gambarPustaka() {
     const kat = [...new Set(pustaka.materi.flatMap((m) => m.kategori))].sort(); if (!kat.includes(saringPustaka)) saringPustaka = "";
@@ -433,7 +433,8 @@
   $("kirimUcapan").onclick = (e) => jalankan(e.currentTarget, async () => { const t = $("ucapan").value.trim(); if (!t) throw new Error("Tulis pesannya dulu."); await sampaikan(document.querySelector("[name=maskot]:checked").value, t); $("ucapan").value = ""; kabar("Pesan disampaikan"); });
 
   let soalSemua = null;
-  async function muatSuara() { try { const r = await API.panggil("suara_daftar"); if (!r.ok) return; suaraAktif = r.aktif; suaraAda = new Set(r.suara.filter((x) => x.cocok !== false).map((x) => x.maskot + "|" + x.teks)); gambarSuara(r); if (r.pilihan) gambarKustom(r); hitungSuara(); } catch (e) { $("infoSuara").textContent = "Daftar suara belum termuat."; } }
+  let suaraDicek = false;
+  async function muatSuara() { try { const r = await API.panggil("suara_daftar"); if (!r.ok) return; suaraDicek = true; suaraAktif = r.aktif; suaraAda = new Set(r.suara.filter((x) => x.cocok !== false).map((x) => x.maskot + "|" + x.teks)); gambarSuara(r); if (r.pilihan) gambarKustom(r); hitungSuara(); } catch (e) { $("infoSuara").textContent = "Daftar suara belum termuat."; } }
   /** Ucapan yang paling sering terdengar dibuat lebih dulu. */
   function daftarUcapan() {
     const d = [], lihat = new Set(), tambah = (m, t) => { t = T.bersihUcap(t); const k = m + "|" + t; if (t.length > 1 && T.MASKOT[m] && !lihat.has(k)) { lihat.add(k); d.push([m, t]); } };
@@ -447,7 +448,7 @@
   const belumAda = () => daftarUcapan().filter(([m, t]) => !dipakaiKustom.has(m) && !suaraAda.has(m + "|" + t)).sort((a, b) => pembukaDulu(b) - pembukaDulu(a));
   function hitungSuara() {
     const semua = daftarUcapan().filter(([m]) => !dipakaiKustom.has(m)).length, belum = belumAda().length; $("majuSuara").max = semua; $("majuSuara").value = semua - belum; $("buatSuara").hidden = !suaraAktif || !belum;
-    $("infoSuara").textContent = !suaraAktif ? "Isi kunci Gemini di bawah agar maskot memakai suara TTS. Sekarang masih memakai suara browser." : belum ? semua - belum + " dari " + semua + " ucapan sudah punya suara. Biarkan halaman ini terbuka selama proses." : "Semua " + semua + " ucapan sudah punya suara.";
+    $("infoSuara").textContent = !suaraDicek ? "Memuat daftar suara..." : !suaraAktif ? "Isi kunci Gemini di bawah agar maskot memakai suara TTS. Sekarang masih memakai suara browser." : belum ? semua - belum + " dari " + semua + " ucapan sudah punya suara. Biarkan halaman ini terbuka selama proses." : "Semua " + semua + " ucapan sudah punya suara.";
   }
   /** ulang: nama maskot yang semua suaranya dibuat baru. Tanpa itu, hanya ucapan yang belum ada. */
   async function buatSuara(ulang) {
