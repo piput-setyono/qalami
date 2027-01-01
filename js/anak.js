@@ -45,8 +45,8 @@
     const anakLama = state.anakAktif && state.anakAktif.id;
     state = baru || {};
     const a = state.anakAktif;
-    if (state.modeId !== modeIdTerakhir) { modeIdTerakhir = state.modeId; tab = ["belajar", "hijaiyah", "tanya", "baca"].includes(state.mode) ? state.mode : "belajar"; if (state.mode !== "baca") tutupBuku(); }
-    gambarRak(); document.body.dataset.zona = a ? a.jenjang : "TK";
+    if (state.modeId !== modeIdTerakhir) { modeIdTerakhir = state.modeId; tab = ["belajar", "hijaiyah", "tanya", "baca", "koding"].includes(state.mode) ? state.mode : "belajar"; if (state.mode !== "baca") tutupBuku(); tutupKoding(); }
+    gambarRak(); gambarKoding(); document.body.dataset.zona = a ? a.jenjang : "TK";
     $("namaAnak").textContent = a ? a.nama : "Menunggu giliran";
     $("zona").textContent = a ? a.jenjang + (a.kelas ? " " + a.kelas : "") : "-";
     $("tabTanya").textContent = "Tanya " + T.MASKOT[T.temanAnak(a)].nama;
@@ -59,6 +59,52 @@
     gambarMode();
     if (sudahMulai) putarPesan();
   }
+
+  /* ================= Koding ================= */
+  const KD = window.TarbiyaKoding; let tingkat = null, program = [], tujuan = null, jalanKoding = 0, gagalKoding = 0, kodingTampil = "", ditolak = null;
+  const BALOK = { U: ["atas", "Atas"], D: ["bawahPanah", "Bawah"], L: ["kiri", "Kiri"], R: ["kanan", "Kanan"], A: ["bunga", "Ambil"], J: ["bunga", "Jika ada, ambil"], X: ["putaran", "Ulangi"] };
+  const kunciKoding = () => "koding_" + (state.anakAktif ? state.anakAktif.id : ""), tamat = () => { try { return JSON.parse(ingat(kunciKoding()) || "[]"); } catch (e) { return []; } };
+  function gambarKoding() {
+    const a = state.anakAktif, mati = !a || state.koding === false; $("tabKoding").hidden = mati; if (mati) { if (tab === "koding") tab = "belajar"; tutupKoding(); return; }
+    const t = tamat(), k = a.id + a.jenjang + a.kelas + t.length; if (k === kodingTampil) return; kodingTampil = k;
+    $("daftarKoding").replaceChildren(...KD.babUntuk(a.jenjang, a.kelas).map((b) => {
+      const c = document.createElement("section"), h = document.createElement("h3"), p = document.createElement("p"), g = document.createElement("div"); c.className = "babKoding"; h.textContent = b.judul; p.textContent = b.arti; g.className = "tingkat";
+      b.tingkat.forEach((x, i) => { const n = document.createElement("button"), sudah = t.includes(x.id); n.type = "button"; n.textContent = sudah ? "⭐" : x.no; n.className = sudah ? "selesai" : ""; n.disabled = i > 0 && !sudah && !t.includes(b.tingkat[i - 1].id); n.setAttribute("aria-label", b.judul + " tingkat " + x.no + (sudah ? ", selesai" : n.disabled ? ", terkunci" : "")); n.onclick = () => bukaTingkat(x); g.append(n); }); c.append(h, p, g); return c; }));
+  }
+  function bukaTingkat(x) { tingkat = x; gagalKoding = 0; program = JSON.parse(JSON.stringify(x.mulai || [])); tujuan = null; ditolak = null; jalanKoding++; SU.diam(); $("kodingJudul").textContent = x.bab.judul + " " + x.no; $("kodingKabar").textContent = x.bab.arti; tampil("koding", true); gambarPeta(); gambarProgram(); }
+  function tutupKoding() { if (!tingkat) return; tingkat = null; jalanKoding++; tampil("koding", false); SU.diam(); }
+  function gambarPeta() {
+    const P = tingkat.peta, g = document.createElement("div"), m = document.createElement("img"); g.className = "petak"; $("kodingPeta").style.setProperty("--n", P[0].length); $("kodingPeta").style.setProperty("--b", P.length);
+    P.forEach((b, i) => [...b].forEach((k, j) => { const s = document.createElement("span"); if (k === "#") s.className = "semak"; if (k === "H") { s.className = "sarangMimi"; s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500c5 0 7.500 4 8.500 8.500.800 4-1 10-8.500 10s-9.300-6-8.500-10C4.500 6.500 7 2.500 12 2.500z" fill="#d98e1f"/><path d="M5 8.500h14M3.800 13h16.400M5.200 17.500h13.600" stroke="#8a5510" stroke-width="1.600"/><circle cx="12" cy="15" r="2.600" fill="#5b3608"/></svg>'; } if (k === "B") { s.className = "kembang"; s.dataset.di = i + "," + j; s.innerHTML = T.ikon("bunga"); } if (k === "M") { m.style.setProperty("--r", i); m.style.setProperty("--c", j); } g.append(s); }));
+    m.src = T.gambarMaskot("mimi", "idle"); m.alt = ""; m.id = "mimiKoding"; g.append(m); $("kodingPeta").setAttribute("aria-label", "Taman " + P.length + " baris " + P[0].length + " kolom. Mimi harus sampai ke sarang."); $("kodingPeta").replaceChildren(g);
+  }
+  const isiTujuan = () => tujuan === null ? program : program[tujuan].isi;
+  function gambarProgram(kini, salah) {
+    const buat = (k, kelas, f, label) => { const b = document.createElement("button"); b.type = "button"; b.className = "balok " + (k === "A" || k === "J" ? "ambil " : "") + kelas; b.innerHTML = T.ikon(BALOK[k][0]); if (k === "J" || k === "A") b.append(k === "J" ? "Jika" : "Ambil"); b.setAttribute("aria-label", label || BALOK[k][1]); b.onclick = f; return b; }, tanda = (i, j) => (kini && kini[0] === i && kini[1] === j ? (salah ? "keliru" : "jalan") : ditolak && !kini && ditolak[0] === i && ditolak[1] === j ? "keliru" : ""), hapus = (d, i, dalam) => (e) => { e.stopPropagation(); ditolak = null; d.splice(i, 1); if (dalam !== undefined) tujuan = dalam; else if (tujuan !== null && i < tujuan) tujuan--; gambarProgram(); };
+    $("kodingProgram").replaceChildren(...program.map((k, i) => {
+      if (!k.isi) return buat(k, tanda(i, -1), hapus(program, i), "Hapus " + BALOK[k][1]);
+      const w = document.createElement("div"), n = document.createElement("button"), h = document.createElement("button"); w.className = "ulangan" + (tujuan === i ? " tujuan" : ""); n.type = h.type = "button"; n.className = "balok ulang"; n.innerHTML = T.ikon("putaran"); n.append(k.n + "×"); n.setAttribute("aria-label", "Ulangi " + k.n + " kali. Ketuk untuk mengganti jumlah"); n.onclick = (e) => { e.stopPropagation(); ditolak = null; k.n = k.n >= 5 ? 2 : k.n + 1; tujuan = i; gambarProgram(); };
+      h.className = "balok hapusUlang"; h.innerHTML = T.ikon("hapus"); h.setAttribute("aria-label", "Hapus balok Ulangi"); h.onclick = (e) => { e.stopPropagation(); ditolak = null; program.splice(i, 1); tujuan = null; gambarProgram(); }; w.onclick = (e) => { e.stopPropagation(); tujuan = i; gambarProgram(); }; w.append(n, ...k.isi.map((y, j) => buat(y, tanda(i, j), hapus(k.isi, j, i), "Hapus " + BALOK[y][1])), h); return w; }));
+    $("kodingProgram").classList.toggle("tujuan", tujuan === null && program.some((k) => k.isi)); const pakai = KD.jumlahBalok(program); $("kodingSisa").textContent = pakai + " dari " + tingkat.maks + " balok"; const jalan = Boolean(kini);
+    $("kodingAlat").replaceChildren(...tingkat.bab.alat.map((k) => { const b = buat(k, k === "X" ? "ulang" : "", () => { ditolak = null; if (k === "X") { program.push({ n: 2, isi: [] }); tujuan = program.length - 1; $("kodingKabar").textContent = "Masukkan panah ke dalam balok kuning. Ketuk angkanya untuk mengganti jumlah ulangan."; } else isiTujuan().push(k); gambarProgram(); }); if (k === "X") b.append("Ulangi"); b.disabled = jalan || pakai >= tingkat.maks || (k === "X" && pakai + 2 > tingkat.maks); return b; }));
+    $("kodingJalan").disabled = jalan || !pakai; $("kodingKosong").disabled = jalan || !program.length; document.querySelectorAll("#kodingProgram button").forEach((b) => { b.disabled = jalan; });
+  }
+  $("kodingProgram").onclick = () => { if (tujuan !== null) { tujuan = null; gambarProgram(); } };
+  const ucapMimi = (k) => { const u = U(k, "mimi"); if (SU.punya("mimi", T.bersihUcap(u))) SU.ucapkan(u, "mimi"); };
+  async function jalankanKoding() {
+    const x = tingkat, n = ++jalanKoding, r = KD.jalankan(x, program), jeda = (ms) => new Promise((ok) => setTimeout(ok, ms)); ditolak = null; gambarPeta(); const m = $("mimiKoding"); SU.diam(); $("kodingKabar").textContent = "Mimi menjalankan perintahmu..."; gambarProgram([-1, -1]); await jeda(250);
+    for (let i = 0; i < r.langkah.length; i++) {
+      if (n !== jalanKoding) return; const s = r.langkah[i], akhir = i === r.langkah.length - 1, salah = akhir && ["semak", "keluar", "kosong"].includes(r.hasil); gambarProgram(s.balok, salah); if (salah) { ditolak = s.balok; m.classList.add("guncang"); } else { m.style.setProperty("--r", s.r); m.style.setProperty("--c", s.c); } await jeda(430);
+      if (s.ambil) { const b = document.querySelector('#kodingPeta [data-di="' + s.ambil + '"]'); if (b) b.classList.add("diambil"); }
+    }
+    if (n !== jalanKoding) return; gambarProgram();
+    if (r.hasil !== "sampai") { gagalKoding++; $("kodingKabar").textContent = KD.KABAR[r.hasil]; ucapMimi("kodingCoba"); return; }
+    m.src = T.gambarMaskot("mimi", "happy"); ucapMimi("kodingHebat"); const t = tamat(), baru = !t.includes(x.id), b = x.bab.tingkat, lanjut = b[b.indexOf(x) + 1]; $("kodingKabar").textContent = "Hore, Mimi sampai di sarang!" + (lanjut ? " Lanjut ke tingkat " + lanjut.no + "..." : " Bab " + x.bab.judul + " selesai!");
+    if (baru) { ingat(kunciKoding(), JSON.stringify(t.concat(x.id))); gambarKoding(); const a = state.anakAktif;
+      try { const h = await API.catat("log_jawaban", { idKejadian: "pg-" + T.idBaru("k"), idAnak: a.id, idSoal: x.id, kategori: "Koding", percobaan: gagalKoding + 1, waktu: S.sekarang() }); if (h.ok) { pasangBintang(h.summary); if (h.bintang > 0) $("kodingKabar").textContent += " +" + h.bintang + " bintang"; S.kirimDariAnak({ jenis: "hasil", idAnak: a.id, teks: "Koding " + x.bab.judul + " " + x.no + " selesai, +" + h.bintang + " bintang" }).catch(() => {}); } } catch (e) { /* tersimpan di antrean */ } }
+    $("kodingJalan").disabled = true; await jeda(2600); if (n !== jalanKoding) return; if (lanjut) bukaTingkat(lanjut); else tutupKoding();
+  }
+  $("kodingJalan").onclick = jalankanKoding; $("kodingKosong").onclick = () => { program = []; tujuan = null; ditolak = null; gambarPeta(); gambarProgram(); }; $("tutupKoding").onclick = tutupKoding;
 
   /* ================= Rak bacaan ================= */
   let bukuKini = null, lembarKini = 0, rakTampil = "";
@@ -112,11 +158,11 @@
   function gambarMode() {
     const m = modeNyata();
     tampil("istirahat", m === "istirahat");
-    [["belajar", "vBelajar"], ["hijaiyah", "vHijaiyah"], ["tanya", "vTanya"], ["baca", "vBaca"], ["mewarnai", "vWarna"]].forEach(([k, v]) => tampil(v, m === k));
+    [["belajar", "vBelajar"], ["hijaiyah", "vHijaiyah"], ["tanya", "vTanya"], ["baca", "vBaca"], ["koding", "vKoding"], ["mewarnai", "vWarna"]].forEach(([k, v]) => tampil(v, m === k));
     document.querySelectorAll("[data-tab]").forEach((b) => { b.classList.toggle("aktif", b.dataset.tab === m); b.disabled = m === "mewarnai" || m === "istirahat"; });
     $("mintaWarna").disabled = m === "mewarnai" || m === "istirahat";
     if (m === "mewarnai" && sesiWarna !== state.mewarnai.sesiId) { sesiWarna = state.mewarnai.sesiId; gambarPola(); }
-    if (m === "istirahat" || m === "mewarnai") tutupBuku(); if (m === "istirahat") { SU.diam(); $("murottal").pause(); RK.berhenti(); }
+    if (m === "istirahat" || m === "mewarnai") { tutupBuku(); tutupKoding(); } if (m === "istirahat") { SU.diam(); $("murottal").pause(); RK.berhenti(); }
     if (m === "belajar") siapkanTulis();
     detak();
   }

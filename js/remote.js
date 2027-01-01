@@ -32,7 +32,7 @@
   document.querySelectorAll("[data-keluar]").forEach((b) => { b.onclick = async () => { await S.keluar(); location.reload(); }; });
 
   async function buka() {
-    S.pantauState((s) => { state = s; SU.aturNada(s.nadaSuara); document.querySelectorAll("#pilihSuara [data-nada]").forEach((x) => { x.value = nilaiNada(x.dataset.nada); }); $("izinSuara").checked = Boolean(s.tanyaSuara); gambarAnak(); gambarTampil(); muatSoal(); });
+    S.pantauState((s) => { state = s; SU.aturNada(s.nadaSuara); document.querySelectorAll("#pilihSuara [data-nada]").forEach((x) => { x.value = nilaiNada(x.dataset.nada); }); $("izinSuara").checked = Boolean(s.tanyaSuara); $("izinKoding").checked = s.koding !== false; gambarAnak(); gambarTampil(); muatSoal(); });
     S.pantauDariAnak((k) => { kiriman = k; gambarKotak(); });
     S.pantauPerangkat(gambarPerangkat); muatSuara();
     S.pantauTanyaJawab((d) => { tj = d; tjSiap = true; gambarJawaban(); hitungSuara(); gambarKotak(); });
@@ -354,6 +354,7 @@
   $("pakaiSemuaJawab").onclick = (e) => jalankan(e.currentTarget, async () => { const u = TJ.BAWAAN.filter((x) => !tj[x.id]); if (!confirm("Pakai " + u.length + " jawaban sekaligus? Sebaiknya dibaca dulu.")) return; await S.ubahTanyaJawab(Object.fromEntries(u.map((x) => [x.id, jadi(x)]))); kabar(u.length + " jawaban dipakai"); });
   $("formJawab").onsubmit = (e) => { e.preventDefault(); jalankan(e.submitter || $("formJawab").querySelector("button"), async () => { const t = $("tanyaBaru").value.trim(), j = $("jawabBaru").value.trim(); if (!t || !j) throw new Error("Isi pertanyaan dan jawabannya."); await S.ubahTanyaJawab({ [T.idBaru("j")]: { tanya: t, jawab: j, kategori: "Tambahan", sumber: "orang tua", status: "aktif" } }); $("formJawab").reset(); kabar("Jawaban tersimpan"); }); };
   $("izinSuara").onchange = async () => { const c = $("izinSuara"); try { await S.ubahState({ tanyaSuara: c.checked }); kabar(c.checked ? "Tombol Bicara tampil di tablet" : "Tombol Bicara disembunyikan"); } catch (e) { c.checked = !c.checked; kabar("Gagal: " + e.message); } };
+  $("izinKoding").onchange = async () => { const c = $("izinKoding"); try { await S.ubahState({ koding: c.checked }); kabar(c.checked ? "Koding tampil di layar anak" : "Koding disembunyikan"); } catch (e) { c.checked = !c.checked; kabar("Gagal: " + e.message); } };
   $("bukaJawab").onclick = () => ke("jawab"); $("kembaliJawab").onclick = () => ke("lain");
 
   /* ================= Kotak masuk ================= */
