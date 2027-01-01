@@ -9,13 +9,13 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270101d" />
-  <title>TARBIYA — Layar Anak</title>
+  <link rel="stylesheet" href="css/style.css?v=20270101f" />
+  <title>QALAMI — Layar Anak</title>
 </head>
 <body class="child-body" data-zona="TK">
   <section id="layarPasang" class="tengah" hidden>
     <div class="panel sempit">
-      <img src="assets/mascots/bibi_talk.webp" alt="" />
+      <img src="assets/mascots/mimi_talk.webp" alt="" />
       <h1>Pasangkan tablet ini</h1>
       <p id="pesanPasang">Buka Remote di HP Ayah atau Bunda, pilih “Lainnya”, lalu “Buat QR”. Arahkan kamera tablet ke QR itu.</p>
       <button class="btn btn-putih" onclick="location.reload()">Coba lagi</button>
@@ -27,18 +27,18 @@
       <div class="siapa"><strong id="namaAnak">Menunggu giliran</strong><span id="zona" class="lencana">-</span><span id="labelDemo" class="lencana" hidden>Demo</span></div>
       <div class="madu"><span id="sarang"></span><span id="bintang" class="hitung">⭐ 0</span><span id="tiket" class="hitung tiket">🎨 0 tiket</span></div>
     </header>
-    <div id="ingatBibi" class="ingat" role="status" hidden><img src="assets/mascots/bibi_talk.webp" alt="" /><span>Waktu mewarnai sebentar lagi habis</span><strong id="sisaBibi"></strong></div>
+    <div id="ingatMimi" class="ingat" role="status" hidden><img src="assets/mascots/mimi_talk.webp" alt="" /><span>Waktu mewarnai sebentar lagi habis</span><strong id="sisaMimi"></strong></div>
 
     <main class="taman">
       <section class="panggung" aria-label="Maskot">
         <div id="gelembung" class="gelembung" aria-live="polite">Assalamu'alaikum!</div>
-        <div class="berdiri"><img id="maskot" src="assets/mascots/yasiro_idle.webp" alt="" /></div>
-        <button id="ulangi" class="papan-nama" aria-label="Dengar lagi" data-ikon="ulang"><span id="namaMaskot">Yasiro</span></button>
+        <div class="berdiri"><img id="maskot" src="assets/mascots/lala_idle.webp" alt="" /></div>
+        <button id="ulangi" class="papan-nama" aria-label="Dengar lagi" data-ikon="ulang"><span id="namaMaskot">Lala</span></button>
       </section>
 
       <section class="papan">
         <div id="vBelajar">
-          <div id="soalKosong" class="kosong"><img src="assets/mascots/bibi_happy.webp" alt="" /><h2>Soalnya sedang disiapkan</h2><p>Sambil menunggu Ayah atau Bunda, yuk main huruf hijaiyah.</p><button class="btn btn-utama" data-tab="hijaiyah" data-ikon="huruf">Buka Hijaiyah</button></div>
+          <div id="soalKosong" class="kosong"><img src="assets/mascots/mimi_happy.webp" alt="" /><h2>Soalnya sedang disiapkan</h2><p>Sambil menunggu Ayah atau Bunda, yuk main huruf hijaiyah.</p><button class="btn btn-utama" data-tab="hijaiyah" data-ikon="huruf">Buka Hijaiyah</button></div>
           <div id="soalIsi" class="tumpuk" hidden>
             <div class="soal">
               <span id="soalLabel" class="lencana"></span>
@@ -69,7 +69,7 @@
           <div id="papanHuruf" class="hijaiyah-grid"></div>
         </div>
         <div id="vTanya" class="tumpuk" hidden>
-          <h2 id="judulTanya">Tanya Yasiro</h2>
+          <h2 id="judulTanya">Tanya Lala</h2>
           <form id="formTanya"><input id="isiTanya" type="text" maxlength="300" autocomplete="off" placeholder="Contoh: Kenapa kita harus berdoa?" aria-label="Pertanyaanmu" /><button id="tombolTanya" class="btn btn-utama" data-ikon="kirim">Tanya</button></form>
           <div id="jawabanTanya" class="jawaban" aria-live="polite">Tulis pertanyaanmu di atas ya.</div>
         </div>
@@ -83,22 +83,22 @@
     </main>
     <nav class="bawah" aria-label="Menu belajar">
       <button class="tab" data-tab="belajar" data-ikon="belajar"><span>Belajar</span></button><button class="tab" data-tab="hijaiyah" data-ikon="huruf"><span>Hijaiyah</span></button>
-      <button class="tab" data-tab="tanya" data-ikon="tanya"><span id="tabTanya">Tanya Yasiro</span></button><button class="tab" id="mintaWarna" data-ikon="warna"><span>Mewarnai</span></button>
+      <button class="tab" data-tab="tanya" data-ikon="tanya"><span id="tabTanya">Tanya Lala</span></button><button class="tab" id="mintaWarna" data-ikon="warna"><span>Mewarnai</span></button>
     </nav>
   </div>
 
-  <div id="layarMulai" class="fullscreen-overlay"><div><img src="assets/logo-tarbiya.webp" alt="TARBIYA" /><br /><button id="tombolMulai" class="btn btn-utama besar">Mulai</button></div></div>
-  <div id="raya" class="fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="rayaJudul" hidden><div class="panel sempit"><img id="rayaMaskot" src="assets/mascots/yasiro_happy.webp" alt="" /><div id="rayaBintang"></div><h2 id="rayaJudul"></h2><p id="rayaCatatan"></p><p id="rayaSabar" class="hitung" hidden>💛 +1 Bintang Sabar</p><div id="rayaSarang"></div><button id="tutupRaya" class="btn btn-utama besar">Lanjut</button></div></div>
-  <div id="istirahat" class="fullscreen-overlay malam" role="dialog" aria-modal="true" aria-labelledby="judulIstirahat" hidden><div><img src="assets/mascots/bibi_sleep.webp" alt="Bibi sedang tidur" /><h2 id="judulIstirahat">Waktunya istirahat</h2><p>Bibi juga sedang tidur. Nanti kita belajar lagi bersama Ayah dan Bunda ya!</p></div></div>
+  <div id="layarMulai" class="fullscreen-overlay"><div><img src="assets/logo-qalami.webp" alt="QALAMI" /><br /><button id="tombolMulai" class="btn btn-utama besar">Mulai</button></div></div>
+  <div id="raya" class="fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="rayaJudul" hidden><div class="panel sempit"><img id="rayaMaskot" src="assets/mascots/lala_happy.webp" alt="" /><div id="rayaBintang"></div><h2 id="rayaJudul"></h2><p id="rayaCatatan"></p><p id="rayaSabar" class="hitung" hidden>💛 +1 Bintang Sabar</p><div id="rayaSarang"></div><button id="tutupRaya" class="btn btn-utama besar">Lanjut</button></div></div>
+  <div id="istirahat" class="fullscreen-overlay malam" role="dialog" aria-modal="true" aria-labelledby="judulIstirahat" hidden><div><img src="assets/mascots/mimi_sleep.webp" alt="Mimi sedang tidur" /><h2 id="judulIstirahat">Waktunya istirahat</h2><p>Mimi juga sedang tidur. Nanti kita belajar lagi bersama Ayah dan Bunda ya!</p></div></div>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270101d"></script>
-  <script src="js/sinkron.js?v=20270101d"></script>
-  <script src="js/api.js?v=20270101d"></script>
-  <script src="js/suara.js?v=20270101d"></script>
-  <script src="js/rekam.js?v=20270101d"></script>
-  <script src="js/penjaga.js?v=20270101d"></script>
-  <script src="js/anak.js?v=20270101d"></script>
+  <script src="js/config.js?v=20270101f"></script>
+  <script src="js/sinkron.js?v=20270101f"></script>
+  <script src="js/api.js?v=20270101f"></script>
+  <script src="js/suara.js?v=20270101f"></script>
+  <script src="js/rekam.js?v=20270101f"></script>
+  <script src="js/penjaga.js?v=20270101f"></script>
+  <script src="js/anak.js?v=20270101f"></script>
 </body>
 </html>

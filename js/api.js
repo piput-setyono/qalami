@@ -50,7 +50,7 @@ window.TarbiyaAPI = (function () {
       });
       return { hargaTiket: 10, durasiMenit: 15, peringatanMenit: 2, anak };
     };
-    const beres = (o) => { localStorage.setItem(K, JSON.stringify(d)); return { ok: true, ...o }; };
+    const semula = JSON.stringify(d), beres = (o) => { const kini = JSON.stringify(d); if (kini !== semula || !localStorage.getItem(K)) localStorage.setItem(K, kini); return { ok: true, ...o }; };
     const hari = new Date().toDateString();
     const aksi = {
       ping: () => beres({ peran: "demo" }),
@@ -64,7 +64,7 @@ window.TarbiyaAPI = (function () {
         return beres({ anak: d.anak });
       },
       questions: () => beres({ questions: T.SOAL_DEMO[p.jenjang] || T.SOAL_DEMO.MI, draf: [] }),
-      question_status: () => beres({}), mulai_nol: () => { const n = d.log.length; d.log = []; d.tiket = []; return beres({ diarsipkan: n, summary: ringkas() }); }, suara_daftar: () => beres({ aktif: false, suara: [] }),
+      question_status: () => beres({}), mulai_nol: () => { const n = d.log.length; d.log = []; d.tiket = []; return beres({ diarsipkan: n, summary: ringkas() }); }, suara_daftar: () => beres({ aktif: false, suara: [], kustom: [] }),
       kirim_rekaman: () => { d.rekaman = { [p.idKejadian]: p.audio }; return beres({ namaFile: "contoh-demo.webm" }); },
       rekaman_ambil: () => d.rekaman && d.rekaman[p.idRekaman] ? beres({ audio: d.rekaman[p.idRekaman], namaFile: "contoh-demo.webm" }) : { ok: false, error: "Rekaman tidak ada." },
       rekaman_hapus: () => { d.rekaman = {}; return beres({}); },

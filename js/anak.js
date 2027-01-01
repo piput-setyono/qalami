@@ -1,10 +1,10 @@
 (function () {
   const T = window.TARBIYA, S = window.TarbiyaSinkron, API = window.TarbiyaAPI, P = window.TarbiyaPenjaga, SU = window.TarbiyaSuara, RK = window.TarbiyaRekam;
-  const U = (k, m) => T.UCAPAN[k][m] || T.UCAPAN[k].yasiro || T.UCAPAN[k].bibi;
+  const U = (k, m) => T.UCAPAN[k][m] || T.UCAPAN[k].lala || T.UCAPAN[k].mimi;
   const $ = (id) => document.getElementById(id);
   const tampil = (id, ya) => { $(id).hidden = !ya; };
   const ingat = (k, v) => v === undefined ? localStorage.getItem("tarbiya_v3_" + k) : localStorage.setItem("tarbiya_v3_" + k, v);
-  let state = {}, tab = "belajar", modeIdTerakhir = null, soalTampil = null, percobaan = 0, selesai = false, sesiWarna = null, sudahDiingatkan = null, sudahMulai = false, maskotKini = "yasiro", ucapanKini = null, minta = 0, rekaman = null;
+  let state = {}, tab = "belajar", modeIdTerakhir = null, soalTampil = null, percobaan = 0, selesai = false, sesiWarna = null, sudahDiingatkan = null, sudahMulai = false, maskotKini = "lala", ucapanKini = null, minta = 0, rekaman = null;
 
   /* ================= Pemasangan ================= */
   function layarPasang(pesan) { tampil("layarPasang", true); tampil("aplikasi", false); if (pesan) $("pesanPasang").textContent = pesan; }
@@ -83,21 +83,21 @@
     detak();
   }
   function detak() {
-    if (state.mode !== "mewarnai" || !state.mewarnai) { tampil("ingatBibi", false); return; }
+    if (state.mode !== "mewarnai" || !state.mewarnai) { tampil("ingatMimi", false); return; }
     const w = state.mewarnai, sisa = w.selesaiAt - S.sekarang();
-    if (sisa <= 0) { if ($("istirahat").hidden) gambarMode(); tampil("ingatBibi", false); return; }
+    if (sisa <= 0) { if ($("istirahat").hidden) gambarMode(); tampil("ingatMimi", false); return; }
     const d = Math.ceil(sisa / 1000), teks = String(Math.floor(d / 60)).padStart(2, "0") + ":" + String(d % 60).padStart(2, "0");
-    $("sisaWaktu").textContent = teks; $("sisaBibi").textContent = teks;
+    $("sisaWaktu").textContent = teks; $("sisaMimi").textContent = teks;
     const dekat = sisa <= w.peringatanMenit * 60000;
-    tampil("ingatBibi", dekat);
-    if (dekat && sudahMulai && sudahDiingatkan !== w.sesiId && ingat("bibi") !== w.sesiId) {
-      sudahDiingatkan = w.sesiId; ingat("bibi", w.sesiId);
-      bicara("bibi", U("waktuBibi", "bibi"), "talk");
+    tampil("ingatMimi", dekat);
+    if (dekat && sudahMulai && sudahDiingatkan !== w.sesiId && ingat("mimi") !== w.sesiId) {
+      sudahDiingatkan = w.sesiId; ingat("mimi", w.sesiId);
+      bicara("mimi", U("waktuMimi", "mimi"), "talk");
     }
   }
 
   /* ================= Maskot ================= */
-  function ubahMaskot(id, pose) { maskotKini = T.MASKOT[id] ? id : "yasiro"; $("maskot").src = T.gambarMaskot(maskotKini, pose); $("namaMaskot").textContent = T.MASKOT[maskotKini].nama; }
+  function ubahMaskot(id, pose) { maskotKini = T.MASKOT[id] ? id : "lala"; $("maskot").src = T.gambarMaskot(maskotKini, pose); $("namaMaskot").textContent = T.MASKOT[maskotKini].nama; }
   /** ucap: kalimat yang dibacakan bila berbeda dari tulisan, misalnya tanpa nama anak. */
   function bicara(id, teks, pose, ucap, suaraId) {
     if (!teks) return;
@@ -175,7 +175,7 @@
     if (!diam) bicara(m, judul + " " + (catatan || ""), "happy", judul);
   }
 
-  /* ================= Tanya Thoriq / Yasiro ================= */
+  /* ================= Tanya Qais / Lala ================= */
   function hitung(kategori) {
     const k = "tanya_" + state.anakAktif.id + "_" + kategori, hari = new Date(S.sekarang()).toDateString();
     let d = {}; try { d = JSON.parse(ingat(k) || "{}"); } catch (e) { /* mulai dari nol */ }

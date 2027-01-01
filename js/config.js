@@ -1,5 +1,5 @@
 /**
- * TARBIYA v3 — konfigurasi publik.
+ * QALAMI v3 — konfigurasi publik.
  * Isi tiga bagian bertanda ISI. Selama kosong, aplikasi berjalan dalam Mode Demo
  * (Layar Anak dan Remote harus dibuka di browser yang sama).
  * Nilai di berkas ini memang boleh publik. Kunci Gemini TIDAK boleh ditaruh di sini.
@@ -30,9 +30,9 @@ window.TARBIYA = {
   LAPOR_MULAI_PERCOBAAN: 3,
 
   MASKOT: {
-    thoriq: { nama: "Thoriq", sifat: "Jujur & bersemangat", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 1.0, nada: 0.95, tinggi: 1.05 },
-    yasiro: { nama: "Yasiro", sifat: "Penyayang & lemah lembut", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 0.92, nada: 1.15, tinggi: 1.04 },
-    bibi: { nama: "Bibi", sifat: "Ceria & lucu", pose: ["idle", "talk", "happy", "encourage", "sleep"], laju: 1.08, nada: 1.35, tinggi: 1.14 }
+    qais: { nama: "Qais", sifat: "Jujur & bersemangat", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 1.0, nada: 0.95, tinggi: 1.05 },
+    lala: { nama: "Lala", sifat: "Penyayang & lemah lembut", pose: ["idle", "talk", "happy", "encourage", "calm"], laju: 0.92, nada: 1.15, tinggi: 1.04 },
+    mimi: { nama: "Mimi", sifat: "Ceria & lucu", pose: ["idle", "talk", "happy", "encourage", "sleep"], laju: 1.08, nada: 1.35, tinggi: 1.14 }
   },
 
   // Al-Fatihah dan 37 surat Juz 30
@@ -111,14 +111,14 @@ window.TARBIYA = {
   SOAL_DEMO: {
     TK: [
       {
-        ID: "TK-HIJ-001", Kategori: "Hijaiyah", Level: 1, Maskot: "yasiro", Tipe_Soal: "pilihan_ganda",
+        ID: "TK-HIJ-001", Kategori: "Hijaiyah", Level: 1, Maskot: "lala", Tipe_Soal: "pilihan_ganda",
         Pertanyaan_Teks: "Manakah huruf Ba yang punya satu titik di bawah?", Teks_Arab: "ب",
         Opsi_A: "أ", Opsi_B: "ب", Opsi_C: "ت", Jawaban_Benar: "ب",
         Instruksi_Suara: "Yuk kita cari huruf Ba! Ingat ya, titiknya satu di bawah.",
         URL_Audio_Cache: "", Tampilkan_Arab: "Tidak", Petunjuk: "Cari huruf yang titiknya satu dan ada di bawah."
       },
       {
-        ID: "TK-HAF-001", Kategori: "Hafalan_Pendek", Level: 1, Maskot: "yasiro", Tipe_Soal: "suara_setor",
+        ID: "TK-HAF-001", Kategori: "Hafalan_Pendek", Level: 1, Maskot: "lala", Tipe_Soal: "suara_setor",
         Pertanyaan_Teks: "Dengarkan murottal ayat 1 Surat Al-Ikhlas, lalu bacakan ayat 1 dan 2 di depan Ayah/Bunda!",
         Teks_Arab: "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ",
         Opsi_A: "", Opsi_B: "", Opsi_C: "", Jawaban_Benar: "Setor ke Juri",
@@ -126,16 +126,16 @@ window.TARBIYA = {
         URL_Audio_Cache: "https://everyayah.com/data/Alafasy_128kbps/112001.mp3"
       },
       {
-        ID: "TK-TUL-001", Kategori: "Menulis_Huruf", Level: 1, Maskot: "bibi", Tipe_Soal: "menulis_kanvas",
-        Pertanyaan_Teks: "Ikuti terbangnya Bibi untuk menebalkan huruf Alif lurus dari atas ke bawah!",
+        ID: "TK-TUL-001", Kategori: "Menulis_Huruf", Level: 1, Maskot: "mimi", Tipe_Soal: "menulis_kanvas",
+        Pertanyaan_Teks: "Ikuti terbangnya Mimi untuk menebalkan huruf Alif lurus dari atas ke bawah!",
         Teks_Arab: "أ", Opsi_A: "", Opsi_B: "", Opsi_C: "", Jawaban_Benar: "Koreksi Kanvas/Juri",
-        Instruksi_Suara: "Bzzz! Ikuti arah terbang Bibi dari atas lurus ke bawah untuk menulis huruf Alif ya!",
+        Instruksi_Suara: "Bzzz! Ikuti arah terbang Mimi dari atas lurus ke bawah untuk menulis huruf Alif ya!",
         URL_Audio_Cache: ""
       }
     ],
     MI: [
       {
-        ID: "MI-QRN-001", Kategori: "Sambung_Ayat", Level: 1, Maskot: "thoriq", Tipe_Soal: "suara_setor",
+        ID: "MI-QRN-001", Kategori: "Sambung_Ayat", Level: 1, Maskot: "qais", Tipe_Soal: "suara_setor",
         Pertanyaan_Teks: "Dengarkan ayat 1 Surat An-Naba dari EveryAyah, lalu sambung ayat 2 dan 3!",
         Teks_Arab: "عَمَّ يَتَسَاءَلُونَ", Opsi_A: "", Opsi_B: "", Opsi_C: "",
         Jawaban_Benar: "عَنِ النَّبَإِ الْعَظِيمِ ۝ الَّذِي هُمْ فِيهِ مُخْتَلِفُونَ",
@@ -143,7 +143,7 @@ window.TARBIYA = {
         URL_Audio_Cache: "https://everyayah.com/data/Alafasy_128kbps/078001.mp3"
       },
       {
-        ID: "MI-QRN-002", Kategori: "Sambung_Ayat", Level: 2, Maskot: "thoriq", Tipe_Soal: "pilihan_ganda",
+        ID: "MI-QRN-002", Kategori: "Sambung_Ayat", Level: 2, Maskot: "qais", Tipe_Soal: "pilihan_ganda",
         Pertanyaan_Teks: "Dengarkan ayat pertama QS. Ad-Duha, lalu pilih ayat lanjutannya!",
         Teks_Arab: "وَالضُّحَىٰ",
         Opsi_A: "وَاللَّيْلِ إِذَا سَجَىٰ", Opsi_B: "وَاللَّيْلِ إِذَا يَغْشَىٰ", Opsi_C: "وَالْقَمَرِ إِذَا تَلَاهَا",
@@ -152,14 +152,14 @@ window.TARBIYA = {
         URL_Audio_Cache: "https://everyayah.com/data/Alafasy_128kbps/093001.mp3"
       },
       {
-        ID: "MI-TJW-001", Kategori: "Tajwid", Level: 1, Maskot: "thoriq", Tipe_Soal: "pilihan_ganda",
+        ID: "MI-TJW-001", Kategori: "Tajwid", Level: 1, Maskot: "qais", Tipe_Soal: "pilihan_ganda",
         Pertanyaan_Teks: "Huruf Qalqalah disingkat BA-JU-DI-TO-QO. Manakah yang termasuk huruf Qalqalah?",
         Teks_Arab: "", Opsi_A: "Mim (م)", Opsi_B: "Qaf (ق)", Opsi_C: "Sin (س)", Jawaban_Benar: "Qaf (ق)", Petunjuk: "Perhatikan suku kata terakhir di BA-JU-DI-TO-QO.",
         Instruksi_Suara: "Ingat rumus BA-JU-DI-TO-QO! Mana di antara pilihan ini yang termasuk huruf Qalqalah?",
         URL_Audio_Cache: ""
       },
       {
-        ID: "MI-TUL-001", Kategori: "Menulis_Arab_Latin", Level: 2, Maskot: "thoriq", Tipe_Soal: "menulis_buku",
+        ID: "MI-TUL-001", Kategori: "Menulis_Arab_Latin", Level: 2, Maskot: "qais", Tipe_Soal: "menulis_buku",
         Pertanyaan_Teks: "Tulislah lafal Basmalah dengan rapi di buku tulis atau kanvas, lalu kirim untuk dinilai!",
         Teks_Arab: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", Opsi_A: "", Opsi_B: "", Opsi_C: "",
         Jawaban_Benar: "Koreksi Vision/Juri",
@@ -173,15 +173,15 @@ window.TARBIYA = {
 window.TARBIYA.demo = !(window.TARBIYA.FIREBASE_CONFIG.apiKey && window.TARBIYA.FIREBASE_CONFIG.databaseURL && window.TARBIYA.GAS_URL);
 
 window.TARBIYA.gambarMaskot = function (id, pose) {
-  const m = window.TARBIYA.MASKOT[id] ? id : "yasiro";
+  const m = window.TARBIYA.MASKOT[id] ? id : "lala";
   const p = window.TARBIYA.MASKOT[m].pose.includes(pose) ? pose : "idle";
   return "assets/mascots/" + m + "_" + p + ".webp";
 };
-/** Teman anak: Yasiro untuk anak perempuan, Thoriq untuk anak laki-laki. */
+/** Teman anak: Lala untuk anak perempuan, Qais untuk anak laki-laki. */
 window.TARBIYA.temanAnak = function (anak) {
-  if (anak && anak.jenisKelamin === "P") return "yasiro";
-  if (anak && anak.jenisKelamin === "L") return "thoriq";
-  return anak && anak.jenjang !== "TK" && anak.jenjang ? "thoriq" : "yasiro";
+  if (anak && anak.jenisKelamin === "P") return "lala";
+  if (anak && anak.jenisKelamin === "L") return "qais";
+  return anak && anak.jenjang !== "TK" && anak.jenjang ? "qais" : "lala";
 };
 window.TARBIYA.audioAyat = function (surat, ayat, qari) {
   const p = (n) => String(n).padStart(3, "0");
@@ -196,27 +196,27 @@ window.TARBIYA.idBaru = function (awalan) {
 
 /* ===== Ucapan tetap maskot. Tidak memuat nama anak, sehingga suaranya cukup dibuat sekali. ===== */
 window.TARBIYA.UCAPAN = {
-  benar: { thoriq: "MasyaAllah, jawabanmu benar!", yasiro: "MasyaAllah, jawabanmu benar!", bibi: "Bzzz! MasyaAllah, jawabanmu benar!" },
-  salah: { thoriq: "Tidak apa-apa, kamu sudah berani mencoba! Yuk coba lagi dengan semangat!", yasiro: "Pelan-pelan saja ya, insyaAllah dimudahkan. Yuk coba lagi.", bibi: "Bzzz, hampir! Yuk coba pilihan lain!" },
-  giliran: { thoriq: "Sekarang giliranmu! Yuk belajar dengan semangat!", yasiro: "Sekarang giliranmu. Kita belajar pelan-pelan dengan senyum ya!" },
-  bintang3: { thoriq: "MasyaAllah, hebat sekali!", yasiro: "MasyaAllah, hebat sekali!" },
-  bintang2: { thoriq: "Bagus sekali, terus semangat!", yasiro: "Bagus sekali, terus semangat!" },
-  bintang1: { thoriq: "Hebat, sudah berani mencoba!", yasiro: "Hebat, sudah berani mencoba!" },
-  bintang0: { thoriq: "Terima kasih sudah bersabar!", yasiro: "Terima kasih sudah bersabar!" },
-  ayat: { thoriq: "Dengarkan ayatnya, lalu lanjutkan ayat berikutnya ya!", yasiro: "Dengarkan ayatnya, lalu lanjutkan ayat berikutnya ya!" },
-  waktuBibi: { bibi: "Bzzz! Waktu mewarnai tinggal sebentar lagi. Yuk selesaikan warna terakhirnya!" },
-  rekamanTerkirim: { thoriq: "Bacaanmu sudah kukirim ke Ayah dan Bunda. Hebat!", yasiro: "Bacaanmu sudah kukirim ke Ayah dan Bunda. Hebat!" },
-  tulisanTerkirim: { thoriq: "Tulisanmu sudah kukirim ke Ayah dan Bunda. Hebat!", yasiro: "Tulisanmu sudah kukirim ke Ayah dan Bunda. Hebat!" },
-  mintaWarna: { thoriq: "Aku sudah minta izin ke Ayah dan Bunda. Tunggu sebentar ya!", yasiro: "Aku sudah minta izin ke Ayah dan Bunda. Tunggu sebentar ya!" },
-  belumWarna: { thoriq: "Kata Ayah dan Bunda, mewarnainya nanti ya. Yuk lanjut belajar dulu!", yasiro: "Kata Ayah dan Bunda, mewarnainya nanti ya. Yuk lanjut belajar dulu!" },
-  materi: { thoriq: "Pertanyaan yang bagus! Sudah dititipkan ke Ayah dan Bunda ya. Tunggu sebentar, nanti jawabannya kusampaikan.", yasiro: "Pertanyaan yang bagus! Sudah dititipkan ke Ayah dan Bunda ya. Tunggu sebentar, nanti jawabannya kusampaikan." },
-  yakin: { thoriq: "Aku yakin kamu bisa menemukannya sendiri!", yasiro: "Aku yakin kamu bisa menemukannya sendiri!" },
-  sulit: { thoriq: "Sepertinya soal ini agak sulit ya. Aku panggilkan Ayah atau Bunda untuk menemanimu.", yasiro: "Sepertinya soal ini agak sulit ya. Aku panggilkan Ayah atau Bunda untuk menemanimu." },
-  bacaLagi: { thoriq: "Coba baca soalnya sekali lagi pelan-pelan, lalu pilih yang paling cocok.", yasiro: "Coba baca soalnya sekali lagi pelan-pelan, lalu pilih yang paling cocok." },
-  petunjuk: { thoriq: "Ini petunjuknya:", yasiro: "Ini petunjuknya:" },
-  baik: { thoriq: "Yuk kita pakai kata-kata yang baik. Kata yang baik membuat hati teman jadi senang.", yasiro: "Yuk kita pakai kata-kata yang baik. Kata yang baik membuat hati teman jadi senang." },
-  luar: { thoriq: "Itu kita obrolkan nanti bersama Ayah dan Bunda ya. Sekarang yuk kembali belajar!", yasiro: "Itu kita obrolkan nanti bersama Ayah dan Bunda ya. Sekarang yuk kembali belajar!" },
-  penting: { thoriq: "Terima kasih sudah bercerita. Kamu tidak sendirian. Yuk, sekarang temui Ayah, Bunda, atau orang dewasa lain yang kamu percaya, lalu ceritakan ya.", yasiro: "Terima kasih sudah bercerita. Kamu tidak sendirian. Yuk, sekarang temui Ayah, Bunda, atau orang dewasa lain yang kamu percaya, lalu ceritakan ya." }
+  benar: { qais: "MasyaAllah, jawabanmu benar!", lala: "MasyaAllah, jawabanmu benar!", mimi: "Bzzz! MasyaAllah, jawabanmu benar!" },
+  salah: { qais: "Tidak apa-apa, kamu sudah berani mencoba! Yuk coba lagi dengan semangat!", lala: "Pelan-pelan saja ya, insyaAllah dimudahkan. Yuk coba lagi.", mimi: "Bzzz, hampir! Yuk coba pilihan lain!" },
+  giliran: { qais: "Sekarang giliranmu! Yuk belajar dengan semangat!", lala: "Sekarang giliranmu. Kita belajar pelan-pelan dengan senyum ya!" },
+  bintang3: { qais: "MasyaAllah, hebat sekali!", lala: "MasyaAllah, hebat sekali!" },
+  bintang2: { qais: "Bagus sekali, terus semangat!", lala: "Bagus sekali, terus semangat!" },
+  bintang1: { qais: "Hebat, sudah berani mencoba!", lala: "Hebat, sudah berani mencoba!" },
+  bintang0: { qais: "Terima kasih sudah bersabar!", lala: "Terima kasih sudah bersabar!" },
+  ayat: { qais: "Dengarkan ayatnya, lalu lanjutkan ayat berikutnya ya!", lala: "Dengarkan ayatnya, lalu lanjutkan ayat berikutnya ya!" },
+  waktuMimi: { mimi: "Bzzz! Waktu mewarnai tinggal sebentar lagi. Yuk selesaikan warna terakhirnya!" },
+  rekamanTerkirim: { qais: "Bacaanmu sudah kukirim ke Ayah dan Bunda. Hebat!", lala: "Bacaanmu sudah kukirim ke Ayah dan Bunda. Hebat!" },
+  tulisanTerkirim: { qais: "Tulisanmu sudah kukirim ke Ayah dan Bunda. Hebat!", lala: "Tulisanmu sudah kukirim ke Ayah dan Bunda. Hebat!" },
+  mintaWarna: { qais: "Aku sudah minta izin ke Ayah dan Bunda. Tunggu sebentar ya!", lala: "Aku sudah minta izin ke Ayah dan Bunda. Tunggu sebentar ya!" },
+  belumWarna: { qais: "Kata Ayah dan Bunda, mewarnainya nanti ya. Yuk lanjut belajar dulu!", lala: "Kata Ayah dan Bunda, mewarnainya nanti ya. Yuk lanjut belajar dulu!" },
+  materi: { qais: "Pertanyaan yang bagus! Sudah dititipkan ke Ayah dan Bunda ya. Tunggu sebentar, nanti jawabannya kusampaikan.", lala: "Pertanyaan yang bagus! Sudah dititipkan ke Ayah dan Bunda ya. Tunggu sebentar, nanti jawabannya kusampaikan." },
+  yakin: { qais: "Aku yakin kamu bisa menemukannya sendiri!", lala: "Aku yakin kamu bisa menemukannya sendiri!" },
+  sulit: { qais: "Sepertinya soal ini agak sulit ya. Aku panggilkan Ayah atau Bunda untuk menemanimu.", lala: "Sepertinya soal ini agak sulit ya. Aku panggilkan Ayah atau Bunda untuk menemanimu." },
+  bacaLagi: { qais: "Coba baca soalnya sekali lagi pelan-pelan, lalu pilih yang paling cocok.", lala: "Coba baca soalnya sekali lagi pelan-pelan, lalu pilih yang paling cocok." },
+  petunjuk: { qais: "Ini petunjuknya:", lala: "Ini petunjuknya:" },
+  baik: { qais: "Yuk kita pakai kata-kata yang baik. Kata yang baik membuat hati teman jadi senang.", lala: "Yuk kita pakai kata-kata yang baik. Kata yang baik membuat hati teman jadi senang." },
+  luar: { qais: "Itu kita obrolkan nanti bersama Ayah dan Bunda ya. Sekarang yuk kembali belajar!", lala: "Itu kita obrolkan nanti bersama Ayah dan Bunda ya. Sekarang yuk kembali belajar!" },
+  penting: { qais: "Terima kasih sudah bercerita. Kamu tidak sendirian. Yuk, sekarang temui Ayah, Bunda, atau orang dewasa lain yang kamu percaya, lalu ceritakan ya.", lala: "Terima kasih sudah bercerita. Kamu tidak sendirian. Yuk, sekarang temui Ayah, Bunda, atau orang dewasa lain yang kamu percaya, lalu ceritakan ya." }
 };
 /** Tulisan Arab tidak pernah dibacakan suara robot atau AI. */
 window.TARBIYA.bersihUcap = (t) => String(t || "").replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g, " ").replace(/\s+/g, " ").trim();

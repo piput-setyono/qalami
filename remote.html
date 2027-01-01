@@ -9,15 +9,15 @@
   <link rel="apple-touch-icon" href="assets/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20270101d" />
-  <title>TARBIYA — Remote Orang Tua</title>
+  <link rel="stylesheet" href="css/style.css?v=20270101f" />
+  <title>QALAMI — Remote Orang Tua</title>
 </head>
 <body class="ortu">
-  <section id="muat" class="tengah"><img src="assets/logo-tarbiya.webp" alt="Memuat TARBIYA" /></section>
-  <section id="masuk" class="tengah" hidden><div class="panel sempit"><img src="assets/logo-tarbiya.webp" alt="TARBIYA" /><h1>Remote Orang Tua</h1><p>Masuk dengan akun Google Ayah atau Bunda yang sudah didaftarkan.</p><button id="tombolMasuk" class="btn btn-utama penuh">Masuk dengan Google</button></div></section>
-  <section id="belumTerdaftar" class="tengah" hidden><div class="panel sempit"><h1>Email ini belum terdaftar</h1><p>Kirim alamat email berikut ke pengelola TARBIYA agar keluarga Anda didaftarkan.</p><code id="uid"></code><div class="dua"><button id="salinUid" class="btn btn-utama">Salin email</button><button id="cobaLagi" class="btn btn-putih">Coba lagi</button></div><p><button class="btn btn-putih" data-keluar>Ganti akun</button></p></div></section>
-  <section id="setuju" class="tengah" hidden><div class="panel sempit rata"><h1>Sebelum mulai</h1><p>TARBIYA menyimpan data belajar anak Anda. Mohon dibaca dulu.</p>
-    <ul><li>Yang disimpan: nama panggilan, kelas, nilai, pertanyaan anak, dan foto tulisan.</li><li>Rekaman suara hanya disimpan jika Anda mengizinkannya untuk tiap anak. Bawaannya mati.</li><li>Datanya ada di folder Google Drive milik pengelola TARBIYA dan bisa dibuka oleh pengelola serta email keluarga Anda. Keluarga lain tidak bisa membukanya.</li><li>Rekaman dan nilai tidak dipakai untuk penelitian tanpa izin tertulis terpisah dari Anda.</li><li>Anda boleh meminta pengelola menghapus semua data kapan saja.</li></ul>
+  <section id="muat" class="tengah"><img src="assets/logo-qalami.webp" alt="Memuat QALAMI" /></section>
+  <section id="masuk" class="tengah" hidden><div class="panel sempit"><img src="assets/logo-qalami.webp" alt="QALAMI" /><h1>Remote Orang Tua</h1><p>Masuk dengan akun Google Ayah atau Bunda yang sudah didaftarkan.</p><button id="tombolMasuk" class="btn btn-utama penuh">Masuk dengan Google</button></div></section>
+  <section id="belumTerdaftar" class="tengah" hidden><div class="panel sempit"><h1>Email ini belum terdaftar</h1><p>Kirim alamat email berikut ke pengelola QALAMI agar keluarga Anda didaftarkan.</p><code id="uid"></code><div class="dua"><button id="salinUid" class="btn btn-utama">Salin email</button><button id="cobaLagi" class="btn btn-putih">Coba lagi</button></div><p><button class="btn btn-putih" data-keluar>Ganti akun</button></p></div></section>
+  <section id="setuju" class="tengah" hidden><div class="panel sempit rata"><h1>Sebelum mulai</h1><p>QALAMI menyimpan data belajar anak Anda. Mohon dibaca dulu.</p>
+    <ul><li>Yang disimpan: nama panggilan, kelas, nilai, pertanyaan anak, dan foto tulisan.</li><li>Rekaman suara hanya disimpan jika Anda mengizinkannya untuk tiap anak. Bawaannya mati.</li><li>Datanya ada di folder Google Drive milik pengelola QALAMI dan bisa dibuka oleh pengelola serta email keluarga Anda. Keluarga lain tidak bisa membukanya.</li><li>Rekaman dan nilai tidak dipakai untuk penelitian tanpa izin tertulis terpisah dari Anda.</li><li>Anda boleh meminta pengelola menghapus semua data kapan saja.</li></ul>
     <button id="tombolSetuju" class="btn btn-utama penuh">Saya setuju</button><button class="btn btn-putih penuh" data-keluar>Tidak, keluar</button></div></section>
 
   <div id="utama" hidden>
@@ -58,7 +58,7 @@
         <div class="input-group"><label for="pilihUbah">Pilih data</label><select id="pilihUbah"></select></div>
         <div class="input-group"><label for="anakNama">Nama panggilan</label><input id="anakNama" type="text" maxlength="30" autocomplete="off" /></div>
         <div class="dua"><div class="input-group"><label for="anakJenjang">Sekolah</label><select id="anakJenjang"><option>TK</option><option>MI</option><option>SDIT</option></select></div><div class="input-group"><label for="anakKelas">Kelas</label><select id="anakKelas"></select></div></div>
-        <div class="input-group"><label for="anakJk">Jenis kelamin</label><select id="anakJk"><option value="">Pilih</option><option value="L">Laki-laki, ditemani Thoriq</option><option value="P">Perempuan, ditemani Yasiro</option></select></div>
+        <div class="input-group"><label for="anakJk">Jenis kelamin</label><select id="anakJk"><option value="">Pilih</option><option value="L">Laki-laki, ditemani Qais</option><option value="P">Perempuan, ditemani Lala</option></select></div>
         <label class="centang izin"><input id="anakRekam" type="checkbox" /><span><strong>Izinkan rekam hafalan</strong><br />Suara anak disimpan di folder Drive keluarga dengan kode peserta, bukan nama.</span></label>
         <div id="barisStatus" class="input-group" hidden><label for="anakStatus">Status</label><select id="anakStatus"><option>Aktif</option><option>Nonaktif</option></select></div>
         <button id="simpanAnak" class="btn btn-utama penuh">Simpan data anak</button></section>
@@ -67,11 +67,15 @@
 
     <main id="hal-lain" class="hal" data-hal="lain" hidden><h1>Lainnya</h1>
       <section class="panel"><h2>Bicara lewat maskot</h2>
-        <div class="pilih-maskot" role="radiogroup" aria-label="Pilih maskot"><label><input type="radio" name="maskot" value="yasiro" checked /><img src="assets/mascots/yasiro_idle.webp" alt="" />Yasiro</label><label><input type="radio" name="maskot" value="thoriq" /><img src="assets/mascots/thoriq_idle.webp" alt="" />Thoriq</label><label><input type="radio" name="maskot" value="bibi" /><img src="assets/mascots/bibi_idle.webp" alt="" />Bibi</label></div>
+        <div class="pilih-maskot" role="radiogroup" aria-label="Pilih maskot"><label><input type="radio" name="maskot" value="lala" checked /><img src="assets/mascots/lala_idle.webp" alt="" />Lala</label><label><input type="radio" name="maskot" value="qais" /><img src="assets/mascots/qais_idle.webp" alt="" />Qais</label><label><input type="radio" name="maskot" value="mimi" /><img src="assets/mascots/mimi_idle.webp" alt="" />Mimi</label></div>
         <textarea id="ucapan" rows="2" maxlength="300" placeholder="Contoh: Yuk cuci tangan dulu sebelum makan!" aria-label="Pesan"></textarea><button id="kirimUcapan" class="btn btn-utama penuh" data-ikon="kirim">Sampaikan</button></section>
       <section class="panel"><h2>Suara maskot</h2><p id="infoSuara" class="ket">Memeriksa suara...</p><progress id="majuSuara" value="0" max="1"></progress>
         <div id="pilihSuara" class="tumpuk"></div>
         <button id="buatSuara" class="btn btn-utama penuh" data-ikon="mik">Buat suara</button>
+        <details id="kotakKustom"><summary>Suara rekaman sendiri</summary><div class="tumpuk"><p class="ket">Rekam suara Anda atau unggah file untuk menggantikan suara TTS. Pakai rekaman milik sendiri atau yang sudah diizinkan pemilik suaranya.</p>
+          <div id="daftarKustom" class="tumpuk"></div>
+          <form id="formKustom" class="tumpuk"><div class="dua"><div class="input-group"><label for="namaKustom">Nama suara baru</label><input id="namaKustom" type="text" maxlength="20" autocomplete="off" placeholder="Contoh: Kak Sarah" /></div><div class="input-group"><label for="maskotKustom">Untuk maskot</label><select id="maskotKustom"><option value="lala">Lala</option><option value="qais">Qais</option><option value="mimi">Mimi</option></select></div></div>
+          <label id="barisUmum" class="centang" hidden><input id="umumKustom" type="checkbox" /> Bagikan ke semua keluarga</label><button class="btn btn-putih penuh">Tambah suara</button></form></div></details>
         <details id="kotakKunci"><summary>Kunci Gemini</summary><div class="tumpuk"><p id="infoKunci" class="ket"></p>
         <form id="formKunci" class="tumpuk"><input id="kunciBaru" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel kunci dari Google AI Studio" aria-label="Kunci Gemini" /><button class="btn btn-utama penuh">Simpan kunci</button></form>
         <button id="hapusKunci" class="tautan" hidden>Hapus kunci</button></div></details></section>
@@ -84,17 +88,21 @@
       <section class="panel" id="kartuPerangkat"><h2>Perangkat</h2><div id="qr"></div><p id="qrInfo" class="ket" hidden>Arahkan kamera tablet ke QR ini. Berlaku 5 menit.</p><div id="daftarPerangkat"></div><button id="buatQr" class="btn btn-utama penuh">Buat QR</button></section>
       <button id="keluar" class="btn btn-putih penuh" data-keluar>Keluar</button>
     </main>
+    <main id="hal-kustom" class="hal" data-hal="kustom" hidden><button id="kembaliKustom" class="tautan rataKiri">Kembali ke Lainnya</button><h1 id="judulKustom"></h1><p id="infoKustom" class="ket"></p>
+      <section class="panel"><h2>Unggah banyak file</h2><p class="ket">Beri nama file sesuai kode kalimat, misalnya U01.mp3 atau TK-HIJ-001.m4a, lalu pilih semuanya sekaligus.</p><div class="dua"><button id="unduhNaskah" class="btn btn-putih">Unduh naskah</button><button id="pilihBanyak" class="btn btn-utama">Pilih file</button></div><input id="fileBanyak" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" multiple hidden /><p id="hasilBanyak" class="ket" role="status"></p></section>
+      <div id="barisKustom" class="daftar-soal"></div><input id="fileSatu" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm" hidden /></main>
     <nav class="navigasi" aria-label="Menu utama"><button data-ke="belajar" data-ikon="belajar" class="aktif"><span>Belajar</span></button><button data-ke="kotak" data-ikon="kotak"><span>Kotak masuk</span><b id="jumlahKotak" hidden>0</b></button><button data-ke="anak" data-ikon="anak"><span>Anak</span></button><button data-ke="lain" data-ikon="lain"><span>Lainnya</span></button></nav>
   </div>
   <div id="kabar" class="toast" role="status"></div>
-  <script src="js/vendor/qrcode.js?v=20270101d"></script>
+  <script src="js/vendor/qrcode.js?v=20270101f"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="js/config.js?v=20270101d"></script>
-  <script src="js/sinkron.js?v=20270101d"></script>
-  <script src="js/api.js?v=20270101d"></script>
-  <script src="js/suara.js?v=20270101d"></script>
-  <script src="js/remote.js?v=20270101d"></script>
+  <script src="js/config.js?v=20270101f"></script>
+  <script src="js/sinkron.js?v=20270101f"></script>
+  <script src="js/api.js?v=20270101f"></script>
+  <script src="js/suara.js?v=20270101f"></script>
+  <script src="js/rekam.js?v=20270101f"></script>
+  <script src="js/remote.js?v=20270101f"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@
       if (!(await S.adalahOrangTua())) { $("uid").textContent = S.email(); return layar("belumTerdaftar"); }
       const d = await API.panggil("children_list");
       if (d.ok && !d.setuju) return layar("setuju");
-      layar("utama"); $("kartuKeluarga").hidden = !d.pengelola; if (d.pengelola) muatKeluarga(); if (!dibuka) { dibuka = true; buka(); }
+      layar("utama"); $("kartuKeluarga").hidden = $("barisUmum").hidden = !d.pengelola; if (d.pengelola) muatKeluarga(); if (!dibuka) { dibuka = true; buka(); }
     } catch (e) { layar("masuk"); kabar("Gagal memeriksa akun: " + e.message); }
   });
   $("tombolMasuk").onclick = (e) => jalankan(e.currentTarget, S.masukGoogle);
@@ -274,7 +274,7 @@
   $("kirimUcapan").onclick = (e) => jalankan(e.currentTarget, async () => { const t = $("ucapan").value.trim(); if (!t) throw new Error("Tulis pesannya dulu."); await sampaikan(document.querySelector("[name=maskot]:checked").value, t); $("ucapan").value = ""; kabar("Pesan disampaikan"); });
 
   let soalSemua = null;
-  async function muatSuara() { try { const r = await API.panggil("suara_daftar"); if (!r.ok) return; suaraAktif = r.aktif; suaraAda = new Set(r.suara.filter((x) => x.cocok !== false).map((x) => x.maskot + "|" + x.teks)); gambarSuara(r); hitungSuara(); } catch (e) { $("infoSuara").textContent = "Daftar suara belum termuat."; } }
+  async function muatSuara() { try { const r = await API.panggil("suara_daftar"); if (!r.ok) return; suaraAktif = r.aktif; suaraAda = new Set(r.suara.filter((x) => x.cocok !== false).map((x) => x.maskot + "|" + x.teks)); gambarSuara(r); if (r.pilihan) gambarKustom(r); hitungSuara(); } catch (e) { $("infoSuara").textContent = "Daftar suara belum termuat."; } }
   /** Ucapan yang paling sering terdengar dibuat lebih dulu. */
   function daftarUcapan() {
     const d = [], lihat = new Set(), tambah = (m, t) => { t = T.bersihUcap(t); const k = m + "|" + t; if (t.length > 1 && T.MASKOT[m] && !lihat.has(k)) { lihat.add(k); d.push([m, t]); } };
@@ -282,9 +282,10 @@
     utama.forEach(isi); const isiSoal = (kolom, saring) => (soalSemua || soal).filter(saring || (() => true)).forEach((q) => { const j = q._j || (state.anakAktif && state.anakAktif.jenjang), m = q.Maskot ? [String(q.Maskot).toLowerCase()] : [...new Set(anak.filter((a) => a.status !== "Nonaktif" && a.jenjang === j).map(T.temanAnak))]; m.forEach((x) => tambah(x, q[kolom])); });
     isiSoal("Instruksi_Suara"); isiSoal("Petunjuk", (q) => /^TK/.test(q.ID)); Object.keys(T.UCAPAN).filter((k) => !utama.includes(k)).forEach(isi); return d;
   }
-  const belumAda = () => daftarUcapan().filter(([m, t]) => !suaraAda.has(m + "|" + t));
+  let dipakaiKustom = new Set();
+  const belumAda = () => daftarUcapan().filter(([m, t]) => !dipakaiKustom.has(m) && !suaraAda.has(m + "|" + t));
   function hitungSuara() {
-    const semua = daftarUcapan().length, belum = belumAda().length; $("majuSuara").max = semua; $("majuSuara").value = semua - belum; $("buatSuara").hidden = !suaraAktif || !belum;
+    const semua = daftarUcapan().filter(([m]) => !dipakaiKustom.has(m)).length, belum = belumAda().length; $("majuSuara").max = semua; $("majuSuara").value = semua - belum; $("buatSuara").hidden = !suaraAktif || !belum;
     $("infoSuara").textContent = !suaraAktif ? "Isi kunci Gemini di bawah agar maskot memakai suara TTS. Sekarang masih memakai suara browser." : belum ? semua - belum + " dari " + semua + " ucapan sudah punya suara. Biarkan halaman ini terbuka selama proses." : "Semua " + semua + " ucapan sudah punya suara.";
   }
   $("buatSuara").onclick = (e) => jalankan(e.currentTarget, async () => {
@@ -306,12 +307,67 @@
     if (!r.pilihan) return;
     $("pilihSuara").replaceChildren(...Object.keys(r.pilihan).map((m) => {
       const w = el("div", undefined, "baris-suara"), g = el("img"), l = el("label", "Suara " + T.MASKOT[m].nama), s = el("select"); g.src = T.gambarMaskot(m, "talk"); g.alt = "";
-      r.pilihan[m].forEach((v) => s.append(new Option(SIFAT[v] || v, v))); s.value = r.dipakai[m]; l.append(s);
+      r.pilihan[m].forEach((v) => s.append(new Option(SIFAT[v] || v, v))); r.kustom.filter((k) => k.maskot === m).forEach((k) => s.append(new Option(k.nama + " (rekaman)", k.nama))); s.value = r.dipakai[m]; l.append(s);
       s.onchange = async () => { s.disabled = true; try { await api("suara_pilih", { maskot: m, suara: s.value }); kabar("Suara " + T.MASKOT[m].nama + ": " + s.selectedOptions[0].text); await muatSuara(); await S.ubahState({ suaraVersi: S.sekarang() }); } catch (e) { kabar("Gagal: " + e.message); } finally { s.disabled = false; } };
-      const d = tombol("Dengar", "btn-putih", async () => { if (!suaraAktif) throw new Error("Isi kunci Gemini dulu."); kabar("Menyiapkan contoh..."); const h = await api("suara_buat", { maskot: m, teks: T.UCAPAN.benar[m], suara: s.value }); await SU.contoh(h.id, m); });
+      const d = tombol("Dengar", "btn-putih", async () => {
+        if (!r.pilihan[m].includes(s.value)) { const x = (await api("suara_daftar")).suara.find((y) => y.maskot === m && y.cocok && y.asli); if (!x) throw new Error("Suara ini belum punya rekaman."); return SU.contoh(x.id, m, true); }
+        if (!suaraAktif) throw new Error("Isi kunci Gemini dulu."); kabar("Menyiapkan contoh..."); const h = await api("suara_buat", { maskot: m, teks: T.UCAPAN.benar[m], suara: s.value }); await SU.contoh(h.id, m); });
       d.addEventListener("pointerdown", () => SU.siapkan()); w.append(g, l, d); return w;
     }));
   }
+
+  /* ================= Suara rekaman sendiri ================= */
+  let kustomKini = null, adaRekaman = new Map(), barisTujuan = null;
+  function gambarKustom(r) {
+    dipakaiKustom = new Set(Object.keys(r.pilihan).filter((m) => !r.pilihan[m].includes(r.dipakai[m])));
+    $("daftarKustom").replaceChildren(...r.kustom.map((k) => {
+      const c = el("div", undefined, "keluarga"), g = el("div", undefined, "dua"); c.append(el("strong", k.nama), el("span", "Untuk " + T.MASKOT[k.maskot].nama + (k.umum ? ", dipakai semua keluarga" : ""), "ket"));
+      if (k.milik) { g.append(tombol("Isi rekaman", "btn-utama", () => bukaKustom(k)), tombol("Hapus", "btn-putih", async () => { if (!confirm("Hapus suara " + k.nama + " beserta semua rekamannya?")) return; await api("kustom_hapus", { nama: k.nama }); kabar(k.nama + " dihapus"); await muatSuara(); await S.ubahState({ suaraVersi: S.sekarang() }); })); c.append(g); } return c;
+    }));
+  }
+  $("formKustom").onsubmit = (e) => { e.preventDefault(); jalankan(e.submitter || $("formKustom").querySelector("button"), async () => {
+    const k = { nama: $("namaKustom").value.trim(), maskot: $("maskotKustom").value, umum: $("umumKustom").checked }, r = await api("kustom_buat", k); $("formKustom").reset(); await muatSuara(); await bukaKustom({ ...k, nama: r.nama });
+  }); };
+  /** Kode kalimat tetap: U01 untuk ucapan maskot, ID soal untuk instruksi, ditambah -P untuk petunjuk. */
+  async function naskah(m) {
+    const d = [], lihat = new Set(), tambah = (kode, t) => { t = T.bersihUcap(t); if (t.length > 1 && !lihat.has(t)) { lihat.add(t); d.push({ kode, teks: t }); } };
+    Object.keys(T.UCAPAN).forEach((k, i) => { if (T.UCAPAN[k][m]) tambah("U" + String(i + 1).padStart(2, "0"), T.UCAPAN[k][m]); });
+    const semua = (await Promise.all(["TK", "MI", "SDIT"].map(async (j) => (await api("questions", { jenjang: j })).questions.map((q) => ({ ...q, _j: j }))))).flat();
+    const cocok = semua.filter((q) => q.Maskot ? String(q.Maskot).toLowerCase() === m : m !== "mimi");
+    cocok.forEach((q) => tambah(String(q.ID), q.Instruksi_Suara)); cocok.filter((q) => q._j === "TK").forEach((q) => tambah(q.ID + "-P", q.Petunjuk)); return d;
+  }
+  async function bukaKustom(k) {
+    kabar("Memuat kalimat..."); const [d, r] = await Promise.all([naskah(k.maskot), api("kustom_isi", { nama: k.nama })]);
+    kustomKini = { ...k, naskah: d }; adaRekaman = new Map(r.isi.map((x) => [x.teks, x.id])); $("judulKustom").textContent = k.nama + ", suara " + T.MASKOT[k.maskot].nama; $("hasilBanyak").textContent = ""; gambarNaskah(); ke("kustom");
+  }
+  function gambarNaskah() {
+    const d = kustomKini.naskah, n = d.filter((x) => adaRekaman.has(x.teks)).length; $("infoKustom").textContent = n + " dari " + d.length + " kalimat sudah terisi. Yang belum terisi memakai suara lain sementara.";
+    $("barisKustom").replaceChildren(...d.map(baris));
+  }
+  function baris(x) {
+    const c = el("article", undefined, "butir kalimat" + (adaRekaman.has(x.teks) ? " sudah" : "")), a = el("div"), g = el("div", undefined, "tiga"); c.dataset.kode = x.kode; a.append(el("span", x.kode, "ket"), el("p", x.teks));
+    const ganti = () => c.replaceWith(baris(x));
+    const rek = tombol("Rekam", "btn-putih", async () => {
+      if (RKR.merekam()) return; let h; try { const janji = RKR.mulai((dt) => { rek.textContent = "Selesai " + dt; if (dt >= 30) RKR.berhenti(); }); rek.disabled = false; rek.classList.add("merah"); rek.onclick = RKR.berhenti; h = await janji; } catch (e) { ganti(); throw new Error("Mikrofon belum diizinkan."); }
+      rek.textContent = "Menyimpan"; try { await unggah(x, h.blob); kabar(x.kode + " tersimpan"); await selesaiUnggah(); } finally { ganti(); }
+    });
+    const dengar = tombol("Putar", "btn-putih", () => SU.contoh(adaRekaman.get(x.teks), kustomKini.maskot, true)); dengar.disabled = !adaRekaman.has(x.teks); dengar.addEventListener("pointerdown", () => SU.siapkan());
+    const up = el("button", "Unggah", "btn btn-putih"); up.type = "button"; up.onclick = () => { barisTujuan = [x, ganti]; $("fileSatu").value = ""; $("fileSatu").click(); };
+    g.append(rek, up, dengar); c.append(a, g); return c;
+  }
+  const RKR = window.TarbiyaRekam;
+  async function unggah(x, blob) { const w = await SU.keWav(blob), r = await api("kustom_unggah", { nama: kustomKini.nama, teks: x.teks, audio: await RKR.keDataUrl(w) }); adaRekaman.set(x.teks, r.id); }
+  async function selesaiUnggah() { const n = kustomKini.naskah.filter((x) => adaRekaman.has(x.teks)).length; $("infoKustom").textContent = n + " dari " + kustomKini.naskah.length + " kalimat sudah terisi. Yang belum terisi memakai suara lain sementara."; await S.ubahState({ suaraVersi: S.sekarang() }); }
+  $("fileSatu").onchange = async () => { const f = $("fileSatu").files[0], [x, ganti] = barisTujuan; if (!f) return; kabar("Mengunggah..."); try { await unggah(x, f); kabar(x.kode + " tersimpan"); await selesaiUnggah(); } catch (e) { kabar("Gagal: " + e.message); } ganti(); };
+  $("pilihBanyak").onclick = () => { $("fileBanyak").value = ""; $("fileBanyak").click(); };
+  $("fileBanyak").onchange = () => jalankan($("pilihBanyak"), async () => {
+    const f = [...$("fileBanyak").files], gagal = []; let n = 0;
+    for (const x of f) { const kode = x.name.replace(/\.[^.]+$/, "").trim().toUpperCase(), b = kustomKini.naskah.find((y) => y.kode.toUpperCase() === kode); $("hasilBanyak").textContent = "Memproses " + (n + gagal.length + 1) + " dari " + f.length; if (!b) { gagal.push(x.name + " (kode tidak dikenal)"); continue; } try { await unggah(b, x); n++; } catch (e) { gagal.push(x.name + " (" + e.message + ")"); } }
+    gambarNaskah(); if (n) await selesaiUnggah(); $("hasilBanyak").textContent = n + " file tersimpan." + (gagal.length ? " Gagal: " + gagal.join(", ") : "");
+  });
+  $("unduhNaskah").onclick = () => { const a = el("a"), t = "Naskah suara " + T.MASKOT[kustomKini.maskot].nama + " (" + kustomKini.nama + ")\r\nSimpan setiap rekaman dengan nama kodenya, misalnya U01.mp3\r\n\r\n" + kustomKini.naskah.map((x) => x.kode + "\t" + x.teks).join("\r\n"); a.href = URL.createObjectURL(new Blob(["\ufeff" + t], { type: "text/plain" })); a.download = "naskah-" + kustomKini.nama.replace(/ /g, "-") + ".txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  $("kembaliKustom").onclick = () => { RKR.berhenti(); ke("lain"); muatSuara(); };
+
   $("formKunci").onsubmit = (e) => { e.preventDefault(); jalankan(e.submitter || e.target.querySelector("button"), async () => { const k = $("kunciBaru").value.trim(); if (!k) throw new Error("Tempel kuncinya dulu."); $("kunciBaru").value = ""; await api("kunci_simpan", { kunci: k }); $("kotakKunci").open = false; kabar("Kunci tersimpan"); await muatSuara(); }); };
   $("hapusKunci").onclick = (e) => jalankan(e.currentTarget, async () => { if (!confirm("Hapus kunci Gemini? Suara yang sudah dibuat tetap bisa dipakai.")) return; await api("kunci_hapus"); kabar("Kunci dihapus"); await muatSuara(); });
 
@@ -337,7 +393,7 @@
       c.append(g); return c;
     }) : [el("p", "Belum ada keluarga lain.", "ket")]));
   }
-  function undang(k) { tautan = "Assalamu'alaikum. " + k.nama + " sudah terdaftar di TARBIYA.\n\n1. Buka " + new URL("remote.html", location.href).href.split("?")[0] + " di HP.\n2. Masuk dengan Google memakai " + k.email.join(" atau ") + ".\n3. Isi data anak di menu Anak.\n4. Buat QR di menu Lainnya, lalu pindai dengan kamera tablet anak."; $("isiUndangan").textContent = tautan; $("undangan").hidden = false; $("undangan").scrollIntoView({ block: "nearest" }); }
+  function undang(k) { tautan = "Assalamu'alaikum. " + k.nama + " sudah terdaftar di QALAMI.\n\n1. Buka " + new URL("remote.html", location.href).href.split("?")[0] + " di HP.\n2. Masuk dengan Google memakai " + k.email.join(" atau ") + ".\n3. Isi data anak di menu Anak.\n4. Buat QR di menu Lainnya, lalu pindai dengan kamera tablet anak."; $("isiUndangan").textContent = tautan; $("undangan").hidden = false; $("undangan").scrollIntoView({ block: "nearest" }); }
   function resetKeluarga() { ubahKeluarga = idKeluarga = null; $("formKeluarga").reset(); $("judulKeluarga").textContent = "Tambah keluarga"; $("batalKeluarga").hidden = true; $("kotakKeluarga").open = false; }
   $("batalKeluarga").onclick = resetKeluarga;
   $("salinUndangan").onclick = () => navigator.clipboard.writeText(tautan).then(() => kabar("Undangan disalin"));

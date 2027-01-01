@@ -5,6 +5,7 @@
 window.TarbiyaSuara = (function () {
   const T = window.TARBIYA, API = window.TarbiyaAPI, peta = new Map(), siapPutar = new Map();
   let giliran = 0, ctx = null, sumber = null, memuat = null;
+  const asli = new Set(); // rekaman manusia diputar tanpa mengubah tinggi nada
   const kunci = (maskot, teks) => maskot + "|" + teks;
 
   /** Dipanggil dari sentuhan pertama, karena browser menahan suara sebelum itu. */
@@ -29,7 +30,7 @@ window.TarbiyaSuara = (function () {
     memuat = (async () => {
       try {
         const r = await API.panggil("suara_daftar"); if (!r.ok) return;
-        peta.clear(); r.suara.forEach((x) => peta.set(kunci(x.maskot, x.teks), x.id));
+        peta.clear(); asli.clear(); r.suara.forEach((x) => { peta.set(kunci(x.maskot, x.teks), x.id); if (x.asli) asli.add(x.id); });
         for (const x of r.suara) await ambil(x.id).catch(() => {});
       } catch (e) { /* suara browser tetap dipakai */ } finally { memuat = null; }
     })();
@@ -41,7 +42,7 @@ window.TarbiyaSuara = (function () {
   async function putarRekaman(id, maskot) {
     const g = giliran, data = await tunggu(ambil(id), siapPutar.has(id) ? 3000 : 7000), b = await ctx.decodeAudioData(data.slice(0));
     if (g !== giliran) return;
-    await new Promise((ok) => { sumber = ctx.createBufferSource(); sumber.buffer = b; sumber.playbackRate.value = T.MASKOT[maskot].tinggi || 1; sumber.connect(ctx.destination); sumber.onended = ok; sumber.start(); setTimeout(ok, b.duration * 1000 + 1500); });
+    await new Promise((ok) => { sumber = ctx.createBufferSource(); sumber.buffer = b; sumber.playbackRate.value = asli.has(id) ? 1 : T.MASKOT[maskot].tinggi || 1; sumber.connect(ctx.destination); sumber.onended = ok; sumber.start(); setTimeout(ok, b.duration * 1000 + 1500); });
   }
   function suaraIndonesia() {
     const v = speechSynthesis.getVoices().filter((x) => /^id([-_]|$)/i.test(x.lang));
@@ -57,7 +58,7 @@ window.TarbiyaSuara = (function () {
   }
   /** ucapan: satu kalimat atau beberapa kalimat berurutan. suaraId dipakai untuk pesan yang baru dibuat. */
   async function ucapkan(ucapan, maskot, selesai, suaraId) {
-    diam(); const g = giliran, m = T.MASKOT[maskot] ? maskot : "yasiro";
+    diam(); const g = giliran, m = T.MASKOT[maskot] ? maskot : "lala";
     for (const u of [].concat(ucapan)) {
       const teks = T.bersihUcap(u); if (!teks) continue;
       const id = suaraId || peta.get(kunci(m, teks));
@@ -67,6 +68,20 @@ window.TarbiyaSuara = (function () {
     selesai && selesai();
   }
   /** Dipakai Remote untuk mendengar contoh suara. */
-  async function contoh(id, maskot) { diam(); await putarRekaman(id, maskot); }
-  return { contoh, ucapkan, diam, siapkan, muat };
+  async function contoh(id, maskot, manusia) { diam(); if (manusia) asli.add(id); await putarRekaman(id, maskot); }
+  /** Mengubah rekaman apa pun menjadi WAV 24 kHz mono, memotong hening di ujung, dan menyamakan kerasnya. */
+  async function keWav(blob) {
+    siapkan(); let b; try { b = await ctx.decodeAudioData(await blob.arrayBuffer()); } catch (e) { throw new Error("File ini bukan audio yang bisa dibaca."); }
+    if (b.duration > 60) throw new Error("Rekaman terlalu panjang. Satu kalimat paling lama 30 detik.");
+    const L = 24000, o = new OfflineAudioContext(1, Math.max(1, Math.ceil(b.duration * L)), L), n = o.createBufferSource(); n.buffer = b; n.connect(o.destination); n.start();
+    let d = (await o.startRendering()).getChannelData(0), puncak = 0; for (const x of d) puncak = Math.max(puncak, Math.abs(x));
+    if (puncak < 0.01) throw new Error("Rekaman tidak terdengar. Coba lagi lebih dekat ke mikrofon.");
+    const batas = puncak * 0.04, awal = d.findIndex((x) => Math.abs(x) > batas); let akhir = d.length - 1; while (akhir > awal && Math.abs(d[akhir]) <= batas) akhir--;
+    d = d.subarray(Math.max(0, awal - L * 0.08), Math.min(d.length, akhir + L * 0.2)); if (d.length > 30 * L) throw new Error("Satu kalimat paling lama 30 detik.");
+    const v = new DataView(new ArrayBuffer(44 + d.length * 2)), tulis = (p, t) => [...t].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0))), k = 0.89 / puncak;
+    tulis(0, "RIFF"); v.setUint32(4, 36 + d.length * 2, true); tulis(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, L, true); v.setUint32(28, L * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); tulis(36, "data"); v.setUint32(40, d.length * 2, true);
+    d.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x * k)) * 32767, true));
+    return new Blob([v], { type: "audio/wav" });
+  }
+  return { keWav, contoh, ucapkan, diam, siapkan, muat };
 })();
